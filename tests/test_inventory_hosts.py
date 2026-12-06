@@ -98,3 +98,134 @@ def test_tunnel_inventory_env_selects_the_shared_inventory(
     assert out["inventory_path"] == str(shared)
     assert out["count"] == 1
     assert resolve_host_from_inventory("node-a")["hostname"] == "10.0.0.20"
+
+
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R019")
+def test_docker_host_passes_the_inventory_identity_file(
+    inventory, tmp_path, monkeypatch, caplog
+):
+    """An inventory identity file reaches Docker over SSH as an options file.
+
+    The manager renders an owner-only SSH options file naming the identity
+    file with ``IdentitiesOnly yes``, hands it to the SSH transport, never
+    logs its path or content, and removes it when the manager closes.
+    """
+    import logging
+    import os
+    import stat
+    from pathlib import Path
+
+    monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
+    identity = tmp_path / "fixture_identity"
+    identity.write_text("fixture key material, never a real key")
+    inventory(
+        {
+            "remote-node": {
+                "hostname": "10.0.0.30",
+                "user": "fixture-user",
+                "port": 22,
+                "key_path": str(identity),
+            }
+        }
+    )
+
+    with (
+        patch("container_manager_mcp.container_manager.docker") as docker,
+        patch("container_manager_mcp.ssh_transport.OptionsFileSSHHTTPAdapter"),
+        caplog.at_level(logging.DEBUG),
+    ):
+        manager = DockerManager(host="remote-node")
+
+    path = manager._ssh_options_path
+    assert path, "an identity file must produce an SSH options file"
+    text = Path(path).read_text()
+    assert f"IdentityFile {identity}" in text
+    assert "IdentitiesOnly yes" in text
+    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+
+    # the client is built against the remote daemon without a premature
+    # paramiko connection; the options-file adapter takes over the transport
+    docker.DockerClient.assert_called_once_with(
+        base_url="ssh://fixture-user@10.0.0.30:22", use_ssh_client=True
+    )
+    # the path and content are never logged
+    assert str(path) not in caplog.text
+    assert "IdentityFile" not in caplog.text
+
+    manager.close()
+    assert not os.path.exists(path)
+
+    # the adapter authenticates paramiko with exactly the inventory key
+    from container_manager_mcp.container_manager import _write_ssh_options_file
+    from container_manager_mcp.ssh_transport import OptionsFileSSHHTTPAdapter
+
+    adapter_path = _write_ssh_options_file(resolve_host_from_inventory("remote-node"))
+    assert adapter_path
+    with patch("paramiko.SSHClient.connect") as connect:
+        OptionsFileSSHHTTPAdapter("ssh://fixture-user@10.0.0.30:22", adapter_path)
+    kwargs = connect.call_args.kwargs
+    assert kwargs["key_filename"] == [str(identity)]
+    assert kwargs["username"] == "fixture-user"
+    os.unlink(adapter_path)
+
+
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R020")
+def test_docker_host_passes_the_inventory_proxy_command(
+    inventory, tmp_path, monkeypatch
+):
+    """The inventory proxy command reaches Docker over SSH as ProxyCommand.
+
+    A proxy command the tunnel-manager inventory refuses is refused here with
+    the same typed error before any SSH process starts.
+    """
+    import os
+    from pathlib import Path
+
+    from tunnel_manager.proxy_security import ProxyCommandError
+
+    monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
+    bin_dir = tmp_path / "trusted-bin"
+    bin_dir.mkdir()
+    fake_ssh = bin_dir / "ssh"
+    fake_ssh.write_text("#!/bin/sh\nexit 0\n")
+    fake_ssh.chmod(0o755)
+    monkeypatch.setenv("TUNNEL_PROXY_TRUSTED_DIRS", str(bin_dir))
+
+    inventory(
+        {
+            "tunnelled": {
+                "hostname": "10.1.0.5",
+                "user": "fixture-user",
+                "port": 2222,
+                "proxy_command": "ssh -W %h:%p jump.example.invalid",
+            }
+        }
+    )
+
+    with (
+        patch("container_manager_mcp.container_manager.docker") as docker,
+        patch("container_manager_mcp.ssh_transport.OptionsFileSSHHTTPAdapter"),
+    ):
+        manager = DockerManager(host="tunnelled")
+
+    path = manager._ssh_options_path
+    assert path, "a proxy command must produce an SSH options file"
+    text = Path(path).read_text()
+    assert "ProxyCommand " in text
+    assert "jump.example.invalid" in text
+    manager.close()
+    assert not os.path.exists(path)
+
+    inventory(
+        {
+            "refused": {
+                "hostname": "10.1.0.6",
+                "user": "fixture-user",
+                "proxy_command": "ssh -F /evil/config target",
+            }
+        }
+    )
+    with patch("container_manager_mcp.container_manager.docker") as docker:
+        with pytest.raises(ProxyCommandError):
+            DockerManager(host="refused")
+        docker.DockerClient.assert_not_called()

@@ -10,10 +10,12 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from importlib.metadata import version as package_version
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from container_manager_mcp.models import (
@@ -22,7 +24,12 @@ from container_manager_mcp.models import (
     NetworkInfo,
     VolumeInfo,
 )
-from container_manager_mcp.platform_compat import current_uid, docker_environment
+from container_manager_mcp.platform_compat import (
+    current_uid,
+    docker_environment,
+    write_private_text,
+)
+from tunnel_manager.proxy_security import ProxyCommandError
 
 if TYPE_CHECKING:
     # `multi_context_manager` imports back from this module at runtime (see
@@ -155,6 +162,17 @@ class ContainerManagerBase(ABC):
                 safe_action,
                 type(error).__name__,
             )
+
+    def close(self) -> None:
+        """Release per-call resources (row ``CONN-CONTAINER-MANAGER-MCP-R019``).
+
+        Defined on the base class so the tool surface never registers it as an
+        operation; backends release their own resources through ``_release``.
+        """
+        self._release()
+
+    def _release(self) -> None:
+        """Backend-specific release; the base manager holds no resources."""
 
     def _extract_image_labels(self, attrs: dict) -> dict[str, str] | None:
         """Return an image's OCI labels from either list-summary or inspect ``attrs``.
@@ -474,13 +492,81 @@ def resolve_host_from_inventory(host: str) -> dict:
             f"Available hosts: {sorted(hm.list_hosts())} — or call cm_list_hosts."
         )
 
+    # Row CONN-CONTAINER-MANAGER-MCP-R020: a proxy command the tunnel-manager
+    # inventory refuses raises the same typed error here, before any SSH
+    # process starts.
+    proxy_command = config.proxy_command
+    if proxy_command:
+        from tunnel_manager.proxy_security import proxy_command_argv
+
+        proxy_command_argv(
+            proxy_command,
+            hostname=config.hostname,
+            port=config.port or 22,
+            username=config.user or "",
+        )
+
     return {
         "hostname": config.hostname,
         "user": config.user or None,
         "port": config.port or 22,
         "identity_file": config.key_path or config.identity_file,
+        "proxy_command": proxy_command or None,
         "password": config.resolved_password(),
     }
+
+
+def _ssh_options_text(host_info: dict) -> str | None:
+    """Render the ssh_config text pinning the inventory SSH settings.
+
+    Rows ``CONN-CONTAINER-MANAGER-MCP-R019`` and ``-R020``: ``None`` when the
+    resolved entry carries neither an identity file nor a proxy command — the
+    manager then keeps docker-py's default SSH behaviour. ``IdentitiesOnly
+    yes`` keeps the transport to exactly the listed key, and the proxy command
+    (already validated by ``resolve_host_from_inventory``) becomes the tunnel
+    socket. The text and the file path it is written to are never logged.
+    """
+    identity_file = host_info.get("identity_file")
+    proxy_command = host_info.get("proxy_command")
+    if not identity_file and not proxy_command:
+        return None
+    hostname = host_info.get("hostname") or ""
+    lines = [
+        f"Host {hostname}",
+        f"    HostName {hostname}",
+    ]
+    user = host_info.get("user")
+    if user:
+        lines.append(f"    User {user}")
+    lines.append(f"    Port {host_info.get('port') or 22}")
+    if identity_file:
+        lines.append(f"    IdentityFile {identity_file}")
+        lines.append("    IdentitiesOnly yes")
+    if proxy_command:
+        from tunnel_manager.proxy_security import (
+            proxy_command_argv,
+            proxy_command_string,
+        )
+
+        argv = proxy_command_argv(
+            proxy_command,
+            hostname=hostname,
+            port=host_info.get("port") or 22,
+            username=user or "",
+        )
+        lines.append(f"    ProxyCommand {proxy_command_string(argv)}")
+    return "\n".join(lines) + "\n"
+
+
+def _write_ssh_options_file(host_info: dict) -> str | None:
+    """Write the owner-only SSH options file for one call; return its path."""
+    text = _ssh_options_text(host_info)
+    if text is None:
+        return None
+    fd, path = tempfile.mkstemp(prefix="cm-ssh-options-", suffix=".conf")
+    os.close(fd)
+    write_private_text(Path(path), text)
+    return path
 
 
 def _docker_prune_containers_removed(items: list | None) -> list[str]:
@@ -530,6 +616,8 @@ class DockerManager(ContainerManagerBase):
         super().__init__(silent, log_file)
         if docker is None:
             raise ImportError("Please install docker-py: pip install docker")
+        self._base_url: str | None = None
+        self._ssh_options_path: str | None = None
         try:
             if host:
                 host_info = resolve_host_from_inventory(host)
@@ -543,15 +631,60 @@ class DockerManager(ContainerManagerBase):
 
                 authority = f"{user}@" if user else ""
                 base_url = f"ssh://{authority}{hostname}:{port}"
+                self._base_url = base_url
+                self._ssh_options_path = _write_ssh_options_file(host_info)
                 self.logger.info("Connecting to configured remote Docker daemon")
-                self.client = docker.DockerClient(base_url=base_url)  # type: ignore
+                if self._ssh_options_path:
+                    self.client = self._ssh_client(base_url)  # type: ignore
+                else:
+                    self.client = docker.DockerClient(base_url=base_url)  # type: ignore
             else:
                 self.client = docker.from_env(environment=docker_environment())  # type: ignore
         except PermissionError:
             raise  # an alias the caller is not entitled to is a typed refusal
+        except ProxyCommandError:
+            raise  # a refused proxy command keeps its typed error (row R020)
         except Exception as e:
             self.logger.error("Operation failed: error_type=%s", type(e).__name__)
             raise RuntimeError("Configured Docker daemon is unavailable") from e
+
+    def _ssh_client(self, base_url: str):
+        """A Docker client whose SSH transport authenticates from the options file.
+
+        docker-py mounts its own paramiko SSH adapter while constructing an
+        ``ssh://`` client and reads only ``~/.ssh/config``. Build the client
+        without that connection (``use_ssh_client``), then replace the adapter
+        with one that merges the connector's owner-only options file into the
+        paramiko parameters before it connects.
+        """
+        from container_manager_mcp.ssh_transport import OptionsFileSSHHTTPAdapter
+
+        client = docker.DockerClient(base_url=base_url, use_ssh_client=True)
+        existing = getattr(client, "_custom_adapter", None)
+        if existing is not None:
+            existing.close()
+        adapter = OptionsFileSSHHTTPAdapter(
+            base_url, self._ssh_options_path, timeout=client.timeout
+        )
+        client.mount("http+docker://ssh", adapter)
+        client._custom_adapter = adapter
+        return client
+
+    def _release(self) -> None:
+        """Remove the per-call SSH options file and close the Docker client."""
+        path = self._ssh_options_path
+        if path:
+            self._ssh_options_path = None
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        client = getattr(self, "client", None)
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                self.logger.debug("Docker client close failed; continuing shutdown")
 
     def prune_system(self, force: bool = False, all: bool = False) -> dict:
         params = {"force": force, "all": all}

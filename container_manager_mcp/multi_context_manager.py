@@ -613,7 +613,27 @@ class MultiContextManager:
         return results
 
     def shutdown(self) -> None:
-        """Shut down the thread pool used for fan-out operations."""
+        """Close every backend manager, then shut down the fan-out pool.
+
+        Closing a Docker manager removes its per-call SSH options file
+        (row ``CONN-CONTAINER-MANAGER-MCP-R019``); shutdown must not raise.
+        """
+        managers = [
+            manager
+            for pool in (
+                self.k8s_managers,
+                self.docker_managers,
+                self.swarm_managers,
+            )
+            for manager in pool.values()
+        ]
+        if self.podman_manager is not None:
+            managers.append(self.podman_manager)
+        for manager in managers:
+            try:
+                manager.close()
+            except Exception:
+                self.logger.debug("Manager close failed; continuing shutdown")
         self._executor.shutdown(wait=True)
 
     # ------------------------------------------------------------------
