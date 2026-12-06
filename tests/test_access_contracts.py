@@ -40,6 +40,7 @@ class _FixtureManager:
 
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R002")
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R005")
 def test_served_deployment_access_contract_matches_fixture():
     contract_path = ROOT / "container_manager_mcp/ontology/access_contracts.ttl"
     (contract,) = [
