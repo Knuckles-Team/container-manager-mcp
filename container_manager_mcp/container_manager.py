@@ -18,6 +18,8 @@ from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from tunnel_manager.proxy_security import ProxyCommandError
+
 from container_manager_mcp.models import (
     ContainerInfo,
     ImageInfo,
@@ -29,7 +31,6 @@ from container_manager_mcp.platform_compat import (
     docker_environment,
     write_private_text,
 )
-from tunnel_manager.proxy_security import ProxyCommandError
 
 if TYPE_CHECKING:
     # `multi_context_manager` imports back from this module at runtime (see
@@ -167,12 +168,12 @@ class ContainerManagerBase(ABC):
         """Release per-call resources (row ``CONN-CONTAINER-MANAGER-MCP-R019``).
 
         Defined on the base class so the tool surface never registers it as an
-        operation; backends release their own resources through ``_release``.
+        operation; backends that hold resources release them through a
+        private ``_release`` hook.
         """
-        self._release()
-
-    def _release(self) -> None:
-        """Backend-specific release; the base manager holds no resources."""
+        release = getattr(self, "_release", None)
+        if release is not None:
+            release()
 
     def _extract_image_labels(self, attrs: dict) -> dict[str, str] | None:
         """Return an image's OCI labels from either list-summary or inspect ``attrs``.
@@ -1276,6 +1277,22 @@ class DockerManager(ContainerManagerBase):
             self.log_action("prune_networks", params, error=e)
             raise RuntimeError("Failed to prune networks") from e
 
+    def _compose_env(self) -> dict[str, str] | None:
+        """Child environment for ``docker compose`` against this manager's daemon.
+
+        Row ``CONN-CONTAINER-MANAGER-MCP-R021``: a manager built from a host
+        alias or a DOCKER_CONTEXTS entry targets that daemon, so the compose
+        subprocess receives ``DOCKER_HOST`` for it; the connector's SSH
+        options file (rows R019/R020) keeps authenticating the connector's own
+        transport. A local-socket manager returns ``None`` and today's
+        inherited environment stands.
+        """
+        if not self._base_url:
+            return None
+        env = dict(os.environ)
+        env["DOCKER_HOST"] = self._base_url
+        return env
+
     def compose_up(
         self, compose_file: str, detach: bool = True, build: bool = False
     ) -> str:
@@ -1286,7 +1303,9 @@ class DockerManager(ContainerManagerBase):
                 cmd.append("--build")
             if detach:
                 cmd.append("-d")
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, env=self._compose_env()
+            )
             if result.returncode != 0:
                 raise RuntimeError(result.stderr)
             self.log_action("compose_up", params, result.stdout)
