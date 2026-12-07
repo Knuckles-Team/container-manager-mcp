@@ -174,6 +174,7 @@ def ctx_log(ctx: Any, *args, **kwargs) -> None:
 
 from container_manager_mcp.container_manager import (
     create_manager,
+    inventory_path,
     list_inventory_hosts,
 )
 from container_manager_mcp.k8s.manager import KubernetesManager
@@ -203,9 +204,9 @@ def register_inventory_tools(mcp: FastMCP):
         Every cm_* tool accepts ``host``: omit it to use the local Docker
         socket, or pass an alias here to target another machine — e.g. a swarm
         MANAGER node for cluster ops — without deploying a container-manager on
-        each box. Aliases come from the tunnel-manager inventory
-        (``~/.config/scion-sdk/inventory.yaml``) and connect as
-        ``ssh://<user>@<hostname>:<port>``.
+        each box. Aliases come from the tunnel-manager inventory (the
+        ``$TUNNEL_INVENTORY`` variable, else the tunnel-manager default) and
+        connect as ``ssh://<user>@<hostname>:<port>``.
         """
         try:
             return list_inventory_hosts()
@@ -215,7 +216,7 @@ def register_inventory_tools(mcp: FastMCP):
                 "hosts": {},
                 "hint": (
                     "No inventory configured. Add hosts to "
-                    "~/.config/scion-sdk/inventory.yaml (tunnel-manager "
+                    f"{inventory_path()} (tunnel-manager "
                     "format) and ensure SSH keys are available."
                 ),
             }

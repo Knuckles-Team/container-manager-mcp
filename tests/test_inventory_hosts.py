@@ -229,3 +229,64 @@ def test_docker_host_passes_the_inventory_proxy_command(
         with pytest.raises(ProxyCommandError):
             DockerManager(host="refused")
         docker.DockerClient.assert_not_called()
+
+
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R022")
+def test_cm_list_hosts_text_names_the_resolved_inventory_path(
+    inventory, tmp_path, monkeypatch
+):
+    """The served texts name the path ``inventory_path()`` resolves.
+
+    The tool description and the ``list_inventory_hosts`` docstring name the
+    ``$TUNNEL_INVENTORY`` variable only — no path the code does not read —
+    while the failure hint is built from ``inventory_path()`` itself, for a
+    set and an unset variable.
+    """
+    import asyncio
+    import json
+
+    from fastmcp import Client
+
+    from container_manager_mcp.container_manager import (
+        inventory_path,
+        list_inventory_hosts,
+    )
+    from container_manager_mcp.mcp_server import get_mcp_instance
+
+    server, _, _ = get_mcp_instance()
+
+    async def description():
+        tool = await server.get_tool("cm_list_hosts")
+        return tool.description or ""
+
+    async def failure_hint():
+        with patch(
+            "container_manager_mcp.mcp_server.list_inventory_hosts",
+            side_effect=RuntimeError("fixture failure"),
+        ):
+            async with Client(server) as client:
+                result = await client.call_tool(
+                    "cm_list_hosts", {}, raise_on_error=False
+                )
+        return json.loads(result.content[0].text)["hint"]
+
+    # the texts name the variable only; no path the code does not read
+    desc = asyncio.run(description())
+    assert "$TUNNEL_INVENTORY" in desc
+    assert "inventory.yaml" not in desc
+    assert "$TUNNEL_INVENTORY" in list_inventory_hosts.__doc__
+    assert "inventory.yaml" not in list_inventory_hosts.__doc__
+
+    # unset variable: the hint names the tunnel-manager default
+    monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
+    hint = asyncio.run(failure_hint())
+    assert inventory_path() in hint
+    assert "inventory.yaml" not in hint
+
+    # set variable: the hint names the mounted shared inventory
+    custom = tmp_path / "shared" / "inventory.yml"
+    custom.parent.mkdir()
+    monkeypatch.setenv("TUNNEL_INVENTORY", str(custom))
+    assert inventory_path() == str(custom)
+    hint = asyncio.run(failure_hint())
+    assert str(custom) in hint
