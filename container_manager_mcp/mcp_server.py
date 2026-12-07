@@ -757,6 +757,36 @@ async def _list_swarm_nodes_action(manager):
     return await run_blocking(manager.list_nodes)
 
 
+async def _membership_swarm_action(manager):
+    """Read-only membership probe (row ``CONN-CONTAINER-MANAGER-MCP-R025.2``).
+
+    Maps the swarm onto the arbora ``inventory-probe-membership/v1``
+    contract; a node that is not part of a swarm reports ``configured``
+    false and carries no nodes.
+    """
+    from container_manager_mcp import membership
+
+    def probe():
+        try:
+            records = manager.list_nodes()
+        except Exception:
+            return membership.payload("swarm", False)
+        counts: dict[str, int] = {}
+        try:
+            tasks = manager.client.tasks.list(filters={"desired-state": "running"})
+        except Exception:
+            tasks = []
+        for task in tasks:
+            node_id = (getattr(task, "attrs", None) or {}).get("NodeID")
+            if node_id:
+                counts[node_id] = counts.get(node_id, 0) + 1
+        return membership.payload(
+            "swarm", True, membership.swarm_nodes(records, counts)
+        )
+
+    return await run_blocking(probe)
+
+
 async def _list_swarm_services_action(manager):
     return await run_blocking(manager.list_services)
 
@@ -880,6 +910,7 @@ def register_swarm_tools(mcp: FastMCP):
             "init_swarm",
             "leave_swarm",
             "list_nodes",
+            "membership",
             "inspect_node",
             "update_node",
             "remove_node",
@@ -895,7 +926,9 @@ def register_swarm_tools(mcp: FastMCP):
             description=(
                 "Action to perform. Cluster actions ('list_nodes', 'inspect_node', "
                 "'update_node', 'remove_node', '*_service') must target a swarm "
-                "MANAGER (set 'host'). 'update_node' sets labels/role/availability "
+                "MANAGER (set 'host'). 'membership' is the read-only membership "
+                "probe (inventory-probe-membership/v1) for the inventory build. "
+                "'update_node' sets labels/role/availability "
                 "(e.g. add the poweredge=true label or drain a node); 'update_service' "
                 "/'scale_service' change a running service in place; 'service_ps'/"
                 "'service_logs' inspect tasks and logs."
@@ -978,6 +1011,7 @@ def register_swarm_tools(mcp: FastMCP):
                 "init_swarm",
                 "leave_swarm",
                 "list_nodes",
+                "membership",
                 "inspect_node",
                 "update_node",
                 "remove_node",
@@ -1008,6 +1042,7 @@ def register_swarm_tools(mcp: FastMCP):
                     manager, ctx, force, confirm
                 ),
                 "list_nodes": lambda: _list_swarm_nodes_action(manager),
+                "membership": lambda: _membership_swarm_action(manager),
                 "list_services": lambda: _list_swarm_services_action(manager),
                 "create_service": lambda: _create_swarm_service_action(
                     manager, name, image, ports, mounts, replicas

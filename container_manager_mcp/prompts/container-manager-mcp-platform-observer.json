@@ -26,6 +26,7 @@
       "cm_doctor_check_podman",
       "cm_doctor_run",
       "cm_k8s_cluster_list_csr",
+      "cm_k8s_cluster_membership",
       "cm_k8s_networking_get_k8s_service",
       "cm_k8s_networking_list_k8s_services",
       "cm_k8s_workloads_describe_replicaset",

@@ -1390,7 +1390,11 @@ class DockerManager(ContainerManagerBase):
                 updated = attrs.get("UpdatedAt", "unknown")
                 simplified = {
                     "id": attrs.get("ID", "unknown")[7:19],
+                    "node_id": attrs.get("ID", "unknown"),
                     "hostname": spec.get("Name", "unknown"),
+                    "name": (attrs.get("Description") or {}).get("Hostname")
+                    or spec.get("Name", "unknown"),
+                    "addresses": [status.get("Addr")] if status.get("Addr") else [],
                     "role": spec.get("Role", "unknown"),
                     "status": status.get("State", "unknown"),
                     "availability": spec.get("Availability", "unknown"),
