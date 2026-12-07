@@ -20,14 +20,37 @@ OPTIONAL_MODULES = {
 
 
 def _expose_members(module):
-    """Expose public classes and functions from a module into globals and __all__."""
+    """Expose public classes and functions from a module into globals and __all__.
+
+    A member whose name is also a submodule of this package is never exposed
+    as a global: doing so would shadow the submodule attribute (the package
+    defines a CLI function ``mcp_server`` inside the ``mcp_server`` module),
+    and ``import container_manager_mcp.mcp_server as mcp_server`` would then
+    bind the function instead of the module.
+    """
+    submodule_names = _submodule_names()
     for name, obj in inspect.getmembers(module):
-        if (inspect.isclass(obj) or inspect.isfunction(obj)) and not name.startswith(
-            "_"
+        if (
+            (inspect.isclass(obj) or inspect.isfunction(obj))
+            and not name.startswith("_")
+            and name not in submodule_names
         ):
             globals()[name] = obj
             if name not in __all__:
                 __all__.append(name)
+
+
+_submodule_cache: set[str] | None = None
+
+
+def _submodule_names() -> set[str]:
+    """The package's submodule names, computed once from the package path."""
+    global _submodule_cache
+    if _submodule_cache is None:
+        import pkgutil
+
+        _submodule_cache = {info.name for info in pkgutil.iter_modules(list(__path__))}
+    return _submodule_cache
 
 
 # Eagerly import core modules (keeps the client fast & light).
