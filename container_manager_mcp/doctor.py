@@ -671,6 +671,77 @@ def _check_k8s_rbac() -> list[dict]:
     return checks
 
 
+def _check_k8s_tls_identity() -> list[dict]:
+    """Effective server name + CA source per ``K8S_CONTEXTS`` entry (row R024).
+
+    A context that reaches its cluster through a private tunnel verifies the
+    API server certificate against the cluster's own name
+    (kubeconfig ``tls-server-name``), not the tunnel address. The doctor
+    prints the effective identity per context — the CA source key name only,
+    never the CA content.
+    """
+    checks: list[dict] = []
+    parsed = _parse_context_config(os.environ.get("K8S_CONTEXTS", ""))
+    if not parsed:
+        checks.append(
+            _check(
+                "kubernetes TLS identity",
+                "kubernetes",
+                "ok",
+                "K8S_CONTEXTS not set (single-context / non-kubernetes mode)",
+            )
+        )
+        return checks
+
+    try:
+        from container_manager_mcp.k8s.tls_identity import context_tls_identity
+    except ImportError:
+        checks.append(
+            _check(
+                "kubernetes TLS identity",
+                "kubernetes",
+                "warn",
+                "kubernetes client unavailable",
+                "pip install 'container-manager-mcp[kubernetes]'",
+            )
+        )
+        return checks
+
+    kubeconfig = os.environ.get("KUBECONFIG") or None
+    for name, ctx_value in parsed.items():
+        label = f"TLS identity: {name}"
+        try:
+            identity = context_tls_identity(ctx_value, kubeconfig=kubeconfig)
+        except Exception as e:
+            checks.append(
+                _check(
+                    label,
+                    "kubernetes",
+                    "warn",
+                    f"context '{ctx_value}': {type(e).__name__} while loading",
+                    "Fix the kubeconfig for this context "
+                    "(`kubectl config get-contexts`)",
+                )
+            )
+            continue
+        checks.append(
+            _check(
+                label,
+                "kubernetes",
+                "ok",
+                f"context '{ctx_value}': verifies server name "
+                f"'{identity['server_name']}'"
+                + (
+                    " (tls-server-name)"
+                    if identity["tls_server_name_honored"]
+                    else " (server host)"
+                )
+                + f"; CA source: {identity['ca_source'] or 'system trust'}",
+            )
+        )
+    return checks
+
+
 # ---------------------------------------------------------------------------
 # Engine entry point
 # ---------------------------------------------------------------------------
@@ -721,6 +792,7 @@ def run_doctor(
         if backend in ("all", "kubernetes"):
             checks += _check_kubernetes(context, focused=(backend == "kubernetes"))
             checks += _check_k8s_rbac()
+            checks += _check_k8s_tls_identity()
     except Exception as e:  # pragma: no cover - defensive; probes are self-guarding
         checks.append(
             _check(
