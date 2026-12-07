@@ -580,6 +580,97 @@ def _check_kubernetes(context: str | None = None, focused: bool = False) -> list
     return checks
 
 
+def _check_k8s_rbac() -> list[dict]:
+    """Least-privilege role reachability per ``K8S_CONTEXTS`` entry (row R023).
+
+    Probes each configured context with ``auth_can_i`` (a
+    SelfSubjectAccessReview) against one representative verb/resource per tool
+    group, so a deployment that binds a different group set to each context is
+    reported as it actually is. The shipped least-privilege role manifests
+    live under ``docs/k8s-roles/`` and are rendered by
+    ``container_manager_mcp.k8s_rbac_manifests``.
+    """
+    checks: list[dict] = []
+    parsed = _parse_context_config(os.environ.get("K8S_CONTEXTS", ""))
+    if not parsed:
+        checks.append(
+            _check(
+                "kubernetes RBAC roles",
+                "kubernetes",
+                "ok",
+                "K8S_CONTEXTS not set (single-context / non-kubernetes mode)",
+            )
+        )
+        return checks
+    if create_manager is None:
+        checks.append(
+            _check(
+                "kubernetes RBAC roles",
+                "kubernetes",
+                "warn",
+                "container_manager.create_manager is unavailable",
+                "pip install 'container-manager-mcp[kubernetes]'",
+            )
+        )
+        return checks
+
+    from container_manager_mcp.k8s_rbac_manifests import PROBES, TOOL_GROUPS
+
+    for name, ctx_value in parsed.items():
+        label = f"RBAC roles: {name}"
+        try:
+            manager = cast(
+                "KubernetesManager",
+                create_manager("kubernetes", host=ctx_value),
+            )
+        except Exception as e:
+            checks.append(
+                _check(
+                    label,
+                    "kubernetes",
+                    "warn",
+                    f"cannot construct a client for context "
+                    f"'{ctx_value}': {type(e).__name__}",
+                    "Fix the kubeconfig for this context "
+                    "(`kubectl config get-contexts`)",
+                )
+            )
+            continue
+        reachable: list[str] = []
+        unreachable: list[str] = []
+        errored: list[str] = []
+        for group in TOOL_GROUPS:
+            verb, resource = PROBES[group]
+            try:
+                review = manager.auth_can_i(verb, resource)
+            except Exception:
+                errored.append(group)
+                continue
+            if isinstance(review, dict) and review.get("allowed"):
+                reachable.append(group)
+            else:
+                unreachable.append(group)
+        detail = f"context '{ctx_value}': reachable groups: " + (
+            ", ".join(reachable) if reachable else "none"
+        )
+        if unreachable:
+            detail += f"; not reachable: {', '.join(unreachable)}"
+        if errored:
+            detail += f"; probe failed: {', '.join(errored)}"
+        checks.append(
+            _check(
+                label,
+                "kubernetes",
+                "ok" if reachable else "warn",
+                detail,
+                "Bind the least-privilege roles shipped under docs/k8s-roles/ "
+                "(rendered by container_manager_mcp.k8s_rbac_manifests) to "
+                "this context's credential",
+            )
+        )
+    return checks
+
+
 # ---------------------------------------------------------------------------
 # Engine entry point
 # ---------------------------------------------------------------------------
@@ -629,6 +720,7 @@ def run_doctor(
             checks += _check_podman(focused=(backend == "podman"))
         if backend in ("all", "kubernetes"):
             checks += _check_kubernetes(context, focused=(backend == "kubernetes"))
+            checks += _check_k8s_rbac()
     except Exception as e:  # pragma: no cover - defensive; probes are self-guarding
         checks.append(
             _check(

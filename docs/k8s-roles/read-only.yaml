@@ -1,0 +1,23 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: container-manager-read-only
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  - services
+  - endpoints
+  - namespaces
+  - nodes
+  - persistentvolumeclaims
+  - persistentvolumes
+  - events
+  - replicationcontrollers
+  - resourcequotas
+  - limitranges
+  verbs:
+  - get
+  - list
+  - watch
