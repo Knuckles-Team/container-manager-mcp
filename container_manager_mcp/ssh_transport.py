@@ -11,10 +11,10 @@ options file path and content are never logged.
 
 from __future__ import annotations
 
-import paramiko  # type: ignore
+import paramiko
+from docker.transport.sshconn import SSHHTTPAdapter
 
 from docker import constants as _docker_constants
-from docker.transport.sshconn import SSHHTTPAdapter
 
 
 class OptionsFileSSHHTTPAdapter(SSHHTTPAdapter):

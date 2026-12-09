@@ -129,9 +129,7 @@ def test_deployment_contract_matches_served_fixture():
         "second-deployment",
     ]
     assert [record["status"] for record in records] == ["True", "False"]
-    assert all(
-        record["image"] == "example.invalid/fixture:v1" for record in records
-    )
+    assert all(record["image"] == "example.invalid/fixture:v1" for record in records)
     for record in records:
         assert all(field in record for _, field in contract.predicates)
 

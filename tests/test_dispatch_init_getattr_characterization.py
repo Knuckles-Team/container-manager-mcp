@@ -41,7 +41,7 @@ def test_exposing_optional_members_never_shadows_a_submodule():
     through the package triggers the lazy exposure path.
     """
     import container_manager_mcp.mcp_server as mcp_server
-    from container_manager_mcp import membership  # noqa: F401
+    from container_manager_mcp import membership
 
     assert mcp_server is container_manager_mcp.mcp_server
     assert type(mcp_server).__name__ == "module"
