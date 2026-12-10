@@ -50,7 +50,8 @@ jobs:
       - name: Sync test environment
         run: uv sync --extra test --extra mcp --extra kubernetes
       - name: Integration tests
-        env:
-          CONTAINER_MANAGER_TEST_IMAGE: ${{ vars.CONTAINER_MANAGER_TEST_IMAGE }}
-          CONTAINER_MANAGER_TEST_IMAGE_ALT: ${{ vars.CONTAINER_MANAGER_TEST_IMAGE_ALT }}
-        run: uv run pytest integration -q --tb=short
+        run: |
+          CONTAINER_MANAGER_TEST_IMAGE="$(awk '/ AS primary$/ {print $2}' integration/images/Dockerfile)"
+          CONTAINER_MANAGER_TEST_IMAGE_ALT="$(awk '/ AS alternate$/ {print $2}' integration/images/Dockerfile)"
+          export CONTAINER_MANAGER_TEST_IMAGE CONTAINER_MANAGER_TEST_IMAGE_ALT
+          uv run pytest integration -q --tb=short
