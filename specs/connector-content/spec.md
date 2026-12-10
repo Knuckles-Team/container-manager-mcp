@@ -1,5 +1,7 @@
 # CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT — The connector serves its packaged content
 
+Part: conn.infra.container-manager-mcp — container-manager-mcp
+
 Owner: container-manager-mcp. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R071`, `SCION-CONNECTOR-CONTROL-R073`.
 
 ## Purpose and user stories

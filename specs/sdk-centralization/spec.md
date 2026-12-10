@@ -1,5 +1,7 @@
 # CONN-CONTAINER-MANAGER-MCP-SDK-CENTRALIZATION — Transport through the SDK
 
+Part: conn.infra.container-manager-mcp — container-manager-mcp
+
 Owner: container-manager-mcp. Cross-repo IDs: `SCION-CENTRALIZED-CAPABILITIES-R001`, `SCION-CENTRALIZED-CAPABILITIES-R008`, `SCION-CENTRALIZED-CAPABILITIES-R012`, `SCION-CENTRALIZED-CAPABILITIES-R040`.
 
 Extends: [SCION-CENTRALIZED-CAPABILITIES](https://github.com/Knuckles-Team/scion-sdk/blob/main/specs/centralized-capabilities/spec.md)
