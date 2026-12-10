@@ -141,7 +141,8 @@ def test_docker_host_passes_the_inventory_identity_file(
     text = Path(path).read_text()
     assert f"IdentityFile {identity}" in text
     assert "IdentitiesOnly yes" in text
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name == "posix":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
 
     # the client is built against the remote daemon without a premature
     # paramiko connection; the options-file adapter takes over the transport
@@ -186,7 +187,7 @@ def test_docker_host_passes_the_inventory_proxy_command(
     monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
     bin_dir = tmp_path / "trusted-bin"
     bin_dir.mkdir()
-    fake_ssh = bin_dir / "ssh"
+    fake_ssh = bin_dir / ("ssh.exe" if os.name == "nt" else "ssh")
     fake_ssh.write_text("#!/bin/sh\nexit 0\n")
     fake_ssh.chmod(0o755)
     monkeypatch.setenv("TUNNEL_PROXY_TRUSTED_DIRS", str(bin_dir))

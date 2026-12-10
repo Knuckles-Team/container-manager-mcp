@@ -38,6 +38,6 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - name: Sync test environment
-        run: uv sync --extra test
+        run: uv sync --extra test --extra kubernetes
       - name: Unit tests
         run: uv run pytest tests -q --tb=short -m "not integration"
