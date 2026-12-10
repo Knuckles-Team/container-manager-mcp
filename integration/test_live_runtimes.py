@@ -95,7 +95,9 @@ TEST_IMAGE_ALT_REPOSITORY, TEST_IMAGE_ALT_DIGEST = (
 )
 
 
-PODMAN_SOCKET = "unix:///run/podman/podman.sock"
+PODMAN_SOCKET = setting(
+    "CONTAINER_MANAGER_TEST_PODMAN_URL", "unix:///run/podman/podman.sock"
+)
 
 
 class TestContainerManagerIntegration:

@@ -38,14 +38,15 @@ jobs:
           command -v docker
           command -v podman
           docker info > /dev/null
-          sudo podman system service --time=0 unix:///run/podman/podman.sock &
+          socket_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman"
+          mkdir -p "$socket_dir"
+          podman system service --time=0 "unix://$socket_dir/podman.sock" &
           for _ in $(seq 1 30); do
-            sudo test -S /run/podman/podman.sock && break
+            test -S "$socket_dir/podman.sock" && break
             sleep 1
           done
-          sudo chmod 755 /run/podman
-          sudo chmod 666 /run/podman/podman.sock
-          podman --url unix:///run/podman/podman.sock info > /dev/null
+          podman --url "unix://$socket_dir/podman.sock" info > /dev/null
+          echo "CONTAINER_MANAGER_TEST_PODMAN_URL=unix://$socket_dir/podman.sock" >> "$GITHUB_ENV"
       - name: Sync test environment
         run: uv sync --extra test --extra mcp --extra kubernetes
       - name: Integration tests
