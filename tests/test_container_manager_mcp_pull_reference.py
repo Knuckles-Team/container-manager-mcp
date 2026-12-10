@@ -2,7 +2,10 @@
 
 import pytest
 
-from container_manager_mcp.container_manager import _image_reference
+from container_manager_mcp.container_manager import (
+    _image_reference,
+    _split_repository_tag,
+)
 
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R026")
@@ -17,3 +20,14 @@ from container_manager_mcp.container_manager import _image_reference
 )
 def test_image_reference(image, tag, expected):
     assert _image_reference(image, tag) == expected
+
+
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R026")
+def test_pulled_digest_reports_repository_and_digest():
+    digest = "sha256:" + "c" * 64
+    assert _split_repository_tag(f"busybox@{digest}", "busybox", digest) == (
+        "busybox",
+        digest,
+    )
+    assert _split_repository_tag("busybox:1", "busybox", "x") == ("busybox", "1")
+    assert _split_repository_tag("busybox", "busybox", "x") == ("busybox", "x")

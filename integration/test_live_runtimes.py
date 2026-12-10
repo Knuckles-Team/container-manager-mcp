@@ -166,7 +166,7 @@ class TestContainerManagerIntegration:
         result = manager.pull_image(TEST_IMAGE_REPOSITORY, TEST_IMAGE_DIGEST)
         assert result is not None
         assert "repository" in result
-        assert result["repository"] == "alpine"
+        assert result["repository"] == TEST_IMAGE_REPOSITORY
         assert "tag" in result
 
     @pytest.mark.parametrize("manager_type", ["podman", "docker"])

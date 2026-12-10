@@ -448,6 +448,17 @@ class ContainerManagerBase(ABC):
         pass
 
 
+def _split_repository_tag(reference: str, image: str, tag: str) -> tuple[str, str]:
+    """``(repository, tag-or-digest)`` of a pulled reference."""
+    if "@" in reference:
+        repository, digest = reference.split("@", 1)
+        return repository, digest
+    if ":" in reference:
+        repository, found = reference.rsplit(":", 1)
+        return repository, found
+    return image, tag
+
+
 def _image_reference(image: str, tag: str) -> str:
     """The pull reference for an image and tag.
 
@@ -837,9 +848,7 @@ class DockerManager(ContainerManagerBase):
             attrs = img.attrs
             repo_tags = attrs.get("RepoTags", [])
             repo_tag = repo_tags[0] if repo_tags else image_ref
-            repository, tag = (
-                repo_tag.rsplit(":", 1) if ":" in repo_tag else (image, tag)
-            )
+            repository, tag = _split_repository_tag(repo_tag, image, tag)
             created = attrs.get("Created", None)
             created_str = self._parse_timestamp(created)
             size_bytes = attrs.get("Size", 0)
@@ -2581,9 +2590,7 @@ class PodmanManager(ContainerManagerBase):
             attrs = img[0].attrs if isinstance(img, list) else img.attrs
             repo_tags = attrs.get("Names", [])
             repo_tag = repo_tags[0] if repo_tags else image_ref
-            repository, tag = (
-                repo_tag.rsplit(":", 1) if ":" in repo_tag else (image, tag)
-            )
+            repository, tag = _split_repository_tag(repo_tag, image, tag)
             created = attrs.get("Created", None)
             created_str = self._parse_timestamp(created)
             size_bytes = attrs.get("Size", 0)
