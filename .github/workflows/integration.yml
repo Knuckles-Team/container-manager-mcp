@@ -43,6 +43,7 @@ jobs:
             sudo test -S /run/podman/podman.sock && break
             sleep 1
           done
+          sudo chmod 755 /run/podman
           sudo chmod 666 /run/podman/podman.sock
           podman --url unix:///run/podman/podman.sock info > /dev/null
       - name: Sync test environment
