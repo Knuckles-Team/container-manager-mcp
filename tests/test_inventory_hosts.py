@@ -28,6 +28,7 @@ def settings(monkeypatch):
 
     for target in (
         "scion_sdk.config",
+        "container_manager_mcp.container_manager",
         "tunnel_manager.tunnel_manager",
         "tunnel_manager.proxy_security",
     ):

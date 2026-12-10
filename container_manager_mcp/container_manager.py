@@ -18,6 +18,7 @@ from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from scion_sdk.config import setting
 from tunnel_manager.proxy_security import ProxyCommandError
 
 from container_manager_mcp.models import (
@@ -453,7 +454,6 @@ def inventory_path() -> str:
     ``$TUNNEL_INVENTORY`` wins (deployments mount the shared inventory there and
     tunnel-manager's MCP server reads the same variable); otherwise the
     tunnel-manager library default applies."""
-    from scion_sdk.config import setting
     from tunnel_manager.tunnel_manager import default_inventory_path
 
     return setting("TUNNEL_INVENTORY") or default_inventory_path()
@@ -2221,7 +2221,7 @@ class PodmanManager(ContainerManagerBase):
     def _autodetect_podman_url(self) -> str | None:
         """Autodetect the appropriate Podman socket URL based on platform."""
 
-        base_url = os.environ.get("CONTAINER_MANAGER_PODMAN_BASE_URL")
+        base_url = setting("CONTAINER_MANAGER_PODMAN_BASE_URL")
         if base_url:
             self.logger.info(
                 f"Using CONTAINER_MANAGER_PODMAN_BASE_URL from environment: {base_url}"
@@ -3462,7 +3462,7 @@ def _resolve_multi_context_manager(
 
 
 def _autodetect_manager_type() -> str:
-    manager_type = os.environ.get("CONTAINER_MANAGER_TYPE", None)
+    manager_type = setting("CONTAINER_MANAGER_TYPE")
     if manager_type is None:
         if is_app_installed("podman"):
             manager_type = "podman"
