@@ -18,6 +18,7 @@ from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from scion_sdk.config import setting
 from tunnel_manager.proxy_security import ProxyCommandError
 
 from container_manager_mcp.models import (
@@ -447,13 +448,35 @@ class ContainerManagerBase(ABC):
         pass
 
 
+def _split_repository_tag(reference: str, image: str, tag: str) -> tuple[str, str]:
+    """``(repository, tag-or-digest)`` of a pulled reference."""
+    if "@" in reference:
+        repository, digest = reference.split("@", 1)
+        return repository, digest
+    if ":" in reference:
+        repository, found = reference.rsplit(":", 1)
+        return repository, found
+    return image, tag
+
+
+def _image_reference(image: str, tag: str) -> str:
+    """The pull reference for an image and tag.
+
+    An image that already carries a tag or a digest is used as given; a tag that
+    is itself a ``sha256:`` digest becomes ``image@digest``."""
+    if "@" in image or ":" in image:
+        return image
+    if tag.startswith("sha256:"):
+        return f"{image}@{tag}"
+    return f"{image}:{tag}"
+
+
 def inventory_path() -> str:
     """Resolve the shared host inventory path the way tunnel-manager serves it.
 
     ``$TUNNEL_INVENTORY`` wins (deployments mount the shared inventory there and
     tunnel-manager's MCP server reads the same variable); otherwise the
     tunnel-manager library default applies."""
-    from scion_sdk.config import setting
     from tunnel_manager.tunnel_manager import default_inventory_path
 
     return setting("TUNNEL_INVENTORY") or default_inventory_path()
@@ -820,14 +843,12 @@ class DockerManager(ContainerManagerBase):
         params = {"image": image, "tag": tag, "platform": platform}
         try:
             # Don't append tag if image already contains one
-            image_ref = f"{image}:{tag}" if ":" not in image else image
+            image_ref = _image_reference(image, tag)
             img = self.client.images.pull(image_ref, platform=platform)
             attrs = img.attrs
             repo_tags = attrs.get("RepoTags", [])
             repo_tag = repo_tags[0] if repo_tags else image_ref
-            repository, tag = (
-                repo_tag.rsplit(":", 1) if ":" in repo_tag else (image, tag)
-            )
+            repository, tag = _split_repository_tag(repo_tag, image, tag)
             created = attrs.get("Created", None)
             created_str = self._parse_timestamp(created)
             size_bytes = attrs.get("Size", 0)
@@ -2221,7 +2242,7 @@ class PodmanManager(ContainerManagerBase):
     def _autodetect_podman_url(self) -> str | None:
         """Autodetect the appropriate Podman socket URL based on platform."""
 
-        base_url = os.environ.get("CONTAINER_MANAGER_PODMAN_BASE_URL")
+        base_url = setting("CONTAINER_MANAGER_PODMAN_BASE_URL")
         if base_url:
             self.logger.info(
                 f"Using CONTAINER_MANAGER_PODMAN_BASE_URL from environment: {base_url}"
@@ -2564,14 +2585,12 @@ class PodmanManager(ContainerManagerBase):
         params = {"image": image, "tag": tag, "platform": platform}
         try:
             # Don't append tag if image already contains one
-            image_ref = f"{image}:{tag}" if ":" not in image else image
+            image_ref = _image_reference(image, tag)
             img = self.client.images.pull(image_ref, platform=platform)
             attrs = img[0].attrs if isinstance(img, list) else img.attrs
             repo_tags = attrs.get("Names", [])
             repo_tag = repo_tags[0] if repo_tags else image_ref
-            repository, tag = (
-                repo_tag.rsplit(":", 1) if ":" in repo_tag else (image, tag)
-            )
+            repository, tag = _split_repository_tag(repo_tag, image, tag)
             created = attrs.get("Created", None)
             created_str = self._parse_timestamp(created)
             size_bytes = attrs.get("Size", 0)
@@ -3462,7 +3481,7 @@ def _resolve_multi_context_manager(
 
 
 def _autodetect_manager_type() -> str:
-    manager_type = os.environ.get("CONTAINER_MANAGER_TYPE", None)
+    manager_type = setting("CONTAINER_MANAGER_TYPE")
     if manager_type is None:
         if is_app_installed("podman"):
             manager_type = "podman"

@@ -2,17 +2,19 @@
 """Integration tests for container manager.
 
 These tests require actual Docker or Podman runtime to be available.
-Tests will be skipped if the required runtime is not available.
+The dedicated CI job provisions both runtimes; a missing runtime or image
+reference fails the run.
 """
 
-import os
 import re
 import subprocess
 import time
 from unittest.mock import patch
 
 import pytest
+from scion_sdk.config import setting
 
+from container_manager_mcp import container_manager
 from container_manager_mcp.container_manager import (
     DockerManager,
     PodmanManager,
@@ -69,21 +71,32 @@ def check_podman_available():
 
 # Live image pulls require operator-reviewed immutable references. They are never
 # defaulted to a mutable registry tag.
-TEST_IMAGE = os.environ.get("CONTAINER_MANAGER_TEST_IMAGE", "")
-TEST_IMAGE_ALT = os.environ.get("CONTAINER_MANAGER_TEST_IMAGE_ALT", TEST_IMAGE)
+TEST_IMAGE = setting("CONTAINER_MANAGER_TEST_IMAGE", "")
+TEST_IMAGE_ALT = setting("CONTAINER_MANAGER_TEST_IMAGE_ALT", TEST_IMAGE)
 _DIGEST_REF = re.compile(r"^[A-Za-z0-9._/:~-]+@sha256:[0-9a-f]{64}$")
-pytestmark = pytest.mark.skipif(
-    not (_DIGEST_REF.fullmatch(TEST_IMAGE) and _DIGEST_REF.fullmatch(TEST_IMAGE_ALT)),
-    reason=(
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture(autouse=True)
+def _reviewed_image_references():
+    assert _DIGEST_REF.fullmatch(TEST_IMAGE) and _DIGEST_REF.fullmatch(
+        TEST_IMAGE_ALT
+    ), (
         "set CONTAINER_MANAGER_TEST_IMAGE and CONTAINER_MANAGER_TEST_IMAGE_ALT "
         "to reviewed sha256 image references"
-    ),
-)
+    )
+
+
 TEST_IMAGE_REPOSITORY, TEST_IMAGE_DIGEST = (
     TEST_IMAGE.split("@", 1) if "@" in TEST_IMAGE else ("", "")
 )
 TEST_IMAGE_ALT_REPOSITORY, TEST_IMAGE_ALT_DIGEST = (
     TEST_IMAGE_ALT.split("@", 1) if "@" in TEST_IMAGE_ALT else ("", "")
+)
+
+
+PODMAN_SOCKET = setting(
+    "CONTAINER_MANAGER_TEST_PODMAN_URL", "unix:///run/podman/podman.sock"
 )
 
 
@@ -93,36 +106,21 @@ class TestContainerManagerIntegration:
     @pytest.fixture
     def docker_manager(self):
         """Create a DockerManager instance if Docker is available."""
-        if not check_docker_available():
-            pytest.skip("Docker not available or not running")
-        try:
-            manager = DockerManager(silent=True)
-            yield manager
-        except Exception as e:
-            pytest.skip(f"Docker initialization failed: {e}")
+        assert check_docker_available(), "Docker is not available or not running"
+        return DockerManager(silent=True)
 
     @pytest.fixture
-    def podman_manager(self):
-        """Create a PodmanManager instance if Podman is available."""
-        if not check_podman_available():
-            pytest.skip("Podman not available or not running")
-
-        # Set the Podman socket URL for this environment
-        original_url = os.environ.get("CONTAINER_MANAGER_PODMAN_BASE_URL")
-        os.environ["CONTAINER_MANAGER_PODMAN_BASE_URL"] = (
-            "unix:///run/podman/podman.sock"
+    def podman_manager(self, monkeypatch):
+        """Create a PodmanManager instance against the CI podman socket."""
+        assert check_podman_available(), "Podman is not available or not running"
+        monkeypatch.setattr(
+            container_manager,
+            "setting",
+            lambda key, default=None, cast=None: {
+                "CONTAINER_MANAGER_PODMAN_BASE_URL": PODMAN_SOCKET
+            }.get(key, default),
         )
-
-        try:
-            manager = PodmanManager(silent=True)
-            yield manager
-        except Exception as e:
-            pytest.skip(f"Podman initialization failed: {e}")
-        finally:
-            if original_url is not None:
-                os.environ["CONTAINER_MANAGER_PODMAN_BASE_URL"] = original_url
-            else:
-                os.environ.pop("CONTAINER_MANAGER_PODMAN_BASE_URL", None)
+        return PodmanManager(silent=True)
 
     @pytest.fixture
     def manager(self, request):
@@ -168,7 +166,7 @@ class TestContainerManagerIntegration:
         result = manager.pull_image(TEST_IMAGE_REPOSITORY, TEST_IMAGE_DIGEST)
         assert result is not None
         assert "repository" in result
-        assert result["repository"] == "alpine"
+        assert result["repository"] == TEST_IMAGE_REPOSITORY
         assert "tag" in result
 
     @pytest.mark.parametrize("manager_type", ["podman", "docker"])
@@ -253,16 +251,10 @@ class TestContainerManagerIntegration:
         except Exception:
             pass
 
-    @pytest.mark.parametrize("manager_type", ["podman", "docker"])
+    @pytest.mark.parametrize("manager_type", ["docker"])
     def test_stop_and_remove_container(self, manager_type, request):
         """Test stopping and removing a container."""
         manager = request.getfixturevalue(f"{manager_type}_manager")
-
-        # Skip for Podman due to podman-py library bug with stop_container (JSON parsing on 304 response)
-        if manager_type == "podman":
-            pytest.skip(
-                "Stop container test skipped for Podman due to podman-py library API limitations"
-            )
 
         # Clean up any existing container with the same name
         try:
@@ -357,32 +349,20 @@ class TestContainerManagerIntegration:
         manager = request.getfixturevalue(f"{manager_type}_manager")
 
         # Pull a test image
-        try:
-            manager.pull_image(TEST_IMAGE_ALT_REPOSITORY, TEST_IMAGE_ALT_DIGEST)
-        except Exception:
-            pytest.skip(f"Could not pull test image {TEST_IMAGE_ALT}")
+        manager.pull_image(TEST_IMAGE_ALT_REPOSITORY, TEST_IMAGE_ALT_DIGEST)
 
         # Prune images
         result = manager.prune_images(force=False, all=False)
         assert result is not None
         assert "space_reclaimed" in result
 
-    @pytest.mark.parametrize("manager_type", ["podman", "docker"])
+    @pytest.mark.parametrize("manager_type", ["docker"])
     def test_prune_containers(self, manager_type, request):
         """Test pruning containers."""
         manager = request.getfixturevalue(f"{manager_type}_manager")
 
-        # Skip container tests for Podman due to podman-py library API differences (stop_container JSON parsing bug)
-        if manager_type == "podman":
-            pytest.skip(
-                "Container test skipped for Podman due to podman-py library API limitations"
-            )
-
         # Ensure image is available
-        try:
-            manager.pull_image(TEST_IMAGE_REPOSITORY, TEST_IMAGE_DIGEST)
-        except Exception:
-            pytest.skip("Could not pull test image")
+        manager.pull_image(TEST_IMAGE_REPOSITORY, TEST_IMAGE_DIGEST)
 
         # Run and stop a container to create a stopped container
         command = ["echo", "test"]
@@ -408,10 +388,7 @@ class TestContainerManagerIntegration:
 
         # Create a test volume
         volume_name = "test-prune-volume"
-        try:
-            manager.create_volume(volume_name)
-        except Exception:
-            pytest.skip("Could not create test volume")
+        manager.create_volume(volume_name)
 
         # Prune volumes
         result = manager.prune_volumes(force=False, all=False)
@@ -426,10 +403,7 @@ class TestContainerManagerIntegration:
 
         # Create a test network
         network_name = "test-prune-network"
-        try:
-            manager.create_network(network_name)
-        except Exception:
-            pytest.skip("Could not create test network")
+        manager.create_network(network_name)
 
         # Prune networks
         result = manager.prune_networks()
@@ -532,58 +506,36 @@ class TestContainerManagerIntegration:
 class TestCreateManagerIntegration:
     """Integration tests for create_manager function."""
 
-    def test_create_manager_auto_detect_podman(self):
-        """Test auto-detection when only Podman is available."""
-        if not check_podman_available():
-            pytest.skip("Podman not available")
-
-        # Force podman by setting environment variable
-        original_type = os.environ.get("CONTAINER_MANAGER_TYPE")
-        original_url = os.environ.get("CONTAINER_MANAGER_PODMAN_BASE_URL")
-        os.environ["CONTAINER_MANAGER_TYPE"] = "podman"
-        os.environ["CONTAINER_MANAGER_PODMAN_BASE_URL"] = (
-            "unix:///run/podman/podman.sock"
+    def test_create_manager_auto_detect_podman(self, monkeypatch):
+        """Test auto-detection when the configured type is podman."""
+        assert check_podman_available(), "Podman is not available or not running"
+        values = {
+            "CONTAINER_MANAGER_TYPE": "podman",
+            "CONTAINER_MANAGER_PODMAN_BASE_URL": PODMAN_SOCKET,
+        }
+        monkeypatch.setattr(
+            container_manager,
+            "setting",
+            lambda key, default=None, cast=None: values.get(key, default),
         )
+        assert isinstance(create_manager(), PodmanManager)
 
-        try:
-            manager = create_manager()
-            assert isinstance(manager, PodmanManager)
-        finally:
-            if original_type is not None:
-                os.environ["CONTAINER_MANAGER_TYPE"] = original_type
-            else:
-                os.environ.pop("CONTAINER_MANAGER_TYPE", None)
-            if original_url is not None:
-                os.environ["CONTAINER_MANAGER_PODMAN_BASE_URL"] = original_url
-            else:
-                os.environ.pop("CONTAINER_MANAGER_PODMAN_BASE_URL", None)
-
-    def test_create_manager_explicit_podman(self):
+    def test_create_manager_explicit_podman(self, monkeypatch):
         """Test explicit Podman manager creation."""
-        if not check_podman_available():
-            pytest.skip("Podman not available")
-
-        original_url = os.environ.get("CONTAINER_MANAGER_PODMAN_BASE_URL")
-        os.environ["CONTAINER_MANAGER_PODMAN_BASE_URL"] = (
-            "unix:///run/podman/podman.sock"
+        assert check_podman_available(), "Podman is not available or not running"
+        monkeypatch.setattr(
+            container_manager,
+            "setting",
+            lambda key, default=None, cast=None: {
+                "CONTAINER_MANAGER_PODMAN_BASE_URL": PODMAN_SOCKET
+            }.get(key, default),
         )
-
-        try:
-            manager = create_manager(manager_type="podman")
-            assert isinstance(manager, PodmanManager)
-        finally:
-            if original_url is not None:
-                os.environ["CONTAINER_MANAGER_PODMAN_BASE_URL"] = original_url
-            else:
-                os.environ.pop("CONTAINER_MANAGER_PODMAN_BASE_URL", None)
+        assert isinstance(create_manager(manager_type="podman"), PodmanManager)
 
     def test_create_manager_explicit_docker(self):
         """Test explicit Docker manager creation."""
-        if not check_docker_available():
-            pytest.skip("Docker not available")
-
-        manager = create_manager(manager_type="docker")
-        assert isinstance(manager, DockerManager)
+        assert check_docker_available(), "Docker is not available or not running"
+        assert isinstance(create_manager(manager_type="docker"), DockerManager)
 
 
 class TestHelperFunctionsIntegration:

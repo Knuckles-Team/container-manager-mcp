@@ -1,0 +1,57 @@
+name: Integration
+
+# Live docker and podman tests. The job provisions both runtimes and fails when
+# either is absent; nothing here skips.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtimes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: '0.11.7'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Require docker and podman
+        run: |
+          command -v docker
+          command -v podman
+          docker info > /dev/null
+          socket_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman"
+          mkdir -p "$socket_dir"
+          podman system service --time=0 "unix://$socket_dir/podman.sock" &
+          for _ in $(seq 1 30); do
+            test -S "$socket_dir/podman.sock" && break
+            sleep 1
+          done
+          podman --url "unix://$socket_dir/podman.sock" info > /dev/null
+          echo "CONTAINER_MANAGER_TEST_PODMAN_URL=unix://$socket_dir/podman.sock" >> "$GITHUB_ENV"
+      - name: Sync test environment
+        run: uv sync --extra test --extra mcp --extra kubernetes
+      - name: Integration tests
+        run: |
+          CONTAINER_MANAGER_TEST_IMAGE="$(awk '/ AS primary$/ {print $2}' integration/images/Dockerfile)"
+          CONTAINER_MANAGER_TEST_IMAGE_ALT="$(awk '/ AS alternate$/ {print $2}' integration/images/Dockerfile)"
+          export CONTAINER_MANAGER_TEST_IMAGE CONTAINER_MANAGER_TEST_IMAGE_ALT
+          uv run pytest integration -q --tb=short

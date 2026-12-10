@@ -1,5 +1,6 @@
 """Discoverable remote-host targeting (cm_list_hosts + clear errors)."""
 
+import importlib
 from unittest.mock import patch
 
 import pytest
@@ -14,9 +15,31 @@ from container_manager_mcp.container_manager import (
 
 
 @pytest.fixture
-def inventory(request, tmp_path, monkeypatch):
+def settings(monkeypatch):
+    """A settings store the connector and tunnel-manager read instead of the environment.
+
+    The process environment is never touched: the settings reader is replaced
+    where each module calls it.
+    """
+    values: dict[str, str] = {}
+
+    def setting(key, default=None, cast=None):
+        return values.get(key, default)
+
+    for target in (
+        "scion_sdk.config",
+        "container_manager_mcp.container_manager",
+        "tunnel_manager.tunnel_manager",
+        "tunnel_manager.proxy_security",
+    ):
+        monkeypatch.setattr(importlib.import_module(target), "setting", setting)
+    return values
+
+
+@pytest.fixture
+def inventory(request, tmp_path, settings):
     """Point the real tunnel-manager HostManager at a flat inventory file."""
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    settings["XDG_CONFIG_HOME"] = str(tmp_path)
     local = use_actor(SYSTEM_ACTOR)
     local.__enter__()
     request.addfinalizer(lambda: local.__exit__(None, None, None))
@@ -84,7 +107,7 @@ def test_resolve_unknown_host_lists_available(inventory):
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R004")
 def test_tunnel_inventory_env_selects_the_shared_inventory(
-    inventory, tmp_path, monkeypatch
+    inventory, tmp_path, settings
 ):
     """A deployment mounts the shared inventory at ``$TUNNEL_INVENTORY`` (as
     tunnel-manager does); cm_list_hosts and host resolution must read it rather
@@ -93,7 +116,7 @@ def test_tunnel_inventory_env_selects_the_shared_inventory(
     shared = tmp_path / "mounted" / "inventory.yml"
     shared.parent.mkdir()
     shared.write_text(yaml.safe_dump({"node-a": {"hostname": "10.0.0.20"}}))
-    monkeypatch.setenv("TUNNEL_INVENTORY", str(shared))
+    settings["TUNNEL_INVENTORY"] = str(shared)
     out = list_inventory_hosts()
     assert out["inventory_path"] == str(shared)
     assert out["count"] == 1
@@ -102,7 +125,7 @@ def test_tunnel_inventory_env_selects_the_shared_inventory(
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R019")
 def test_docker_host_passes_the_inventory_identity_file(
-    inventory, tmp_path, monkeypatch, caplog
+    inventory, tmp_path, settings, caplog
 ):
     """An inventory identity file reaches Docker over SSH as an options file.
 
@@ -115,7 +138,7 @@ def test_docker_host_passes_the_inventory_identity_file(
     import stat
     from pathlib import Path
 
-    monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
+    settings.pop("TUNNEL_INVENTORY", None)
     identity = tmp_path / "fixture_identity"
     identity.write_text("fixture key material, never a real key")
     inventory(
@@ -171,9 +194,7 @@ def test_docker_host_passes_the_inventory_identity_file(
 
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R020")
-def test_docker_host_passes_the_inventory_proxy_command(
-    inventory, tmp_path, monkeypatch
-):
+def test_docker_host_passes_the_inventory_proxy_command(inventory, tmp_path, settings):
     """The inventory proxy command reaches Docker over SSH as ProxyCommand.
 
     A proxy command the tunnel-manager inventory refuses is refused here with
@@ -184,13 +205,13 @@ def test_docker_host_passes_the_inventory_proxy_command(
 
     from tunnel_manager.proxy_security import ProxyCommandError
 
-    monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
+    settings.pop("TUNNEL_INVENTORY", None)
     bin_dir = tmp_path / "trusted-bin"
     bin_dir.mkdir()
     fake_ssh = bin_dir / ("ssh.exe" if os.name == "nt" else "ssh")
     fake_ssh.write_text("#!/bin/sh\nexit 0\n")
     fake_ssh.chmod(0o755)
-    monkeypatch.setenv("TUNNEL_PROXY_TRUSTED_DIRS", str(bin_dir))
+    settings["TUNNEL_PROXY_TRUSTED_DIRS"] = str(bin_dir)
 
     inventory(
         {
@@ -234,7 +255,7 @@ def test_docker_host_passes_the_inventory_proxy_command(
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R022")
 def test_cm_list_hosts_text_names_the_resolved_inventory_path(
-    inventory, tmp_path, monkeypatch
+    inventory, tmp_path, settings
 ):
     """The served texts name the path ``inventory_path()`` resolves.
 
@@ -279,7 +300,7 @@ def test_cm_list_hosts_text_names_the_resolved_inventory_path(
     assert "inventory.yaml" not in list_inventory_hosts.__doc__
 
     # unset variable: the hint names the tunnel-manager default
-    monkeypatch.delenv("TUNNEL_INVENTORY", raising=False)
+    settings.pop("TUNNEL_INVENTORY", None)
     hint = asyncio.run(failure_hint())
     assert inventory_path() in hint
     assert "inventory.yaml" not in hint
@@ -287,7 +308,7 @@ def test_cm_list_hosts_text_names_the_resolved_inventory_path(
     # set variable: the hint names the mounted shared inventory
     custom = tmp_path / "shared" / "inventory.yml"
     custom.parent.mkdir()
-    monkeypatch.setenv("TUNNEL_INVENTORY", str(custom))
+    settings["TUNNEL_INVENTORY"] = str(custom)
     assert inventory_path() == str(custom)
     hint = asyncio.run(failure_hint())
     assert str(custom) in hint
