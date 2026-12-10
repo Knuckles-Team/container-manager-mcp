@@ -448,6 +448,18 @@ class ContainerManagerBase(ABC):
         pass
 
 
+def _image_reference(image: str, tag: str) -> str:
+    """The pull reference for an image and tag.
+
+    An image that already carries a tag or a digest is used as given; a tag that
+    is itself a ``sha256:`` digest becomes ``image@digest``."""
+    if "@" in image or ":" in image:
+        return image
+    if tag.startswith("sha256:"):
+        return f"{image}@{tag}"
+    return f"{image}:{tag}"
+
+
 def inventory_path() -> str:
     """Resolve the shared host inventory path the way tunnel-manager serves it.
 
@@ -820,7 +832,7 @@ class DockerManager(ContainerManagerBase):
         params = {"image": image, "tag": tag, "platform": platform}
         try:
             # Don't append tag if image already contains one
-            image_ref = f"{image}:{tag}" if ":" not in image else image
+            image_ref = _image_reference(image, tag)
             img = self.client.images.pull(image_ref, platform=platform)
             attrs = img.attrs
             repo_tags = attrs.get("RepoTags", [])
@@ -2564,7 +2576,7 @@ class PodmanManager(ContainerManagerBase):
         params = {"image": image, "tag": tag, "platform": platform}
         try:
             # Don't append tag if image already contains one
-            image_ref = f"{image}:{tag}" if ":" not in image else image
+            image_ref = _image_reference(image, tag)
             img = self.client.images.pull(image_ref, platform=platform)
             attrs = img[0].attrs if isinstance(img, list) else img.attrs
             repo_tags = attrs.get("Names", [])

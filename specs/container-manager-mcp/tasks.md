@@ -38,3 +38,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T032 [US1] CONN-CONTAINER-MANAGER-MCP-R025.2 Membership actions.
 - [ ] T033 [US1] CONN-CONTAINER-MANAGER-MCP-R025.3 Wiring.
 - [ ] T034 [US1] CONN-CONTAINER-MANAGER-MCP-R025.4 Hot-path proof: the served actions return the schema.
+- [x] T035 [US1] CONN-CONTAINER-MANAGER-MCP-R026 Pull accepts a digest.
