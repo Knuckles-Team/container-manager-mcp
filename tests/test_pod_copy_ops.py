@@ -56,7 +56,7 @@ def test_copy_to_pod_missing_source_raises():
             # the security-hardening line (3ad52b5) wraps the raw FileNotFoundError
             # in a generic message and logs the real detail server-side instead.
             assert "Failed to copy to pod" in str(e)
-        else:  # pragma: no cover
+        else:
             raise AssertionError("expected RuntimeError")
 
 
@@ -112,5 +112,5 @@ def test_kubectl_cp_failure_raises():
             # the security-hardening line (3ad52b5) wraps the raw kubectl stderr
             # in a generic message and logs the real detail server-side instead.
             assert "Failed to copy from pod" in str(e)
-        else:  # pragma: no cover
+        else:
             raise AssertionError("expected RuntimeError")

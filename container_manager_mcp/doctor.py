@@ -24,7 +24,6 @@ import os
 import socket
 import sys
 from importlib.metadata import version as package_version
-from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from container_manager_mcp.platform_compat import (
@@ -37,37 +36,21 @@ if TYPE_CHECKING:
 
 __version__ = package_version("container-manager-mcp")
 
-# --- Guarded reuse of the server's own managers/inventory --------------------
+# --- Reuse of the server's own managers/inventory -----------------------------
 # These are the real code paths the MCP server uses; importing them here means
-# the doctor probes exactly what the server would. All are optional at runtime
-# (kubernetes/podman libs may be absent), so imports are guarded and every probe
-# degrades gracefully instead of raising.
-try:
-    from container_manager_mcp.container_manager import create_manager, is_app_installed
-except Exception:  # pragma: no cover - only when the package itself is broken
-    create_manager = None  # type: ignore[assignment]
+# the doctor probes exactly what the server would. Every probe degrades
+# gracefully instead of raising when a backend library is absent.
+from tunnel_manager.tunnel_manager import HostManager
 
-    def is_app_installed(app_name: str = "docker") -> bool:  # type: ignore[misc]
-        import shutil
-
-        return shutil.which(app_name.lower()) is not None
-
-
-try:
-    from tunnel_manager.tunnel_manager import HostManager, default_inventory_path
-except Exception:  # pragma: no cover - tunnel-manager is a hard dependency
-    HostManager = None  # type: ignore[assignment]
-
-    def default_inventory_path() -> str:  # type: ignore[misc]
-        return os.path.join(str(Path.home() / ".config"), "scion-sdk", "inventory.yml")
+from container_manager_mcp.container_manager import (
+    create_manager,
+    inventory_path,
+    is_app_installed,
+)
 
 
 def _default_inventory() -> str:
     """The inventory the served tools read: ``$TUNNEL_INVENTORY`` first."""
-    try:
-        from container_manager_mcp.container_manager import inventory_path
-    except Exception:  # pragma: no cover - only when the package itself is broken
-        return default_inventory_path()
     return inventory_path()
 
 
@@ -303,18 +286,6 @@ def _check_inventory(
     checks: list[dict] = []
     path = inventory or _default_inventory()
 
-    if HostManager is None:
-        checks.append(
-            _check(
-                "inventory library",
-                "inventory",
-                "fail",
-                "tunnel_manager is not importable",
-                "pip install tunnel-manager",
-            )
-        )
-        return checks
-
     if not os.path.exists(path):
         checks.append(
             _check(
@@ -372,16 +343,7 @@ def _check_inventory(
 def _check_docker(host: str | None = None, focused: bool = False) -> list[dict]:
     """Reach the Docker daemon (local socket or remote host alias) via get_version."""
     bad = "fail" if focused else "warn"
-    if create_manager is None:
-        return [
-            _check(
-                "docker daemon",
-                "docker",
-                bad,
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[docker]'",
-            )
-        ]
+
     try:
         manager = create_manager("docker", host=host)
         version = manager.get_version()
@@ -418,16 +380,7 @@ def _check_docker(host: str | None = None, focused: bool = False) -> list[dict]:
 def _check_podman(focused: bool = False) -> list[dict]:
     """Reach the Podman service socket via get_version."""
     bad = "fail" if focused else "warn"
-    if create_manager is None:
-        return [
-            _check(
-                "podman service",
-                "podman",
-                bad,
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[podman]'",
-            )
-        ]
+
     try:
         manager = create_manager("podman")
         version = manager.get_version()
@@ -560,18 +513,6 @@ def _check_kubernetes(context: str | None = None, focused: bool = False) -> list
         )
     )
 
-    if create_manager is None:
-        checks.append(
-            _check(
-                "kubernetes client",
-                "kubernetes",
-                bad,
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[kubernetes]'",
-            )
-        )
-        return checks
-
     parsed = _parse_context_config(os.environ.get("K8S_CONTEXTS", ""))
     targets = _resolve_kubernetes_targets(context, parsed)
 
@@ -599,17 +540,6 @@ def _check_k8s_rbac() -> list[dict]:
                 "kubernetes",
                 "ok",
                 "K8S_CONTEXTS not set (single-context / non-kubernetes mode)",
-            )
-        )
-        return checks
-    if create_manager is None:
-        checks.append(
-            _check(
-                "kubernetes RBAC roles",
-                "kubernetes",
-                "warn",
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[kubernetes]'",
             )
         )
         return checks
@@ -793,7 +723,7 @@ def run_doctor(
             checks += _check_kubernetes(context, focused=(backend == "kubernetes"))
             checks += _check_k8s_rbac()
             checks += _check_k8s_tls_identity()
-    except Exception as e:  # pragma: no cover - defensive; probes are self-guarding
+    except Exception as e:
         checks.append(
             _check(
                 "doctor",

@@ -67,7 +67,7 @@ class _FakeDocker:
                 self.end_headers()
                 self.wfile.write(body)
 
-            do_GET = do_POST = do_DELETE = do_HEAD = _answer  # noqa: N815
+            do_GET = do_POST = do_DELETE = do_HEAD = _answer
 
             def log_message(self, *_args: Any) -> None:
                 return
@@ -82,9 +82,11 @@ class _FakeDocker:
 
 def _jwks(keys: RSAKeyPair) -> dict[str, Any]:
     from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
 
     public = serialization.load_pem_public_key(keys.public_key.encode())
-    numbers = public.public_numbers()  # type: ignore[union-attr]
+    assert isinstance(public, rsa.RSAPublicKey)
+    numbers = public.public_numbers()
 
     def b64(value: int) -> str:
         raw = value.to_bytes((value.bit_length() + 7) // 8, "big")
@@ -108,7 +110,7 @@ def _serve_jwks(document: dict[str, Any]) -> tuple[HTTPServer, str]:
     body = json.dumps(document).encode()
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:  # noqa: N802 - http.server API
+        def do_GET(self) -> None:
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()

@@ -108,7 +108,10 @@ def test_cluster_dump_on_windows_branch(monkeypatch):
     _windows(monkeypatch)
     monkeypatch.delattr(os, "fchmod", raising=False)
     mgr = object.__new__(ClusterNodesMixin)
-    empty = lambda: SimpleNamespace(items=[])  # noqa: E731
+
+    def empty():
+        return SimpleNamespace(items=[])
+
     mgr.core = SimpleNamespace(
         list_node=empty, list_namespace=empty, list_service_for_all_namespaces=empty
     )

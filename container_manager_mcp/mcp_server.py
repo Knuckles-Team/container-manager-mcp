@@ -1457,7 +1457,7 @@ async def _ingest_modality_sweep(name: str, lister, mapper, kwargs: dict) -> dic
         return {"listed": len(data), "ingested": ingested}
     except IngestError:
         raise
-    except Exception:  # noqa: BLE001 — isolate source API failures
+    except Exception:  # isolate source API failures
         return {"error": "Operation failed"}
 
 

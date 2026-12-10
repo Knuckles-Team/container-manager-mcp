@@ -5,9 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
-rdflib = pytest.importorskip("rdflib")
-from rdflib.namespace import OWL, RDF, RDFS  # noqa: E402
+import rdflib
+from rdflib.namespace import OWL, RDF, RDFS
 
 pytestmark = pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R001")
 

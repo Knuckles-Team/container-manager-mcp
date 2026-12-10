@@ -80,18 +80,18 @@ class ClusterNodesMixin(_Base):
         try:
             node = self.core.read_node(node_id)
             current = dict(node.metadata.labels or {})
-            new_labels = current
+            new_labels: dict[str, str | None] = dict(current)
             if labels is not None:
                 if replace_labels:
                     # null out existing labels not in the new set
-                    new_labels = {k: None for k in current}  # type: ignore
+                    new_labels = {k: None for k in current}
                     new_labels.update(labels)
                 else:
                     new_labels = {**current, **labels}
             if role == "manager":
                 new_labels["node-role.kubernetes.io/control-plane"] = ""
             elif role == "worker":
-                new_labels["node-role.kubernetes.io/control-plane"] = None  # type: ignore
+                new_labels["node-role.kubernetes.io/control-plane"] = None
 
             body: dict[str, Any] = {"metadata": {"labels": new_labels}}
             if availability is not None:

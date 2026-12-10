@@ -114,9 +114,9 @@ Manage your containers using docker, podman, compose, or docker swarm!
 """
 
 
-from scion_sdk.connector import Connector  # noqa: E402
+from scion_sdk.connector import Connector
 
-from container_manager_mcp.surface import (  # noqa: E402
+from container_manager_mcp.surface import (
     VERBOSE_TARGETS,
     wire_call_context,
 )
