@@ -24,7 +24,6 @@ import os
 import socket
 import sys
 from importlib.metadata import version as package_version
-from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from container_manager_mcp.platform_compat import (
@@ -37,37 +36,21 @@ if TYPE_CHECKING:
 
 __version__ = package_version("container-manager-mcp")
 
-# --- Guarded reuse of the server's own managers/inventory --------------------
+# --- Reuse of the server's own managers/inventory -----------------------------
 # These are the real code paths the MCP server uses; importing them here means
-# the doctor probes exactly what the server would. All are optional at runtime
-# (kubernetes/podman libs may be absent), so imports are guarded and every probe
-# degrades gracefully instead of raising.
-try:
-    from container_manager_mcp.container_manager import create_manager, is_app_installed
-except Exception:  # pragma: no cover - only when the package itself is broken
-    create_manager = None  # type: ignore[assignment]
+# the doctor probes exactly what the server would. Every probe degrades
+# gracefully instead of raising when a backend library is absent.
+from tunnel_manager.tunnel_manager import HostManager
 
-    def is_app_installed(app_name: str = "docker") -> bool:  # type: ignore[misc]
-        import shutil
-
-        return shutil.which(app_name.lower()) is not None
-
-
-try:
-    from tunnel_manager.tunnel_manager import HostManager, default_inventory_path
-except Exception:  # pragma: no cover - tunnel-manager is a hard dependency
-    HostManager = None  # type: ignore[assignment]
-
-    def default_inventory_path() -> str:  # type: ignore[misc]
-        return os.path.join(str(Path.home() / ".config"), "scion-sdk", "inventory.yml")
+from container_manager_mcp.container_manager import (
+    create_manager,
+    inventory_path,
+    is_app_installed,
+)
 
 
 def _default_inventory() -> str:
     """The inventory the served tools read: ``$TUNNEL_INVENTORY`` first."""
-    try:
-        from container_manager_mcp.container_manager import inventory_path
-    except Exception:  # pragma: no cover - only when the package itself is broken
-        return default_inventory_path()
     return inventory_path()
 
 
@@ -303,18 +286,6 @@ def _check_inventory(
     checks: list[dict] = []
     path = inventory or _default_inventory()
 
-    if HostManager is None:
-        checks.append(
-            _check(
-                "inventory library",
-                "inventory",
-                "fail",
-                "tunnel_manager is not importable",
-                "pip install tunnel-manager",
-            )
-        )
-        return checks
-
     if not os.path.exists(path):
         checks.append(
             _check(
@@ -372,16 +343,7 @@ def _check_inventory(
 def _check_docker(host: str | None = None, focused: bool = False) -> list[dict]:
     """Reach the Docker daemon (local socket or remote host alias) via get_version."""
     bad = "fail" if focused else "warn"
-    if create_manager is None:
-        return [
-            _check(
-                "docker daemon",
-                "docker",
-                bad,
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[docker]'",
-            )
-        ]
+
     try:
         manager = create_manager("docker", host=host)
         version = manager.get_version()
@@ -418,16 +380,7 @@ def _check_docker(host: str | None = None, focused: bool = False) -> list[dict]:
 def _check_podman(focused: bool = False) -> list[dict]:
     """Reach the Podman service socket via get_version."""
     bad = "fail" if focused else "warn"
-    if create_manager is None:
-        return [
-            _check(
-                "podman service",
-                "podman",
-                bad,
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[podman]'",
-            )
-        ]
+
     try:
         manager = create_manager("podman")
         version = manager.get_version()
@@ -560,23 +513,162 @@ def _check_kubernetes(context: str | None = None, focused: bool = False) -> list
         )
     )
 
-    if create_manager is None:
-        checks.append(
-            _check(
-                "kubernetes client",
-                "kubernetes",
-                bad,
-                "container_manager.create_manager is unavailable",
-                "pip install 'container-manager-mcp[kubernetes]'",
-            )
-        )
-        return checks
-
     parsed = _parse_context_config(os.environ.get("K8S_CONTEXTS", ""))
     targets = _resolve_kubernetes_targets(context, parsed)
 
     for _label, ctx_value in targets:
         checks.extend(_probe_kubernetes_context(ctx_value))
+    return checks
+
+
+def _check_k8s_rbac() -> list[dict]:
+    """Least-privilege role reachability per ``K8S_CONTEXTS`` entry (row R023).
+
+    Probes each configured context with ``auth_can_i`` (a
+    SelfSubjectAccessReview) against one representative verb/resource per tool
+    group, so a deployment that binds a different group set to each context is
+    reported as it actually is. The shipped least-privilege role manifests
+    live under ``docs/k8s-roles/`` and are rendered by
+    ``container_manager_mcp.k8s_rbac_manifests``.
+    """
+    checks: list[dict] = []
+    parsed = _parse_context_config(os.environ.get("K8S_CONTEXTS", ""))
+    if not parsed:
+        checks.append(
+            _check(
+                "kubernetes RBAC roles",
+                "kubernetes",
+                "ok",
+                "K8S_CONTEXTS not set (single-context / non-kubernetes mode)",
+            )
+        )
+        return checks
+
+    from container_manager_mcp.k8s_rbac_manifests import PROBES, TOOL_GROUPS
+
+    for name, ctx_value in parsed.items():
+        label = f"RBAC roles: {name}"
+        try:
+            manager = cast(
+                "KubernetesManager",
+                create_manager("kubernetes", host=ctx_value),
+            )
+        except Exception as e:
+            checks.append(
+                _check(
+                    label,
+                    "kubernetes",
+                    "warn",
+                    f"cannot construct a client for context "
+                    f"'{ctx_value}': {type(e).__name__}",
+                    "Fix the kubeconfig for this context "
+                    "(`kubectl config get-contexts`)",
+                )
+            )
+            continue
+        reachable: list[str] = []
+        unreachable: list[str] = []
+        errored: list[str] = []
+        for group in TOOL_GROUPS:
+            verb, resource = PROBES[group]
+            try:
+                review = manager.auth_can_i(verb, resource)
+            except Exception:
+                errored.append(group)
+                continue
+            if isinstance(review, dict) and review.get("allowed"):
+                reachable.append(group)
+            else:
+                unreachable.append(group)
+        detail = f"context '{ctx_value}': reachable groups: " + (
+            ", ".join(reachable) if reachable else "none"
+        )
+        if unreachable:
+            detail += f"; not reachable: {', '.join(unreachable)}"
+        if errored:
+            detail += f"; probe failed: {', '.join(errored)}"
+        checks.append(
+            _check(
+                label,
+                "kubernetes",
+                "ok" if reachable else "warn",
+                detail,
+                "Bind the least-privilege roles shipped under docs/k8s-roles/ "
+                "(rendered by container_manager_mcp.k8s_rbac_manifests) to "
+                "this context's credential",
+            )
+        )
+    return checks
+
+
+def _check_k8s_tls_identity() -> list[dict]:
+    """Effective server name + CA source per ``K8S_CONTEXTS`` entry (row R024).
+
+    A context that reaches its cluster through a private tunnel verifies the
+    API server certificate against the cluster's own name
+    (kubeconfig ``tls-server-name``), not the tunnel address. The doctor
+    prints the effective identity per context — the CA source key name only,
+    never the CA content.
+    """
+    checks: list[dict] = []
+    parsed = _parse_context_config(os.environ.get("K8S_CONTEXTS", ""))
+    if not parsed:
+        checks.append(
+            _check(
+                "kubernetes TLS identity",
+                "kubernetes",
+                "ok",
+                "K8S_CONTEXTS not set (single-context / non-kubernetes mode)",
+            )
+        )
+        return checks
+
+    try:
+        from container_manager_mcp.k8s.tls_identity import context_tls_identity
+    except ImportError:
+        checks.append(
+            _check(
+                "kubernetes TLS identity",
+                "kubernetes",
+                "warn",
+                "kubernetes client unavailable",
+                "pip install 'container-manager-mcp[kubernetes]'",
+            )
+        )
+        return checks
+
+    kubeconfig = os.environ.get("KUBECONFIG") or None
+    for name, ctx_value in parsed.items():
+        label = f"TLS identity: {name}"
+        try:
+            identity = context_tls_identity(ctx_value, kubeconfig=kubeconfig)
+        except Exception as e:
+            checks.append(
+                _check(
+                    label,
+                    "kubernetes",
+                    "warn",
+                    f"context '{ctx_value}': {type(e).__name__} while loading",
+                    "Fix the kubeconfig for this context "
+                    "(`kubectl config get-contexts`)",
+                )
+            )
+            continue
+        checks.append(
+            _check(
+                label,
+                "kubernetes",
+                "ok",
+                f"context '{ctx_value}': verifies server name "
+                f"'{identity['server_name']}'"
+                + (
+                    " (tls-server-name)"
+                    if identity["tls_server_name_honored"]
+                    else " (server host)"
+                )
+                + f"; CA source: {identity['ca_source'] or 'system trust'}",
+            )
+        )
     return checks
 
 
@@ -629,7 +721,9 @@ def run_doctor(
             checks += _check_podman(focused=(backend == "podman"))
         if backend in ("all", "kubernetes"):
             checks += _check_kubernetes(context, focused=(backend == "kubernetes"))
-    except Exception as e:  # pragma: no cover - defensive; probes are self-guarding
+            checks += _check_k8s_rbac()
+            checks += _check_k8s_tls_identity()
+    except Exception as e:
         checks.append(
             _check(
                 "doctor",

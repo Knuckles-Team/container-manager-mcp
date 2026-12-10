@@ -1338,7 +1338,7 @@ class WorkloadsMixin(_Base):
         context = getattr(self, "context", None)
         if context:
             cmd += ["--context", context]
-        proc = subprocess.run(cmd, capture_output=True)  # nosec B603 B607
+        proc = subprocess.run(cmd, capture_output=True)
         if proc.returncode != 0:
             stderr = proc.stderr.decode("utf-8", "replace").strip()
             stdout = proc.stdout.decode("utf-8", "replace").strip()

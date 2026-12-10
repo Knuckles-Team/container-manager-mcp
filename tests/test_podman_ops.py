@@ -154,7 +154,7 @@ def test_cli_failure_raises():
             # the security-hardening line (3ad52b5) wraps the raw CLI stderr in a
             # generic message and logs the real detail server-side instead.
             assert "Failed to prune system" in str(e)
-        else:  # pragma: no cover
+        else:
             raise AssertionError("expected RuntimeError")
 
 

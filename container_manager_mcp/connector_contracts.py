@@ -972,6 +972,39 @@ CONTRACTS = (
         description="Read docker swarm membership and nodes.",
         steps=(
             ToolStep(
+                tool="cm_swarm_operations_membership",
+                params=(
+                    "service_id",
+                    "node_id",
+                    "labels",
+                    "replace_labels",
+                    "role",
+                    "availability",
+                    "env",
+                    "constraints",
+                    "tail",
+                    "advertise_addr",
+                    "image",
+                    "name",
+                    "ports",
+                    "mounts",
+                    "replicas",
+                    "force",
+                    "host",
+                    "manager_type",
+                    "confirm",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
                 tool="docker_inspect_node",
                 params=("node_id", "context"),
                 result=("result",),
@@ -1255,6 +1288,55 @@ CONTRACTS = (
         task="inspect-k8s-cluster",
         description="Read k8s cluster and node state.",
         steps=(
+            ToolStep(
+                tool="cm_k8s_cluster_membership",
+                params=(
+                    "node_name",
+                    "namespace",
+                    "pod_name",
+                    "taints",
+                    "taint_key",
+                    "affinity",
+                    "anti_affinity",
+                    "grace_period_seconds",
+                    "context_name",
+                    "new_context_name",
+                    "csr_name",
+                    "reason",
+                    "name",
+                    "output_dir",
+                    "plugin_type",
+                    "test_resource",
+                    "manager_type",
+                    "server",
+                    "token",
+                    "client_cert",
+                    "client_key",
+                    "ca_cert",
+                    "insecure_skip_tls_verify",
+                    "username",
+                    "password",
+                    "oidc_issuer",
+                    "oidc_client_id",
+                    "oidc_client_secret",
+                    "source_file",
+                    "source_yaml",
+                    "capture_current",
+                    "kubeconfig_path",
+                    "overwrite",
+                    "use",
+                    "validate",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
             ToolStep(
                 tool="cm_k8s_cluster_list_csr",
                 params=(
@@ -6717,6 +6799,7 @@ LINKS = (
     SurfaceLink(
         task="inspect-docker-swarm-and-nodes",
         tools=(
+            "cm_swarm_operations_membership",
             "docker_inspect_node",
             "docker_list_nodes",
             "docker_node_inspect",
@@ -6765,6 +6848,7 @@ LINKS = (
         task="inspect-k8s-cluster",
         tools=(
             "cm_k8s_cluster_list_csr",
+            "cm_k8s_cluster_membership",
             "k8s_cluster_info_dump",
             "k8s_cluster_topology",
             "k8s_describe_cluster_plugin",

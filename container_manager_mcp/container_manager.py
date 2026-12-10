@@ -10,11 +10,15 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from importlib.metadata import version as package_version
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
+
+from tunnel_manager.proxy_security import ProxyCommandError
 
 from container_manager_mcp.models import (
     ContainerInfo,
@@ -22,7 +26,11 @@ from container_manager_mcp.models import (
     NetworkInfo,
     VolumeInfo,
 )
-from container_manager_mcp.platform_compat import current_uid, docker_environment
+from container_manager_mcp.platform_compat import (
+    current_uid,
+    docker_environment,
+    write_private_text,
+)
 
 if TYPE_CHECKING:
     # `multi_context_manager` imports back from this module at runtime (see
@@ -45,20 +53,31 @@ class _MissingRuntimeError(Exception):
     """
 
 
+# The optional runtimes are bound once, typed ``Any``: absent libraries leave
+# ``docker`` / ``PodmanClient`` at ``None`` and the error classes at the never-raised
+# placeholder, so no ``except`` clause can match a real error.
+docker: Any = None
+DockerException: type[BaseException] = _MissingRuntimeError
+PodmanClient: Any = None
+PodmanError: type[BaseException] = _MissingRuntimeError
 try:
-    from docker.errors import DockerException
+    from docker.errors import DockerException as _DockerException
 
-    import docker  # type: ignore
+    import docker as _docker_module
+
+    docker = _docker_module
+    DockerException = _DockerException
 except ImportError:
-    docker = None  # type: ignore
-    DockerException = _MissingRuntimeError
+    pass
 
 try:
-    from podman import PodmanClient
-    from podman.errors import PodmanError
+    from podman import PodmanClient as _PodmanClient
+    from podman.errors import PodmanError as _PodmanError
+
+    PodmanClient = _PodmanClient
+    PodmanError = _PodmanError
 except ImportError:
-    PodmanClient = None
-    PodmanError = _MissingRuntimeError
+    pass
 
 
 def _build_exec_result(
@@ -155,6 +174,17 @@ class ContainerManagerBase(ABC):
                 safe_action,
                 type(error).__name__,
             )
+
+    def close(self) -> None:
+        """Release per-call resources (row ``CONN-CONTAINER-MANAGER-MCP-R019``).
+
+        Defined on the base class so the tool surface never registers it as an
+        operation; backends that hold resources release them through a
+        private ``_release`` hook.
+        """
+        release = getattr(self, "_release", None)
+        if release is not None:
+            release()
 
     def _extract_image_labels(self, attrs: dict) -> dict[str, str] | None:
         """Return an image's OCI labels from either list-summary or inspect ``attrs``.
@@ -440,9 +470,9 @@ def list_inventory_hosts() -> dict:
 
     Each alias targets a remote machine's Docker daemon over SSH
     (``ssh://<user>@<hostname>:<port>``), resolved from the tunnel-manager
-    inventory (``$TUNNEL_INVENTORY``, else
-    ``$XDG_CONFIG_HOME/scion-sdk/inventory.yml``). Omit ``host`` to
-    use the local Docker socket."""
+    inventory (the ``$TUNNEL_INVENTORY`` variable, else the
+    tunnel-manager default). Omit ``host`` to use the local Docker
+    socket."""
     hm = _inventory_host_manager()
     hosts = {
         name: {
@@ -474,13 +504,81 @@ def resolve_host_from_inventory(host: str) -> dict:
             f"Available hosts: {sorted(hm.list_hosts())} — or call cm_list_hosts."
         )
 
+    # Row CONN-CONTAINER-MANAGER-MCP-R020: a proxy command the tunnel-manager
+    # inventory refuses raises the same typed error here, before any SSH
+    # process starts.
+    proxy_command = config.proxy_command
+    if proxy_command:
+        from tunnel_manager.proxy_security import proxy_command_argv
+
+        proxy_command_argv(
+            proxy_command,
+            hostname=config.hostname,
+            port=config.port or 22,
+            username=config.user or "",
+        )
+
     return {
         "hostname": config.hostname,
         "user": config.user or None,
         "port": config.port or 22,
         "identity_file": config.key_path or config.identity_file,
+        "proxy_command": proxy_command or None,
         "password": config.resolved_password(),
     }
+
+
+def _ssh_options_text(host_info: dict) -> str | None:
+    """Render the ssh_config text pinning the inventory SSH settings.
+
+    Rows ``CONN-CONTAINER-MANAGER-MCP-R019`` and ``-R020``: ``None`` when the
+    resolved entry carries neither an identity file nor a proxy command — the
+    manager then keeps docker-py's default SSH behaviour. ``IdentitiesOnly
+    yes`` keeps the transport to exactly the listed key, and the proxy command
+    (already validated by ``resolve_host_from_inventory``) becomes the tunnel
+    socket. The text and the file path it is written to are never logged.
+    """
+    identity_file = host_info.get("identity_file")
+    proxy_command = host_info.get("proxy_command")
+    if not identity_file and not proxy_command:
+        return None
+    hostname = host_info.get("hostname") or ""
+    lines = [
+        f"Host {hostname}",
+        f"    HostName {hostname}",
+    ]
+    user = host_info.get("user")
+    if user:
+        lines.append(f"    User {user}")
+    lines.append(f"    Port {host_info.get('port') or 22}")
+    if identity_file:
+        lines.append(f"    IdentityFile {identity_file}")
+        lines.append("    IdentitiesOnly yes")
+    if proxy_command:
+        from tunnel_manager.proxy_security import (
+            proxy_command_argv,
+            proxy_command_string,
+        )
+
+        argv = proxy_command_argv(
+            proxy_command,
+            hostname=hostname,
+            port=host_info.get("port") or 22,
+            username=user or "",
+        )
+        lines.append(f"    ProxyCommand {proxy_command_string(argv)}")
+    return "\n".join(lines) + "\n"
+
+
+def _write_ssh_options_file(host_info: dict) -> str | None:
+    """Write the owner-only SSH options file for one call; return its path."""
+    text = _ssh_options_text(host_info)
+    if text is None:
+        return None
+    fd, path = tempfile.mkstemp(prefix="cm-ssh-options-", suffix=".conf")
+    os.close(fd)
+    write_private_text(Path(path), text)
+    return path
 
 
 def _docker_prune_containers_removed(items: list | None) -> list[str]:
@@ -518,7 +616,7 @@ def _docker_container_port_mappings(
         if host_ports:
             for hp in host_ports:
                 port_mappings.append(
-                    f"{hp.get('HostIp', '0.0.0.0')}:{hp.get('HostPort')}->{container_port}"  # nosec B104
+                    f"{hp.get('HostIp', '0.0.0.0')}:{hp.get('HostPort')}->{container_port}"
                 )
     return port_mappings
 
@@ -530,6 +628,8 @@ class DockerManager(ContainerManagerBase):
         super().__init__(silent, log_file)
         if docker is None:
             raise ImportError("Please install docker-py: pip install docker")
+        self._base_url: str | None = None
+        self._ssh_options_path: str | None = None
         try:
             if host:
                 host_info = resolve_host_from_inventory(host)
@@ -543,15 +643,60 @@ class DockerManager(ContainerManagerBase):
 
                 authority = f"{user}@" if user else ""
                 base_url = f"ssh://{authority}{hostname}:{port}"
+                self._base_url = base_url
+                self._ssh_options_path = _write_ssh_options_file(host_info)
                 self.logger.info("Connecting to configured remote Docker daemon")
-                self.client = docker.DockerClient(base_url=base_url)  # type: ignore
+                if self._ssh_options_path:
+                    self.client = self._ssh_client(base_url)
+                else:
+                    self.client = docker.DockerClient(base_url=base_url)
             else:
-                self.client = docker.from_env(environment=docker_environment())  # type: ignore
+                self.client = docker.from_env(environment=docker_environment())
         except PermissionError:
             raise  # an alias the caller is not entitled to is a typed refusal
+        except ProxyCommandError:
+            raise  # a refused proxy command keeps its typed error (row R020)
         except Exception as e:
             self.logger.error("Operation failed: error_type=%s", type(e).__name__)
             raise RuntimeError("Configured Docker daemon is unavailable") from e
+
+    def _ssh_client(self, base_url: str):
+        """A Docker client whose SSH transport authenticates from the options file.
+
+        docker-py mounts its own paramiko SSH adapter while constructing an
+        ``ssh://`` client and reads only ``~/.ssh/config``. Build the client
+        without that connection (``use_ssh_client``), then replace the adapter
+        with one that merges the connector's owner-only options file into the
+        paramiko parameters before it connects.
+        """
+        from container_manager_mcp.ssh_transport import OptionsFileSSHHTTPAdapter
+
+        client = docker.DockerClient(base_url=base_url, use_ssh_client=True)
+        existing = getattr(client, "_custom_adapter", None)
+        if existing is not None:
+            existing.close()
+        adapter = OptionsFileSSHHTTPAdapter(
+            base_url, self._ssh_options_path, timeout=client.timeout
+        )
+        client.mount("http+docker://ssh", adapter)
+        client._custom_adapter = adapter
+        return client
+
+    def _release(self) -> None:
+        """Remove the per-call SSH options file and close the Docker client."""
+        path = self._ssh_options_path
+        if path:
+            self._ssh_options_path = None
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        client = getattr(self, "client", None)
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                self.logger.debug("Docker client close failed; continuing shutdown")
 
     def prune_system(self, force: bool = False, all: bool = False) -> dict:
         params = {"force": force, "all": all}
@@ -743,9 +888,9 @@ class DockerManager(ContainerManagerBase):
 
     def _prune_dangling_images(self, all: bool) -> dict:
         filters = {"dangling": True} if not all else {}
-        result = self.client.images.prune(filters=filters)
+        result: Any = self.client.images.prune(filters=filters)
         if result is None:
-            result = {"SpaceReclaimed": 0, "ImagesDeleted": []}  # type: ignore
+            result = {"SpaceReclaimed": 0, "ImagesDeleted": []}
         self.logger.debug(
             "Image prune result received: shape=%s",
             _privacy_safe_shape(result),
@@ -784,7 +929,7 @@ class DockerManager(ContainerManagerBase):
                     if host_ports:
                         for hp in host_ports:
                             port_mappings.append(
-                                f"{hp.get('HostIp', '0.0.0.0')}:{hp.get('HostPort')}->{container_port}"  # nosec B104
+                                f"{hp.get('HostIp', '0.0.0.0')}:{hp.get('HostPort')}->{container_port}"
                             )
                 created = attrs.get("Created", None)
                 created_str = self._parse_timestamp(created)
@@ -825,7 +970,7 @@ class DockerManager(ContainerManagerBase):
             "labels": labels,
         }
         try:
-            container = self.client.containers.run(  # type: ignore
+            container = self.client.containers.run(
                 image,
                 name=name,
                 command=command,
@@ -1039,9 +1184,9 @@ class DockerManager(ContainerManagerBase):
         return {"volumes_removed": removed, "space_reclaimed": "N/A (all volumes)"}
 
     def _prune_unused_volumes(self) -> dict:
-        result = self.client.volumes.prune()
+        result: Any = self.client.volumes.prune()
         if result is None:
-            result = {"SpaceReclaimed": 0, "VolumesDeleted": []}  # type: ignore
+            result = {"SpaceReclaimed": 0, "VolumesDeleted": []}
         self.logger.debug(
             "Volume prune result received: shape=%s",
             _privacy_safe_shape(result),
@@ -1143,6 +1288,22 @@ class DockerManager(ContainerManagerBase):
             self.log_action("prune_networks", params, error=e)
             raise RuntimeError("Failed to prune networks") from e
 
+    def _compose_env(self) -> dict[str, str] | None:
+        """Child environment for ``docker compose`` against this manager's daemon.
+
+        Row ``CONN-CONTAINER-MANAGER-MCP-R021``: a manager built from a host
+        alias or a DOCKER_CONTEXTS entry targets that daemon, so the compose
+        subprocess receives ``DOCKER_HOST`` for it; the connector's SSH
+        options file (rows R019/R020) keeps authenticating the connector's own
+        transport. A local-socket manager returns ``None`` and today's
+        inherited environment stands.
+        """
+        if not self._base_url:
+            return None
+        env = dict(os.environ)
+        env["DOCKER_HOST"] = self._base_url
+        return env
+
     def compose_up(
         self, compose_file: str, detach: bool = True, build: bool = False
     ) -> str:
@@ -1153,7 +1314,9 @@ class DockerManager(ContainerManagerBase):
                 cmd.append("--build")
             if detach:
                 cmd.append("-d")
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, env=self._compose_env()
+            )
             if result.returncode != 0:
                 raise RuntimeError(result.stderr)
             self.log_action("compose_up", params, result.stdout)
@@ -1238,7 +1401,11 @@ class DockerManager(ContainerManagerBase):
                 updated = attrs.get("UpdatedAt", "unknown")
                 simplified = {
                     "id": attrs.get("ID", "unknown")[7:19],
+                    "node_id": attrs.get("ID", "unknown"),
                     "hostname": spec.get("Name", "unknown"),
+                    "name": (attrs.get("Description") or {}).get("Hostname")
+                    or spec.get("Name", "unknown"),
+                    "addresses": [status.get("Addr")] if status.get("Addr") else [],
                     "role": spec.get("Role", "unknown"),
                     "status": status.get("State", "unknown"),
                     "availability": spec.get("Availability", "unknown"),
@@ -1317,7 +1484,7 @@ class DockerManager(ContainerManagerBase):
                     for container_port, host_port in ports.items()
                 ]
                 if docker is not None:
-                    endpoint_spec = docker.types.EndpointSpec(ports=port_list)  # type: ignore
+                    endpoint_spec = docker.types.EndpointSpec(ports=port_list)
             service = self.client.services.create(
                 image,
                 name=name,
@@ -1639,7 +1806,7 @@ class DockerManager(ContainerManagerBase):
         stack`` has no SDK equivalent).
         """
         cmd = ["docker", *args]
-        result = subprocess.run(cmd, capture_output=True, text=True)  # nosec B603 B607
+        result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or result.stdout.strip())
         return result.stdout
@@ -1964,7 +2131,7 @@ def _podman_container_port_mappings(
     if not container_ports:
         return []
     return [
-        f"{p.get('host_ip', '0.0.0.0')}:{p.get('host_port')}->{p.get('container_port')}/{p.get('protocol', 'tcp')}"  # nosec
+        f"{p.get('host_ip', '0.0.0.0')}:{p.get('host_port')}->{p.get('container_port')}/{p.get('protocol', 'tcp')}"
         for p in container_ports
         if p.get("host_port")
     ]
@@ -2002,7 +2169,7 @@ class PodmanManager(ContainerManagerBase):
     def _is_podman_machine_running(self) -> bool:
         """Check if Podman machine is running (for Windows/WSL2)."""
         try:
-            result = subprocess.run(  # nosec B607 B603
+            result = subprocess.run(
                 ["podman", "machine", "list", "--format", "{{.Running}}"],
                 capture_output=True,
                 text=True,
@@ -2025,7 +2192,7 @@ class PodmanManager(ContainerManagerBase):
     def _get_podman_cli_sockets(self) -> list[str]:
         """Get socket URLs from 'podman system connection list'."""
         try:
-            result = subprocess.run(  # nosec B607 B603
+            result = subprocess.run(
                 ["podman", "system", "connection", "list", "--format", "json"],
                 capture_output=True,
                 text=True,
@@ -2153,9 +2320,9 @@ class PodmanManager(ContainerManagerBase):
 
     def _prune_dangling_images(self, all: bool) -> dict:
         filters = {"dangling": True} if not all else {}
-        result = self.client.images.prune(filters=filters)
+        result: Any = self.client.images.prune(filters=filters)
         if result is None:
-            result = {"SpaceReclaimed": 0, "ImagesRemoved": []}  # type: ignore
+            result = {"SpaceReclaimed": 0, "ImagesRemoved": []}
         self.logger.debug(
             "Image prune result received: shape=%s",
             _privacy_safe_shape(result),
@@ -2180,7 +2347,7 @@ class PodmanManager(ContainerManagerBase):
                 _privacy_safe_shape(result),
             )
             if result is None:
-                result = {"SpaceReclaimed": 0, "ContainersDeleted": []}  # type: ignore
+                result = {"SpaceReclaimed": 0, "ContainersDeleted": []}
             pruned = {
                 "space_reclaimed": self._format_size(result.get("SpaceReclaimed", 0)),
                 "containers_removed": (
@@ -2230,9 +2397,9 @@ class PodmanManager(ContainerManagerBase):
         return {"volumes_removed": removed, "space_reclaimed": "N/A (all volumes)"}
 
     def _prune_unused_volumes(self) -> dict:
-        result = self.client.volumes.prune()
+        result: Any = self.client.volumes.prune()
         if result is None:
-            result = {"SpaceReclaimed": 0, "VolumesRemoved": []}  # type: ignore
+            result = {"SpaceReclaimed": 0, "VolumesRemoved": []}
         self.logger.debug(
             "Volume prune result received: shape=%s",
             _privacy_safe_shape(result),
@@ -2444,7 +2611,7 @@ class PodmanManager(ContainerManagerBase):
                 attrs = c.attrs
                 ports = attrs.get("Ports", []) or []
                 port_mappings = [
-                    f"{p.get('host_ip', '0.0.0.0')}:{p.get('host_port')}->{p.get('container_port')}/{p.get('protocol', 'tcp')}"  # nosec
+                    f"{p.get('host_ip', '0.0.0.0')}:{p.get('host_port')}->{p.get('container_port')}/{p.get('protocol', 'tcp')}"
                     for p in ports
                     if p.get("host_port")
                 ]
@@ -2849,7 +3016,7 @@ class PodmanManager(ContainerManagerBase):
         healthcheck, generate/play kube, checkpoint/restore, system prune).
         """
         cmd = ["podman", *args]
-        result = subprocess.run(cmd, capture_output=True, text=True)  # nosec B603 B607
+        result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or result.stdout.strip())
         return result.stdout

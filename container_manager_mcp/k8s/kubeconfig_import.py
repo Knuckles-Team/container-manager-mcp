@@ -58,10 +58,13 @@ from container_manager_mcp.platform_compat import (
     write_private_text,
 )
 
+yaml: Any = None
 try:
-    import yaml
-except ImportError:  # pragma: no cover - PyYAML ships with the kubernetes client
-    yaml = None  # type: ignore[assignment]
+    import yaml as _yaml
+
+    yaml = _yaml
+except ImportError:
+    pass
 
 # In-cluster service-account mount (kubelet-projected). Used by capture mode when
 # running inside a pod.
@@ -83,7 +86,7 @@ def default_kubeconfig_path() -> str:
 
 
 def _require_yaml():
-    if yaml is None:  # pragma: no cover - defensive
+    if yaml is None:
         raise RuntimeError(
             "PyYAML is required to read/write kubeconfig files: "
             "pip install 'container-manager-mcp[kubernetes]'"
@@ -261,7 +264,7 @@ def _password_grant_with(
     disc_url = issuer.rstrip("/") + "/.well-known/openid-configuration"
     try:
         token_endpoint = discover_token_endpoint(issuer, client)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         raise RuntimeError(
             f"OIDC discovery failed at {disc_url}: {e}. Confirm 'oidc_issuer' is the "
             "issuer URL of an OIDC provider the cluster trusts."
@@ -278,7 +281,7 @@ def _password_grant_with(
         data["client_secret"] = client_secret
     try:
         resp = client.post(token_endpoint, data=data)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         raise RuntimeError(f"OIDC token request to {token_endpoint} failed: {e}") from e
     if resp.status_code >= 400:
         detail = ""
@@ -287,7 +290,7 @@ def _password_grant_with(
             detail = (
                 f": {body.get('error')} {body.get('error_description', '')}".strip()
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             detail = f": {resp.text[:200]}"
         raise RuntimeError(
             f"OIDC password grant rejected (HTTP {resp.status_code}){detail}. "
@@ -504,7 +507,7 @@ def _validate_context(context_name: str) -> dict:
         manager = create_manager("kubernetes", host=context_name)
         nodes = manager.list_nodes()
         return {"status": "ok", "context": context_name, "node_count": len(nodes)}
-    except Exception as e:  # noqa: BLE001 - report, never fail the save
+    except Exception as e:  # report, never fail the save
         return {"status": "unreachable", "context": context_name, "error": str(e)}
 
 
@@ -896,7 +899,7 @@ def main(argv: list[str] | None = None) -> int:
             use=args.use,
             validate=not args.no_validate,
         )
-    except Exception as e:  # noqa: BLE001 - surface a clean CLI error
+    except Exception as e:  # surface a clean CLI error
         print(f"Error: {e}", file=sys.stderr)
         return 1
 

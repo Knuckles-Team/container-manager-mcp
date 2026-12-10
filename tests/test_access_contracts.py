@@ -40,6 +40,8 @@ class _FixtureManager:
 
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R002")
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R005")
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R008")
 def test_served_deployment_access_contract_matches_fixture():
     contract_path = ROOT / "container_manager_mcp/ontology/access_contracts.ttl"
     (contract,) = [
@@ -75,6 +77,61 @@ def test_missing_available_condition_is_unknown():
         _K8sBase._deployment_summary(_FixtureManager(), _deployment(None))["status"]
         == "unknown"
     )
+
+
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R008")
+def test_deployment_contract_matches_served_fixture():
+    """The served tool returns name, availability and first image per workload.
+
+    Row ``CONN-CONTAINER-MANAGER-MCP-R008``: the served ``k8s_list_services``
+    rows match the declared ``cm:deploymentAccess`` contract — one row per
+    workload with the contract's name, status (availability condition) and
+    first-image bindings, served through the production MCP server.
+    """
+    contract_path = ROOT / "container_manager_mcp/ontology/access_contracts.ttl"
+    (contract,) = [
+        c
+        for c in parse_access_contracts(contract_path.read_text())
+        if c.operation == "k8s_list_services"
+    ]
+    assert {field for _, field in contract.predicates} == {"name", "status", "image"}
+
+    available = _deployment("True")
+    unavailable = _deployment("False")
+    unavailable.metadata.name = "second-deployment"
+    unavailable.metadata.uid = "second-uid"
+
+    class _TwoWorkloadManager:
+        _ts = staticmethod(_K8sBase._ts)
+
+        def list_services(self):
+            return [
+                _K8sBase._deployment_summary(self, available),
+                _K8sBase._deployment_summary(self, unavailable),
+            ]
+
+    async def call():
+        server, _, _ = get_mcp_instance()
+        with patch(
+            "container_manager_mcp.container_manager.create_manager",
+            return_value=_TwoWorkloadManager(),
+        ):
+            async with Client(server) as client:
+                return await client.call_tool(
+                    contract.operation, {}, raise_on_error=False
+                )
+
+    result = asyncio.run(call())
+    assert not result.is_error
+    records = json.loads(result.content[0].text)
+    assert [record["name"] for record in records] == [
+        "fixture-deployment",
+        "second-deployment",
+    ]
+    assert [record["status"] for record in records] == ["True", "False"]
+    assert all(record["image"] == "example.invalid/fixture:v1" for record in records)
+    for record in records:
+        assert all(field in record for _, field in contract.predicates)
 
 
 class _RecordedManager:

@@ -351,7 +351,7 @@ class ManagementMixin(_Base):
             kwargs["namespace"] = ns
         try:
             declared_text = json.dumps(resource.create(**kwargs).to_dict())
-        except Exception:  # noqa: BLE001 - any refusal means "cannot tell"
+        except Exception:  # any refusal means "cannot tell"
             return None
         # Values the server derives from the name follow the real name.
         declared = json.loads(

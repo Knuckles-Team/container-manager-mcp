@@ -49,7 +49,7 @@ def _all_ok(monkeypatch, tmp_path):
     inv.write_text("all: {}\n")
     hosts = {"h1": SimpleNamespace(hostname="10.0.0.1", port=22)}
     monkeypatch.setattr(doc, "HostManager", lambda path=None: _FakeHostManager(hosts))
-    monkeypatch.setattr(doc, "default_inventory_path", lambda: str(inv))
+    monkeypatch.setattr(doc, "inventory_path", lambda: str(inv))
 
     # kubeconfig "present"
     monkeypatch.setenv("KUBERNETES_SERVICE_HOST", "10.0.0.1")

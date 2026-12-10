@@ -9,7 +9,7 @@ client symbols: tests and mixins read ``k8s_client`` / ``k8s_config`` /
 ``container_manager_mcp.k8s_manager.k8s_client`` governs the whole backend.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     # Bound only for type-checkers / ``__all__`` resolution; the runtime import
@@ -30,14 +30,19 @@ class _MissingRuntimeError(Exception):
     """
 
 
+k8s_client: Any = None
+k8s_config: Any = None
+ApiException: type[Exception] = _MissingRuntimeError
 try:
-    from kubernetes import client as k8s_client
-    from kubernetes import config as k8s_config
-    from kubernetes.client.rest import ApiException
+    from kubernetes import client as _k8s_client
+    from kubernetes import config as _k8s_config
+    from kubernetes.client.rest import ApiException as _ApiException
+
+    k8s_client = _k8s_client
+    k8s_config = _k8s_config
+    ApiException = _ApiException
 except ImportError:
-    k8s_client = None  # type: ignore
-    k8s_config = None  # type: ignore
-    ApiException = _MissingRuntimeError  # type: ignore
+    pass
 
 __all__ = ["KubernetesManager", "k8s_client", "k8s_config", "ApiException"]
 

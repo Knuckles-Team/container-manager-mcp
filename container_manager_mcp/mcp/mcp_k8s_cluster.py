@@ -150,6 +150,29 @@ async def _dispatch_api_resource_action(action, manager, name):
     return _UNHANDLED
 
 
+def _k8s_membership_payload(manager):
+    """Read-only membership probe (row ``CONN-CONTAINER-MANAGER-MCP-R025.2``).
+
+    Maps the cluster's node objects and pods onto the arbora
+    ``inventory-probe-membership/v1`` contract; a cluster the connector
+    cannot read reports ``configured`` false and carries no nodes.
+    """
+    from container_manager_mcp import membership
+
+    try:
+        nodes = manager.core.list_node().items
+        pods = manager.core.list_pod_for_all_namespaces().items
+    except Exception:
+        return membership.payload("kubernetes", False)
+    return membership.payload("kubernetes", True, membership.k8s_nodes(nodes, pods))
+
+
+async def _dispatch_membership_action(action, manager):
+    if action == "membership":
+        return await run_blocking(_k8s_membership_payload, manager)
+    return _UNHANDLED
+
+
 async def _dispatch_cluster_info_action(action, manager, output_dir):
     if action == "cluster_info_dump":
         if not output_dir:
@@ -187,6 +210,7 @@ _ACTION_GROUPS: dict[str, str] = {
     "uncordon_node": "node_basic",
     "get_node_conditions": "node_basic",
     "list_node_taints": "node_basic",
+    "membership": "membership",
     "drain_node": "node_taint_drain",
     "taint_node": "node_taint_drain",
     "untaint_node": "node_taint_drain",
@@ -215,6 +239,7 @@ _GROUP_FUNCS: dict[str, Callable[..., Coroutine[Any, Any, Any]]] = {
     "node_basic": _dispatch_node_basic_action,
     "node_taint_drain": _dispatch_node_taint_drain_action,
     "node_affinity": _dispatch_node_affinity_action,
+    "membership": _dispatch_membership_action,
     "context": _dispatch_context_action,
     "csr": _dispatch_csr_action,
     "api_resource": _dispatch_api_resource_action,
@@ -224,6 +249,7 @@ _GROUP_FUNCS: dict[str, Callable[..., Coroutine[Any, Any, Any]]] = {
 
 _GROUP_PARAM_NAMES: dict[str, tuple[str, ...]] = {
     "node_basic": ("node_name",),
+    "membership": (),
     "node_taint_drain": (
         "grace_period_seconds",
         "node_name",
@@ -269,6 +295,7 @@ def register_k8scluster_tools(mcp: FastMCP):
         action: Literal[
             # Nodes
             "list_nodes",
+            "membership",
             "inspect_node",
             "cordon_node",
             "uncordon_node",
@@ -303,7 +330,7 @@ def register_k8scluster_tools(mcp: FastMCP):
             "describe_cluster_plugin",
             "test_cluster_plugin",
         ] = Field(
-            description="Cluster action to perform (nodes, contexts, CSRs, API resources, cluster info, admission plugins)."
+            description="Cluster action to perform (nodes, membership, contexts, CSRs, API resources, cluster info, admission plugins). 'membership' is the read-only membership probe (inventory-probe-membership/v1) for the inventory build."
         ),
         node_name: str | None = Field(
             default=None, description="Node name for node operations"

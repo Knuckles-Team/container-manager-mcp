@@ -2,6 +2,7 @@
 """Tests for the MultiContextManager (K8S/Docker/Podman/Swarm context pooling)."""
 
 import asyncio
+from datetime import UTC
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -457,3 +458,201 @@ class TestCreateManagerMultiContextDelegation:
         assert not isinstance(manager, MultiContextManager)
         manager.docker_service_list.return_value = []
         assert manager.docker_service_list() == []
+
+
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R024")
+def test_context_verifies_the_tls_server_name_and_fails_closed(tmp_path):
+    """A remote single-node context keeps its TLS identity.
+
+    A two-context kubeconfig: the remote context reaches its cluster through
+    a private tunnel, so its server URL is a tunnel address while the API
+    server certificate is issued for the cluster's own name. The client
+    configuration carries the server name and the CA for that context, the
+    handshake verifies against the cluster name, and the tunnel address
+    fails closed instead of silently passing.
+    """
+    import base64
+    import socket
+    import ssl
+    import threading
+    from datetime import datetime, timedelta
+
+    import yaml
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    from container_manager_mcp.k8s.tls_identity import context_tls_identity
+
+    # A fixture CA and a leaf certificate for the cluster's own name.
+    ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    leaf_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    now = datetime.now(UTC)
+    ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "fixture-ca")])
+    ca_cert = (
+        x509.CertificateBuilder()
+        .subject_name(ca_name)
+        .issuer_name(ca_name)
+        .public_key(ca_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(hours=1))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=False,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                key_cert_sign=True,
+                crl_sign=True,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()),
+            critical=False,
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+    leaf_cert = (
+        x509.CertificateBuilder()
+        .subject_name(
+            x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "cluster.fixture.test")])
+        )
+        .issuer_name(ca_name)
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(hours=1))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(
+            x509.SubjectAlternativeName([x509.DNSName("cluster.fixture.test")]),
+            critical=False,
+        )
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(leaf_key.public_key()),
+            critical=False,
+        )
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()),
+            critical=False,
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+    ca_pem = ca_cert.public_bytes(serialization.Encoding.PEM).decode()
+
+    leaf_path = tmp_path / "leaf.pem"
+    leaf_path.write_text(
+        leaf_cert.public_bytes(serialization.Encoding.PEM).decode()
+        + leaf_key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.TraditionalOpenSSL,
+            serialization.NoEncryption(),
+        ).decode()
+    )
+
+    # A local TLS endpoint standing in for the tunneled API server.
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(2)
+    port = listener.getsockname()[1]
+    server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_ctx.load_cert_chain(certfile=str(leaf_path))
+
+    def serve():
+        for _ in range(2):
+            try:
+                conn, _ = listener.accept()
+            except OSError:
+                return
+            try:
+                server_ctx.wrap_socket(conn, server_side=True).close()
+            except Exception:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+
+    kubeconfig_path = tmp_path / "kubeconfig.yml"
+    kubeconfig_path.write_text(
+        yaml.safe_dump(
+            {
+                "apiVersion": "v1",
+                "kind": "Config",
+                "clusters": [
+                    {"name": "local", "cluster": {"server": "https://127.0.0.1:6443"}},
+                    {
+                        "name": "remote",
+                        "cluster": {
+                            "server": f"https://127.0.0.1:{port}",
+                            "tls-server-name": "cluster.fixture.test",
+                            "certificate-authority-data": base64.b64encode(
+                                ca_pem.encode()
+                            ).decode(),
+                        },
+                    },
+                ],
+                "contexts": [
+                    {"name": "local", "context": {"cluster": "local", "user": "local"}},
+                    {
+                        "name": "remote",
+                        "context": {"cluster": "remote", "user": "remote"},
+                    },
+                ],
+                "users": [
+                    {"name": "local", "user": {}},
+                    {"name": "remote", "user": {}},
+                ],
+                "current-context": "local",
+            }
+        )
+    )
+
+    # The connector's identity helper reports the effective identity per
+    # context: the cluster's own name and the CA source — never the CA itself.
+    identity = context_tls_identity("remote", kubeconfig=str(kubeconfig_path))
+    assert identity["server_name"] == "cluster.fixture.test"
+    assert identity["tls_server_name_honored"] is True
+    assert identity["ca_source"] == "certificate-authority-data"
+    # a single-node context keeps its own credentials, not another's
+    local = context_tls_identity("local", kubeconfig=str(kubeconfig_path))
+    assert local["server_name"] == "127.0.0.1"
+    assert local["tls_server_name_honored"] is False
+    assert local["ca_source"] is None
+
+    # The python client configuration honors both cluster fields.
+    from kubernetes import client, config
+
+    conf = client.Configuration()
+    config.load_kube_config(
+        config_file=str(kubeconfig_path),
+        context="remote",
+        client_configuration=conf,
+        persist_config=False,
+    )
+    assert conf.tls_server_name == "cluster.fixture.test"
+    assert conf.ssl_ca_cert
+    with open(conf.ssl_ca_cert) as fh:
+        assert fh.read() == ca_pem
+
+    # The handshake verifies against the cluster name ...
+    client_ctx = ssl.create_default_context(cafile=conf.ssl_ca_cert)
+    raw = socket.create_connection(("127.0.0.1", port), timeout=10)
+    with client_ctx.wrap_socket(raw, server_hostname=conf.tls_server_name):
+        pass
+    # ... and the tunnel address fails closed on the mismatch.
+    raw = socket.create_connection(("127.0.0.1", port), timeout=10)
+    try:
+        with pytest.raises(ssl.SSLCertVerificationError):
+            client_ctx.wrap_socket(raw, server_hostname="127.0.0.1")
+    finally:
+        raw.close()
+    listener.close()
+    thread.join(timeout=5)
