@@ -260,7 +260,7 @@ async def _destructive_flow(
         assert docker.deletes(), f"{label}: confirm=true must perform the removal"
 
 
-@pytest.mark.spec(SPEC)
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R007")
 @pytest.mark.timeout(300)
 @pytest.mark.asyncio
 @pytest.mark.parametrize("elicits", [False, True])
@@ -278,7 +278,7 @@ async def test_stdio_no_auth_destructive_call(
     await _destructive_flow(open_client, docker, elicits=elicits, label="stdio")
 
 
-@pytest.mark.spec(SPEC)
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R007")
 @pytest.mark.timeout(300)
 @pytest.mark.asyncio
 @pytest.mark.parametrize("elicits", [False, True])
@@ -310,7 +310,7 @@ async def test_http_no_auth_destructive_call(
         server.stop()
 
 
-@pytest.mark.spec(SPEC)
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R007")
 @pytest.mark.timeout(300)
 @pytest.mark.asyncio
 @pytest.mark.parametrize("elicits", [False, True])
@@ -365,7 +365,7 @@ _PRUNE_AND_SWARM_TOOLS = [
 ]
 
 
-@pytest.mark.spec(SPEC)
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R007")
 @pytest.mark.asyncio
 async def test_prune_and_swarm_tools_require_confirmation(
     monkeypatch: pytest.MonkeyPatch, docker: _FakeDocker
