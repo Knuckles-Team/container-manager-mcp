@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from container_manager_mcp import platform_compat as pc
 from container_manager_mcp.container_manager import PodmanManager
 from container_manager_mcp.k8s.cluster_nodes import ClusterNodesMixin
@@ -20,6 +22,7 @@ def _windows(monkeypatch):
     monkeypatch.setattr(pc, "is_windows", lambda: True)
 
 
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R006")
 def test_docker_default_endpoint_is_named_pipe_on_windows(monkeypatch):
     _windows(monkeypatch)
     assert pc.default_docker_endpoint() == "npipe:////./pipe/docker_engine"
