@@ -18,7 +18,11 @@ def redact_sensitive_value(value: Any) -> str:
         return "None"
     text = str(value)
     if _SENSEITIVE_PATTERNS.search(text) and len(text) > 8:
-        return text[:4] + "***REDACTED***" + text[-4:] if len(text) > 20 else "***REDACTED***"
+        return (
+            text[:4] + "***REDACTED***" + text[-4:]
+            if len(text) > 20
+            else "***REDACTED***"
+        )
     return text
 
 
@@ -68,8 +72,8 @@ def _redact_sensitive_strings(text: str) -> str:
     """Replace long token-like strings that look like secrets."""
     # Replace Bearer token patterns
     text = re.sub(
-        r'(Bearer\s+)[A-Za-z0-9\-_\.+/=]{20,}',
-        r'\1***REDACTED***',
+        r"(Bearer\s+)[A-Za-z0-9\-_\.+/=]{20,}",
+        r"\1***REDACTED***",
         text,
     )
     return text
@@ -92,7 +96,9 @@ def setup_logging_redaction() -> None:
             h.addFilter(SensitiveFilter())
     # Also attach to root as a safety net
     root_logger = logging.getLogger()
-    has_filter = any(isinstance(f, SensitiveFilter) for h in root_logger.handlers for f in h.filters)
+    has_filter = any(
+        isinstance(f, SensitiveFilter) for h in root_logger.handlers for f in h.filters
+    )
     if not has_filter:
         root_filter = SensitiveFilter()
         for h in root_logger.handlers:
