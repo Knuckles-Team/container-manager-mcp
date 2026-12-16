@@ -89,3 +89,5 @@ The container-manager-mcp connector's served record classes join with the classe
 - OWL: :SwarmNode rdfs:subClassOf core:InfrastructureHost.
 - SHACL: every served swarm node resolves to its declared core:InfrastructureHost parent.
 - UQL: SELECT ?x WHERE { ?x a container:SwarmNode }.
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008; it resolves against pipelines' main when its hosting PR merges).
