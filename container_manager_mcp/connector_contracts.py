@@ -4347,23 +4347,8 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="cm_multi_context_list_deployments",
-                params=(
-                    "backend",
-                    "context",
-                    "name",
-                    "namespace",
-                    "image",
-                    "command",
-                    "all",
-                    "force",
-                    "spec",
-                    "replicas",
-                    "driver",
-                    "ports",
-                    "volumes",
-                    "environment",
-                ),
+                tool="k8s_list_deployments",
+                params=("namespace", "context"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -4902,23 +4887,8 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="cm_multi_context_list_deployments",
-                params=(
-                    "backend",
-                    "context",
-                    "name",
-                    "namespace",
-                    "image",
-                    "command",
-                    "all",
-                    "force",
-                    "spec",
-                    "replicas",
-                    "driver",
-                    "ports",
-                    "volumes",
-                    "environment",
-                ),
+                tool="k8s_list_deployments",
+                params=("namespace", "context"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -7279,7 +7249,6 @@ LINKS = (
         task="inspect-k8s-workloads",
         tools=(
             "cm_k8s_workloads_describe_replicaset",
-            "cm_multi_context_list_deployments",
             "k8s_describe_cron_job",
             "k8s_describe_deployment",
             "k8s_describe_horizontal_pod_autoscaler",
@@ -7301,6 +7270,7 @@ LINKS = (
             "k8s_list_cron_jobs",
             "k8s_list_daemon_sets",
             "k8s_list_daemonsets",
+            "k8s_list_deployments",
             "k8s_list_horizontal_pod_autoscalers",
             "k8s_list_jobs",
             "k8s_list_limit_ranges",
@@ -7334,7 +7304,6 @@ LINKS = (
         task="change-k8s-workloads",
         tools=(
             "cm_k8s_workloads_describe_replicaset",
-            "cm_multi_context_list_deployments",
             "cm_k8s_workloads_scale_replicaset",
             "k8s_attach_pod",
             "k8s_copy_from_pod",
@@ -7359,6 +7328,7 @@ LINKS = (
             "k8s_delete_priority_class",
             "k8s_delete_resource_quota",
             "k8s_exec_pod",
+            "k8s_list_deployments",
             "k8s_rollout_pause",
             "k8s_rollout_restart",
             "k8s_rollout_resume",
