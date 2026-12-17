@@ -45,7 +45,7 @@
       "writes": ["cluster-api", "services-manifests"]
     },
     "guardrails": {
-      "approval_required": ["k8s_delete_resource", "k8s_delete_namespace", "k8s_drain_node", "k8s_get_secret with reveal=true"],
+      "approval_required": ["k8s_delete_resource", "k8s_delete_namespace", "k8s_drain_node", "k8s_get_secret with reveal=true", "k8s_apply_manifest", "k8s_force_sync_external_secret", "k8s_patch_resource", "k8s_rollout_undo", "k8s_scale_deployment"],
       "never": ["leave a live change without a services/ commit", "print secret values", "commit Secret data to git"]
     },
     "outputs": ["change summary with object, namespace, before/after", "services/ commit reference", "drift check result"]

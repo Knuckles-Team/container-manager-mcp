@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T011 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011 Platform reliability engineer agent.
 - [ ] T012 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R012 The connector declares what it provides to the core.
 - [x] T013 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R013 Each container tool is served once, in the runtime-prefixed scheme.
+- [ ] T014 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R014 Every served tool states its effect: read, write or destructive.
