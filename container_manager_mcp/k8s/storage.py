@@ -176,31 +176,6 @@ class StorageMixin(_Base):
             self.log_action("list_volume_snapshots", params, error=e)
             raise RuntimeError("Failed to list volume snapshots") from e
 
-    def expand_pvc(
-        self, name: str, namespace: str | None = None, size: str | None = None
-    ) -> dict:
-        """Expand a PersistentVolumeClaim size."""
-        params = {"name": name, "namespace": namespace, "size": size}
-        try:
-            ns = namespace or self.namespace
-            pvc = self.core.read_namespaced_persistent_volume_claim(name, ns)
-
-            # Update the resources request
-            if not pvc.spec.resources:
-                pvc.spec.resources = _km.k8s_client.V1ResourceRequirements(requests={})
-
-            pvc.spec.resources.requests["storage"] = size
-
-            self.core.patch_namespaced_persistent_volume_claim(
-                name, ns, {"spec": {"resources": {"requests": {"storage": size}}}}
-            )
-            result = {"name": name, "namespace": ns, "expanded": True, "new_size": size}
-            self.log_action("expand_pvc", params, result)
-            return result
-        except _km.ApiException as e:
-            self.log_action("expand_pvc", params, error=e)
-            raise RuntimeError("Failed to expand PVC") from e
-
     def list_csi_drivers(self) -> list[dict]:
         """List CSI drivers."""
         params: dict[str, Any] = {}

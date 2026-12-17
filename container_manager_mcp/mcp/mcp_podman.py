@@ -80,29 +80,16 @@ _PODMAN_ACTIONS: dict[
         "pod_name is required for podman_pod_rm",
         lambda v: (v["pod_name"],),
     ),
-    "podman_network_create": (
-        ("network_name",),
-        "network_name is required for podman_network_create",
-        lambda v: (v["network_name"], v["driver"] or "bridge", v["subnet"]),
-    ),
-    "podman_network_list": ((), None, lambda v: ()),
     "podman_network_inspect": (
         ("network_name",),
         "network_name is required for podman_network_inspect",
         lambda v: (v["network_name"],),
     ),
-    "podman_volume_create": (
-        ("volume_name",),
-        "volume_name is required for podman_volume_create",
-        lambda v: (v["volume_name"], v["driver"] or "local"),
-    ),
-    "podman_volume_list": ((), None, lambda v: ()),
     "podman_volume_inspect": (
         ("volume_name",),
         "volume_name is required for podman_volume_inspect",
         lambda v: (v["volume_name"],),
     ),
-    "podman_system_prune": ((), None, lambda v: ()),
     "podman_health_check": (
         ("container_id", "config"),
         "container_id and config are required for podman_health_check",
@@ -151,15 +138,10 @@ def register_podman_tools(mcp: FastMCP):
             "podman_pod_stop",
             "podman_pod_rm",
             # Network Management
-            "podman_network_create",
-            "podman_network_list",
             "podman_network_inspect",
             # Volume Management
-            "podman_volume_create",
-            "podman_volume_list",
             "podman_volume_inspect",
             # System Operations
-            "podman_system_prune",
             "podman_health_check",
         ] = Field(
             description="Action to perform. Podman pod/network/volume operations."
@@ -180,8 +162,6 @@ def register_podman_tools(mcp: FastMCP):
         command: str | None = Field(default=None, description="Container command"),
         tail_lines: int | None = Field(default=100, description="Tail lines for logs"),
         network_name: str | None = Field(default=None, description="Network name"),
-        driver: str | None = Field(default="bridge", description="Network driver"),
-        subnet: str | None = Field(default=None, description="Network subnet"),
         volume_name: str | None = Field(default=None, description="Volume name"),
         config: dict | None = Field(default=None, description="Health check config"),
         ctx: Context | None = None,
@@ -203,8 +183,6 @@ def register_podman_tools(mcp: FastMCP):
                 "command": command,
                 "tail_lines": tail_lines,
                 "network_name": network_name,
-                "driver": driver,
-                "subnet": subnet,
                 "volume_name": volume_name,
                 "config": config,
             }

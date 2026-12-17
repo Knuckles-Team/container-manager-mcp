@@ -42,7 +42,7 @@ aliases. Omit `host` to target the LOCAL Docker socket. `MCP_TOOL_MODE`
 | `cm_container_operations` | `list_containers`, `get_container_logs`, `stop_container`, `remove_container`, `prune_containers`, `exec_in_container` |
 | `cm_image_operations` | `list_images`, `pull_image`, `remove_image`, `prune_images` |
 | `cm_compose_operations` | `up`, `down`, `ps`, `logs` |
-| `trace_port_namespace` | (single-purpose) locate the container owning a host port |
+| `cm_trace_port_namespace` | (single-purpose) locate the container owning a host port |
 | `cm_list_hosts` | enumerate remote host aliases |
 
 ### Key parameters
@@ -65,7 +65,7 @@ cm_container_operations action=get_container_logs container_id=<id|name> tail="2
 ```
 Find which container owns host port 8080:
 ```
-trace_port_namespace port=8080 host=<alias>
+cm_trace_port_namespace port=8080 host=<alias>
 ```
 Bring a compose stack up / read its services:
 ```

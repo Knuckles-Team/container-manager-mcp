@@ -22,12 +22,6 @@ def _mgr() -> DockerManager:
     return m
 
 
-def test_ports_list_to_map():
-    assert DockerManager._ports_list_to_map(["8080:80"]) == {"80/tcp": "8080"}
-    assert DockerManager._ports_list_to_map(["53:53/udp"]) == {"53/udp": "53"}
-    assert DockerManager._ports_list_to_map(None) is None
-
-
 def test_swarm_join_calls_sdk():
     m = _mgr()
     m.client.swarm.join.return_value = True
@@ -40,14 +34,14 @@ def test_swarm_join_calls_sdk():
 
 def test_swarm_leave_calls_sdk():
     m = _mgr()
-    m.docker_swarm_leave(force=True)
+    m.leave_swarm(force=True)
     m.client.swarm.leave.assert_called_once_with(force=True)
 
 
 def test_service_list_uses_services_list():
     m = _mgr()
     m.client.services.list.return_value = []
-    assert m.docker_service_list() == []
+    assert m.list_services() == []
     m.client.services.list.assert_called_once()
 
 
@@ -161,14 +155,14 @@ def test_cm_docker_swarm_tool_with_ctx_does_not_raise(monkeypatch):
     from container_manager_mcp.mcp import mcp_docker_swarm
 
     fake_manager = MagicMock()
-    fake_manager.docker_service_list.return_value = []
+    fake_manager.docker_service_ps.return_value = []
     monkeypatch.setattr(
         mcp_docker_swarm, "create_manager", lambda backend: fake_manager
     )
     tool = _capture_tool(mcp_docker_swarm.register_dockerswarm_tools)
 
     fake_ctx = MagicMock()
-    result = asyncio.run(tool(action="docker_service_list", ctx=fake_ctx))
+    result = asyncio.run(tool(action="docker_service_ps", ctx=fake_ctx))
 
     assert result == []
     assert fake_ctx.info.called

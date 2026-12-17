@@ -196,7 +196,7 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_swarm_operations` | `SWARMTOOL` | Manage swarm operations. |
 | `cm_system_operations` | `SYSTEMTOOL` | Manage container manager system operations. |
 | `cm_volume_operations` | `VOLUMETOOL` | Manage volume operations. |
-| `trace_port_namespace` | `MISCTOOL` | Locate the container actively using/mapping the specified port on the target host. |
+| `cm_trace_port_namespace` | `MISCTOOL` | Locate the container actively using/mapping the specified port on the target host. |
 
 #### Verbose 1:1 API-mapped tools (`MCP_TOOL_MODE=verbose` or `both`)
 
@@ -213,23 +213,13 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_container_operations__stop_container` | `CONTAINERTOOL` | Manage container operations. |
 | `cm_docker_swarm__docker_config_create` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_config_list` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_node_inspect` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_node_ls` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_node_update` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_secret_create` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_secret_list` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_service_create` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_service_list` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_service_logs` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_service_ps` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_service_rm` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_service_update` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_stack_deploy` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_stack_rm` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_stack_services` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_swarm_init` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_docker_swarm__docker_swarm_join` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
-| `cm_docker_swarm__docker_swarm_leave` | `DOCKERTOOL` | Manage Docker Swarm operations (Swarm, services, stacks, configs, secrets, nodes). |
 | `cm_doctor__check_backends` | `DOCTORTOOL` | Diagnose + get remediation for the inventory / kubernetes / docker / podman environment. |
 | `cm_doctor__check_docker` | `DOCTORTOOL` | Diagnose + get remediation for the inventory / kubernetes / docker / podman environment. |
 | `cm_doctor__check_inventory` | `DOCTORTOOL` | Diagnose + get remediation for the inventory / kubernetes / docker / podman environment. |
@@ -256,7 +246,6 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_k8s_cluster__list_api_resources` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
 | `cm_k8s_cluster__list_cluster_plugins` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
 | `cm_k8s_cluster__list_contexts` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
-| `cm_k8s_cluster__list_csr` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
 | `cm_k8s_cluster__list_node_taints` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
 | `cm_k8s_cluster__list_nodes` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
 | `cm_k8s_cluster__rename_context` | `CLUSTERTOOL` | Manage Kubernetes cluster resources (nodes, contexts, CSRs, API resources, cluster info, admission plugins). |
@@ -313,20 +302,15 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_k8s_networking__check_dns_resolution` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__create_ingress` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__create_ingress_class` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
-| `cm_k8s_networking__create_k8s_service` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__create_network_policy_with_cidr` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__create_networkpolicy` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__delete_ingress` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
-| `cm_k8s_networking__delete_k8s_service` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__delete_networkpolicy` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__describe_ingress_class` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
-| `cm_k8s_networking__get_k8s_service` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__list_dns_endpoints` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__list_endpoints` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__list_endpointslices` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
-| `cm_k8s_networking__list_ingress` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__list_ingress_classes` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
-| `cm_k8s_networking__list_k8s_services` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__list_networkpolicies` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__set_default_ingress_class` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
 | `cm_k8s_networking__test_dns_connectivity` | `K8SNETWORKINGTOOL` | Manage Kubernetes networking (ingress, ingress classes, network policies, endpoints, DNS, native services). |
@@ -346,7 +330,6 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_k8s_observability__list_field_selector` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
 | `cm_k8s_observability__scale_deployment_autoscaler` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
 | `cm_k8s_observability__set_autoscaler_metrics` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
-| `cm_k8s_observability__stream_pod_logs` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
 | `cm_k8s_observability__top_nodes` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
 | `cm_k8s_observability__top_pods` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
 | `cm_k8s_observability__watch_resource` | `K8SOBSERVABILITYTOOL` | Observe Kubernetes resources (metrics, autoscaler metrics, watch/stream/events, debug helpers). |
@@ -386,7 +369,6 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_k8s_storage__delete_persistent_volume_claim` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
 | `cm_k8s_storage__describe_csi_driver` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
 | `cm_k8s_storage__expand_persistent_volume` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
-| `cm_k8s_storage__expand_pvc` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
 | `cm_k8s_storage__get_csi_driver_capacity` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
 | `cm_k8s_storage__get_storage_class_provisioner` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
 | `cm_k8s_storage__list_csi_drivers` | `K8SSTORAGETOOL` | Manage Kubernetes storage (PV, PVC, storage classes, volume snapshots, CSI drivers). |
@@ -407,17 +389,13 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_k8s_workloads__describe_cron_job` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__describe_job` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__describe_pod` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
-| `cm_k8s_workloads__describe_replicaset` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__exec_pod` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__get_daemonset_update_strategy` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__get_deployment_strategy` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__get_statefulset_update_strategy` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__list_cron_jobs` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
-| `cm_k8s_workloads__list_daemonsets` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__list_jobs` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__list_pods` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
-| `cm_k8s_workloads__list_replicasets` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
-| `cm_k8s_workloads__list_statefulsets` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__port_forward_pod` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__rollout_history` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__rollout_pause` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
@@ -425,7 +403,6 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_k8s_workloads__rollout_resume` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__rollout_status` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__rollout_undo` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
-| `cm_k8s_workloads__scale_replicaset` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__scale_statefulset` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__set_daemonset_update_strategy` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
 | `cm_k8s_workloads__set_deployment_strategy` | `K8SWORKLOADSTOOL` | Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs). |
@@ -459,9 +436,7 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_podman__podman_checkpoint` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_generate_kube_yaml` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_health_check` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
-| `cm_podman__podman_network_create` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_network_inspect` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
-| `cm_podman__podman_network_list` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_play_kube_yaml` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_pod_create` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_pod_inspect` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
@@ -472,10 +447,7 @@ _Auto-generated — do not edit (synced by the `mcp-readme-table` pre-commit hoo
 | `cm_podman__podman_pod_stop` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_pod_top` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_restore` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
-| `cm_podman__podman_system_prune` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
-| `cm_podman__podman_volume_create` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_podman__podman_volume_inspect` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
-| `cm_podman__podman_volume_list` | `PODMANTOOL` | Manage Podman operations (pods, networks, volumes, checkpoint/restore, kube interop, system). |
 | `cm_swarm_operations__create_service` | `SWARMTOOL` | Manage swarm operations. |
 | `cm_swarm_operations__init_swarm` | `SWARMTOOL` | Manage swarm operations. |
 | `cm_swarm_operations__inspect_node` | `SWARMTOOL` | Manage swarm operations. |
@@ -515,8 +487,8 @@ tool sprawl):
 |------|--------|
 | `cm_k8s_workloads` | Pods, Deployments, StatefulSets, DaemonSets, Jobs, CronJobs, ReplicaSets, rollouts (status/history/restart/undo/pause/resume), exec/logs/attach/copy |
 | `cm_k8s_config` | ConfigMaps, Secrets, Namespaces, CRDs, Events, label/annotate, generic `patch_resource`, and ConfigMap/Secret config-state tracking |
-| `cm_k8s_networking` | Ingress, IngressClasses, NetworkPolicies, Endpoints/EndpointSlices, DNS checks, and **true core Services** (`list_k8s_services` / `get_k8s_service` / `create_k8s_service` / `delete_k8s_service`) |
-| `cm_k8s_storage` | PersistentVolumes, PersistentVolumeClaims, StorageClasses, VolumeSnapshots, CSI drivers, `expand_pvc` |
+| `cm_k8s_networking` | Ingress, IngressClasses, NetworkPolicies, Endpoints/EndpointSlices, DNS checks, and **true core Services** (`list_native_services` / `get_native_service` / `create_native_service` / `delete_native_service`) |
+| `cm_k8s_storage` | PersistentVolumes, PersistentVolumeClaims, StorageClasses, VolumeSnapshots, CSI drivers, `expand_persistent_volume` |
 | `cm_k8s_rbac` | Roles, ClusterRoles, RoleBindings, ClusterRoleBindings, ServiceAccounts, tokens, `auth_can_i`, `subject_access_review`, pod-security |
 | `cm_k8s_cluster` | Nodes (cordon/drain/taint/affinity), kubeconfig contexts, CertificateSigningRequests, API resources, cluster-info |
 | `cm_k8s_governance` | ResourceQuotas, LimitRanges, PriorityClasses, PodDisruptionBudgets, HorizontalPodAutoscalers (full CRUD) |
@@ -526,8 +498,8 @@ Two details worth knowing:
 
 - **`patch_resource`** (on `cm_k8s_config`) is a generic patch action supporting `strategic` / `merge` / `json`
   patch types against any resource kind — use it when there's no dedicated action for a field-level update.
-- **True core Services vs. Swarm-parity services** — `cm_k8s_networking`'s `list_k8s_services` /
-  `get_k8s_service` / `create_k8s_service` / `delete_k8s_service` operate on real Kubernetes `Service`
+- **True core Services vs. Swarm-parity services** — `cm_k8s_networking`'s `list_native_services` /
+  `get_native_service` / `create_native_service` / `delete_native_service` operate on real Kubernetes `Service`
   objects. This is distinct from `cm_multi_context`'s Swarm-parity `list_services`, which is
   Deployment-shaped for cross-backend comparability.
 

@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     class _DebugHost(Protocol):
         """Self-type for ``debug_pod``/``debug_node``: the composed surface
         those two methods actually call, spanning ``ConfigMixin``
-        (``get_resource_events``/``stream_pod_logs``) and
+        (``get_resource_events``/``read_pod_logs``) and
         ``ClusterNodesMixin`` (``get_node_conditions``) rather than just
         ``_K8sBase``. A real (non-``TYPE_CHECKING``) multiple-inheritance
         ancestor here would put ``ConfigMixin``/``ClusterNodesMixin`` ahead of
@@ -38,8 +38,14 @@ if TYPE_CHECKING:
             self, resource_type: str, name: str, namespace: str | None = None
         ) -> list[dict]: ...
 
-        def stream_pod_logs(
-            self, pod_name: str, namespace: str, tail_lines: int = 100
+        def read_pod_logs(
+            self,
+            pod_name: str,
+            namespace: str | None = None,
+            container: str | None = None,
+            tail_lines: int = 200,
+            previous: bool = False,
+            since_seconds: int | None = None,
         ) -> dict: ...
 
         def get_node_conditions(self, node_name: str) -> dict: ...
@@ -253,51 +259,6 @@ class ObservabilityMixin(_Base):
         except _km.ApiException as e:
             self.log_action("get_node_metrics", params, error=e)
             raise RuntimeError("Failed to get node metrics") from e
-
-    def get_top_pods(self, namespace: str | None = None) -> list[dict]:
-        """Get top pods by resource usage."""
-        params: dict[str, Any] = {"namespace": namespace}
-        try:
-            pod_metrics = self.get_pod_metrics(namespace)
-
-            # Sort by CPU usage
-            sorted_pods = sorted(
-                pod_metrics,
-                key=lambda x: sum(
-                    float(c["cpu"].replace("m", "")) if c["cpu"].endswith("m") else 0
-                    for c in x["containers"]
-                ),
-                reverse=True,
-            )
-
-            result = sorted_pods[:10]  # Top 10
-            self.log_action("get_top_pods", params, {"count": len(result)})
-            return result
-        except Exception as e:
-            self.log_action("get_top_pods", params, error=e)
-            raise RuntimeError("Failed to get top pods") from e
-
-    def get_top_nodes(self) -> list[dict]:
-        """Get top nodes by resource usage."""
-        params: dict[str, Any] = {}
-        try:
-            node_metrics = self.get_node_metrics()
-
-            # Sort by CPU usage
-            sorted_nodes = sorted(
-                node_metrics,
-                key=lambda x: (
-                    float(x["cpu"].replace("m", "")) if x["cpu"].endswith("m") else 0
-                ),
-                reverse=True,
-            )
-
-            result = sorted_nodes
-            self.log_action("get_top_nodes", params, {"count": len(result)})
-            return result
-        except Exception as e:
-            self.log_action("get_top_nodes", params, error=e)
-            raise RuntimeError("Failed to get top nodes") from e
 
     def get_pod_resource_usage(self, pod_name: str, namespace: str) -> dict:
         """Get detailed resource usage for a pod."""
@@ -514,7 +475,7 @@ class ObservabilityMixin(_Base):
         try:
             pod = self.core.read_namespaced_pod(pod_name, namespace)
             events = self.get_resource_events("pod", pod_name, namespace)
-            logs = self.stream_pod_logs(pod_name, namespace, tail_lines=50)
+            logs = self.read_pod_logs(pod_name, namespace, tail_lines=50)
 
             result = {
                 "pod_name": pod_name,

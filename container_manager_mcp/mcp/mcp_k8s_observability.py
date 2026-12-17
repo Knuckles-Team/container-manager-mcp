@@ -93,11 +93,6 @@ _WATCH_STREAM_ACTIONS = {
         "'resource_type' and 'name' are required for watch_resource",
         lambda v: (v["resource_type"], v["name"], v["namespace"]),
     ),
-    "stream_pod_logs": (
-        ("name", "namespace"),
-        "'name' and 'namespace' are required for stream_pod_logs",
-        lambda v: (v["name"], v["namespace"], v["tail_lines"] or 100),
-    ),
     "get_resource_events": (
         ("resource_type", "name"),
         "'resource_type' and 'name' are required for get_resource_events",
@@ -112,7 +107,7 @@ _WATCH_STREAM_ACTIONS = {
 
 
 async def _dispatch_watch_stream_action(
-    action, manager, field_selector, name, namespace, resource_type, tail_lines
+    action, manager, field_selector, name, namespace, resource_type
 ):
     """Dispatch a watch/stream/events action via `_WATCH_STREAM_ACTIONS`."""
     spec = _WATCH_STREAM_ACTIONS.get(action)
@@ -124,7 +119,6 @@ async def _dispatch_watch_stream_action(
         "name": name,
         "namespace": namespace,
         "resource_type": resource_type,
-        "tail_lines": tail_lines,
     }
     if not all(values[name_] for name_ in required):
         return f"Error: {error_message}"
@@ -174,7 +168,6 @@ _ACTION_GROUPS: dict[str, str] = {
     "scale_deployment_autoscaler": "autoscaler",
     "get_autoscaler_history": "autoscaler",
     "watch_resource": "watch_stream",
-    "stream_pod_logs": "watch_stream",
     "get_resource_events": "watch_stream",
     "list_field_selector": "watch_stream",
     "debug_pod": "debug",
@@ -207,7 +200,6 @@ _GROUP_PARAM_NAMES: dict[str, tuple[str, ...]] = {
         "name",
         "namespace",
         "resource_type",
-        "tail_lines",
     ),
     "debug": (
         "name",
@@ -243,7 +235,6 @@ def register_k8sobservability_tools(mcp: FastMCP):
             "get_autoscaler_history",
             # Watch / stream / events
             "watch_resource",
-            "stream_pod_logs",
             "get_resource_events",
             "list_field_selector",
             # Debug helpers
@@ -265,9 +256,6 @@ def register_k8sobservability_tools(mcp: FastMCP):
         ),
         field_selector: str | None = Field(
             default=None, description="Field selector for list_field_selector"
-        ),
-        tail_lines: int | None = Field(
-            default=None, description="Tail lines for stream_pod_logs (default: 100)"
         ),
         metrics: list | None = Field(
             default=None, description="Metrics for set_autoscaler_metrics"
@@ -301,7 +289,6 @@ def register_k8sobservability_tools(mcp: FastMCP):
                 "name": name,
                 "namespace": namespace,
                 "resource_type": resource_type,
-                "tail_lines": tail_lines,
             }
             group_kwargs = {n: all_values[n] for n in _GROUP_PARAM_NAMES[group]}
             return await _GROUP_FUNCS[group](action, manager, **group_kwargs)

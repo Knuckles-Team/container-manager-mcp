@@ -13,11 +13,11 @@ condensed, action-routed pattern used for Docker/Podman (`cm_container_operation
 | `cm_k8s_workloads` | `K8SWORKLOADSTOOL` | Pods, Deployments, StatefulSets, DaemonSets, ReplicaSets, Jobs, CronJobs; rollout status/history/restart/undo/pause/resume; deployment/daemonset/statefulset update strategies; `exec`/`logs`/`attach`/`copy` into pods |
 | `cm_k8s_config` | `K8SCONFIGTOOL` | ConfigMaps, Secrets, Namespaces, Events, CRDs and custom resources, `label_resource`/`annotate_resource`, generic `patch_resource`, and config/secret state tracking (`compare_configmap_state`, `get_secret_state_hash`, `track_resource_version`, `wait_for_resource_version`) |
 | `cm_k8s_networking` | `K8SNETWORKINGTOOL` | Ingress, IngressClasses, NetworkPolicies (incl. CIDR helpers and connectivity tests), Endpoints/EndpointSlices, DNS resolution/connectivity checks, and true core Kubernetes Services |
-| `cm_k8s_storage` | `K8SSTORAGETOOL` | PersistentVolumes, PersistentVolumeClaims (incl. `expand_pvc`), StorageClasses, VolumeSnapshots, CSI driver inspection |
+| `cm_k8s_storage` | `K8SSTORAGETOOL` | PersistentVolumes, PersistentVolumeClaims (incl. `expand_persistent_volume`), StorageClasses, VolumeSnapshots, CSI driver inspection |
 | `cm_k8s_rbac` | `K8SRBACTOOL` | Roles, ClusterRoles, RoleBindings, ClusterRoleBindings, ServiceAccounts and tokens, `auth_can_i`, `subject_access_review`, pod-security evaluation, service-account-to-secret mapping |
 | `cm_k8s_cluster` | `K8SCLUSTERTOOL` | Nodes (`cordon_node`/`uncordon_node`/`drain_node`/`taint_node`/affinity), kubeconfig contexts (`list_contexts`/`use_context`/`validate_kubeconfig`), CertificateSigningRequests, API resources, cluster-info, admission plugins |
 | `cm_k8s_governance` | `K8SGOVERNANCETOOL` | ResourceQuotas, LimitRanges, PriorityClasses, PodDisruptionBudgets, HorizontalPodAutoscalers — full CRUD |
-| `cm_k8s_observability` | `K8SOBSERVABILITYTOOL` | `top_pods`/`top_nodes`, pod/node/cluster metrics, autoscaler metrics and history, `watch_resource`, `stream_pod_logs`, `get_resource_events`, and `debug_pod`/`debug_node`/`debug_service`/`debug_deployment` helpers |
+| `cm_k8s_observability` | `K8SOBSERVABILITYTOOL` | `top_pods`/`top_nodes`, pod/node/cluster metrics, autoscaler metrics and history, `watch_resource`, `get_resource_events`, and `debug_pod`/`debug_node`/`debug_service`/`debug_deployment` helpers |
 
 Every action is routed through a single `action` parameter per tool (the same condensed pattern as the
 Docker/Podman tools), keeping the exposed tool count small in either case of how multiple operations a domain covers.
@@ -30,7 +30,7 @@ kind and name. Use it whenever a domain tool doesn't have a dedicated action for
 
 ## True core Services vs. Swarm-parity services
 
-`cm_k8s_networking`'s `list_k8s_services` / `get_k8s_service` / `create_k8s_service` / `delete_k8s_service`
+`cm_k8s_networking`'s `list_native_services` / `get_native_service` / `create_native_service` / `delete_native_service`
 operate on **real Kubernetes `Service` objects**. This is intentionally distinct from the Swarm-parity
 `list_services` exposed by `cm_multi_context` (and `cm_docker_swarm`/`cm_swarm_operations`), which is
 **Deployment-shaped** so it can be compared uniformly across Docker Swarm and Kubernetes backends in a single

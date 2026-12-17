@@ -10,15 +10,6 @@ for create_ingress/create_networkpolicy), each required-param guard's
 exact error string with the manager left uncalled, the unknown-action
 fallback, and manager-exception formatting.
 
-Cross-check note: the initial literal-vs-dispatch action audit for this
-file used a `[a-z_]+` regex that silently excludes digits, which made
-the 4 native-service actions (list_k8s_services/get_k8s_service/
-create_k8s_service/delete_k8s_service -- containing "k8s") look
-dispatch-only/missing from the Literal[...] type. Re-run with
-`[a-z0-9_]+` shows a clean 22/22 match -- not a real defect, a regex bug
-in the audit itself. Recorded here so the same false positive isn't
-re-discovered by a future lane.
-
 Harness pattern (`_capture_tool`) matches the repo's own precedent in
 tests/test_multi_context_manager.py. Guard tests pass the guarded
 parameter(s) explicitly as `None` (the bare function's real defaults are
@@ -65,10 +56,10 @@ def _make_tool():
 
 def test_cm_k8s_networking_list_ingress_dispatches_to_list_ingress():
     manager, tool = _make_tool()
-    manager.list_ingress.return_value = "SENTINEL_RESULT_list_ingress"
+    manager.list_ingresses.return_value = "SENTINEL_RESULT_list_ingress"
     result = asyncio.run(
         tool(
-            action="list_ingress",
+            action="list_ingresses",
             namespace="namespace_val",
             ingress_name="ingress_name_val",
             ingress_spec='{"rules": []}',
@@ -89,7 +80,7 @@ def test_cm_k8s_networking_list_ingress_dispatches_to_list_ingress():
         )
     )
     assert result == "SENTINEL_RESULT_list_ingress"
-    manager.list_ingress.assert_called_once_with(namespace="namespace_val")
+    manager.list_ingresses.assert_called_once_with(namespace="namespace_val")
 
 
 def test_cm_k8s_networking_create_ingress_dispatches_to_create_ingress():
@@ -815,7 +806,7 @@ def test_cm_k8s_networking_list_k8s_services_dispatches_to_list_native_services(
     manager.list_native_services.return_value = "SENTINEL_RESULT_list_k8s_services"
     result = asyncio.run(
         tool(
-            action="list_k8s_services",
+            action="list_native_services",
             namespace="namespace_val",
             ingress_name="ingress_name_val",
             ingress_spec='{"rules": []}',
@@ -844,7 +835,7 @@ def test_cm_k8s_networking_get_k8s_service_dispatches_to_get_native_service():
     manager.get_native_service.return_value = "SENTINEL_RESULT_get_k8s_service"
     result = asyncio.run(
         tool(
-            action="get_k8s_service",
+            action="get_native_service",
             namespace="namespace_val",
             ingress_name="ingress_name_val",
             ingress_spec='{"rules": []}',
@@ -872,12 +863,12 @@ def test_cm_k8s_networking_get_k8s_service_guard_0_returns_error_without_calling
     manager, tool = _make_tool()
     result = asyncio.run(
         tool(
-            action="get_k8s_service",
+            action="get_native_service",
             name=None,
             ctx=None,
         )
     )
-    assert result == "Error: 'name' is required for get_k8s_service"
+    assert result == "Error: 'name' is required for get_native_service"
     manager.get_native_service.assert_not_called()
 
 
@@ -886,7 +877,7 @@ def test_cm_k8s_networking_create_k8s_service_dispatches_to_create_native_servic
     manager.create_native_service.return_value = "SENTINEL_RESULT_create_k8s_service"
     result = asyncio.run(
         tool(
-            action="create_k8s_service",
+            action="create_native_service",
             namespace="namespace_val",
             ingress_name="ingress_name_val",
             ingress_spec='{"rules": []}',
@@ -921,12 +912,12 @@ def test_cm_k8s_networking_create_k8s_service_guard_0_returns_error_without_call
     manager, tool = _make_tool()
     result = asyncio.run(
         tool(
-            action="create_k8s_service",
+            action="create_native_service",
             name=None,
             ctx=None,
         )
     )
-    assert result == "Error: 'name' is required for create_k8s_service"
+    assert result == "Error: 'name' is required for create_native_service"
     manager.create_native_service.assert_not_called()
 
 
@@ -935,7 +926,7 @@ def test_cm_k8s_networking_delete_k8s_service_dispatches_to_delete_native_servic
     manager.delete_native_service.return_value = "SENTINEL_RESULT_delete_k8s_service"
     result = asyncio.run(
         tool(
-            action="delete_k8s_service",
+            action="delete_native_service",
             namespace="namespace_val",
             ingress_name="ingress_name_val",
             ingress_spec='{"rules": []}',
@@ -963,12 +954,12 @@ def test_cm_k8s_networking_delete_k8s_service_guard_0_returns_error_without_call
     manager, tool = _make_tool()
     result = asyncio.run(
         tool(
-            action="delete_k8s_service",
+            action="delete_native_service",
             name=None,
             ctx=None,
         )
     )
-    assert result == "Error: 'name' is required for delete_k8s_service"
+    assert result == "Error: 'name' is required for delete_native_service"
     manager.delete_native_service.assert_not_called()
 
 
@@ -980,10 +971,10 @@ def test_cm_k8s_networking_unknown_action_returns_error():
 
 def test_cm_k8s_networking_manager_exception_is_caught_and_formatted():
     manager, tool = _make_tool()
-    manager.list_ingress.side_effect = RuntimeError("boom")
+    manager.list_ingresses.side_effect = RuntimeError("boom")
     result = asyncio.run(
         tool(
-            action="list_ingress",
+            action="list_ingresses",
             namespace="namespace_val",
             ingress_name="ingress_name_val",
             ingress_spec='{"rules": []}',
@@ -1003,4 +994,4 @@ def test_cm_k8s_networking_manager_exception_is_caught_and_formatted():
             ctx=None,
         )
     )
-    assert result == "Error executing list_ingress: RuntimeError"
+    assert result == "Error executing list_ingresses: RuntimeError"

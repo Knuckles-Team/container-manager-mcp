@@ -198,34 +198,6 @@ def test_podman_pod_rm_guard(tool_and_manager):
         _run(tool, action="podman_pod_rm", pod_name=None)
 
 
-def test_podman_network_create_dispatches_with_driver_default(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(
-        tool,
-        action="podman_network_create",
-        network_name="net1",
-        driver=None,
-        subnet="10.0.0.0/24",
-    )
-    manager.podman_network_create.assert_called_once_with(
-        "net1", "bridge", "10.0.0.0/24"
-    )
-
-
-def test_podman_network_create_guard(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="network_name is required for podman_network_create"
-    ):
-        _run(tool, action="podman_network_create", network_name=None)
-
-
-def test_podman_network_list_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="podman_network_list")
-    manager.podman_network_list.assert_called_once_with()
-
-
 def test_podman_network_inspect_dispatches(tool_and_manager):
     tool, manager = tool_and_manager
     _run(tool, action="podman_network_inspect", network_name="net1")
@@ -240,26 +212,6 @@ def test_podman_network_inspect_guard(tool_and_manager):
         _run(tool, action="podman_network_inspect", network_name=None)
 
 
-def test_podman_volume_create_dispatches_with_driver_default(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="podman_volume_create", volume_name="vol1", driver=None)
-    manager.podman_volume_create.assert_called_once_with("vol1", "local")
-
-
-def test_podman_volume_create_guard(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="volume_name is required for podman_volume_create"
-    ):
-        _run(tool, action="podman_volume_create", volume_name=None)
-
-
-def test_podman_volume_list_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="podman_volume_list")
-    manager.podman_volume_list.assert_called_once_with()
-
-
 def test_podman_volume_inspect_dispatches(tool_and_manager):
     tool, manager = tool_and_manager
     _run(tool, action="podman_volume_inspect", volume_name="vol1")
@@ -272,12 +224,6 @@ def test_podman_volume_inspect_guard(tool_and_manager):
         ValueError, match="volume_name is required for podman_volume_inspect"
     ):
         _run(tool, action="podman_volume_inspect", volume_name=None)
-
-
-def test_podman_system_prune_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="podman_system_prune")
-    manager.podman_system_prune.assert_called_once_with()
 
 
 def test_podman_health_check_dispatches(tool_and_manager):

@@ -1472,7 +1472,7 @@ def register_misc_tools(mcp: FastMCP):
         },
         tags={"misc"},
     )
-    async def trace_port_namespace(
+    async def cm_trace_port_namespace(
         port: int = Field(description="Port number to trace"),
         host: str | None = Field(
             default=None,

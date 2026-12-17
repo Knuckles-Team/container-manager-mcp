@@ -1,12 +1,11 @@
 """Characterization tests for cm_docker_swarm's execute_operation (CCN 43),
 before decomposition.
 
-cm_docker_swarm is a 19-action flat dispatcher directly against a
+cm_docker_swarm is a 9-action flat dispatcher directly against a
 ``DockerManager`` (no per-domain sub-dispatch layer, unlike the k8s
 dispatchers in this repo). For every action this pins: which
 ``manager.<method>`` is called and with exactly which positional args
-(including the ``worker or True`` / ``force or False`` / ``replicas or 1``
-/ ``tail_lines or 100`` default-fallback quirks), the required-param guard's
+(including the ``worker or True`` default-fallback quirk), the required-param guard's
 exact ``ValueError`` message with the manager left uncalled, and the
 unknown-action ``ValueError``.
 
@@ -53,25 +52,6 @@ def _run(tool, **kwargs):
 
 
 # --- Swarm operations -------------------------------------------------
-def test_docker_swarm_init_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    manager.docker_swarm_init.return_value = {"ok": True}
-    result = _run(
-        tool, action="docker_swarm_init", advertise_addr="10.0.0.1", listen_addr=None
-    )
-    manager.docker_swarm_init.assert_called_once_with("10.0.0.1", None)
-    assert result == {"ok": True}
-
-
-def test_docker_swarm_init_guard_raises_without_calling_manager(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="advertise_addr is required for docker_swarm_init"
-    ):
-        _run(tool, action="docker_swarm_init", advertise_addr=None)
-    manager.docker_swarm_init.assert_not_called()
-
-
 def test_docker_swarm_join_dispatches_with_worker_default(tool_and_manager):
     tool, manager = tool_and_manager
     _run(
@@ -93,99 +73,7 @@ def test_docker_swarm_join_guard_raises(tool_and_manager):
     manager.docker_swarm_join.assert_not_called()
 
 
-def test_docker_swarm_leave_dispatches_with_force_default(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_swarm_leave", force=None)
-    manager.docker_swarm_leave.assert_called_once_with(False)
-
-
-def test_docker_swarm_leave_force_true(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_swarm_leave", force=True)
-    manager.docker_swarm_leave.assert_called_once_with(True)
-
-
 # --- Service operations -------------------------------------------------
-def test_docker_service_create_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(
-        tool,
-        action="docker_service_create",
-        service_name="svc",
-        image="nginx",
-        replicas=None,
-        ports=[80],
-    )
-    manager.docker_service_create.assert_called_once_with("svc", "nginx", 1, [80])
-
-
-def test_docker_service_create_guard_raises(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError,
-        match="service_name and image are required for docker_service_create",
-    ):
-        _run(tool, action="docker_service_create", service_name=None, image=None)
-    manager.docker_service_create.assert_not_called()
-
-
-def test_docker_service_list_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    manager.docker_service_list.return_value = []
-    result = _run(tool, action="docker_service_list")
-    manager.docker_service_list.assert_called_once_with()
-    assert result == []
-
-
-def test_docker_service_update_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(
-        tool,
-        action="docker_service_update",
-        service_name="svc",
-        image="nginx:2",
-        replicas=3,
-    )
-    manager.docker_service_update.assert_called_once_with("svc", "nginx:2", 3)
-
-
-def test_docker_service_update_guard_raises(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="service_name is required for docker_service_update"
-    ):
-        _run(tool, action="docker_service_update", service_name=None)
-    manager.docker_service_update.assert_not_called()
-
-
-def test_docker_service_rm_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_service_rm", service_name="svc")
-    manager.docker_service_rm.assert_called_once_with("svc")
-
-
-def test_docker_service_rm_guard_raises(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="service_name is required for docker_service_rm"
-    ):
-        _run(tool, action="docker_service_rm", service_name=None)
-
-
-def test_docker_service_logs_dispatches_with_tail_default(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_service_logs", service_name="svc", tail_lines=None)
-    manager.docker_service_logs.assert_called_once_with("svc", 100)
-
-
-def test_docker_service_logs_guard_raises(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="service_name is required for docker_service_logs"
-    ):
-        _run(tool, action="docker_service_logs", service_name=None)
-
-
 def test_docker_service_ps_dispatches(tool_and_manager):
     tool, manager = tool_and_manager
     _run(tool, action="docker_service_ps")
@@ -282,38 +170,6 @@ def test_docker_secret_list_dispatches(tool_and_manager):
 
 
 # --- Node operations -------------------------------------------------
-def test_docker_node_ls_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_node_ls")
-    manager.docker_node_ls.assert_called_once_with()
-
-
-def test_docker_node_update_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_node_update", node_id="n1", availability="drain")
-    manager.docker_node_update.assert_called_once_with("n1", "drain")
-
-
-def test_docker_node_update_guard_raises(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(
-        ValueError, match="node_id and availability are required for docker_node_update"
-    ):
-        _run(tool, action="docker_node_update", node_id=None, availability=None)
-
-
-def test_docker_node_inspect_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="docker_node_inspect", node_id="n1")
-    manager.docker_node_inspect.assert_called_once_with("n1")
-
-
-def test_docker_node_inspect_guard_raises(tool_and_manager):
-    tool, manager = tool_and_manager
-    with pytest.raises(ValueError, match="node_id is required for docker_node_inspect"):
-        _run(tool, action="docker_node_inspect", node_id=None)
-
-
 def test_unknown_action_raises(tool_and_manager):
     tool, manager = tool_and_manager
     with pytest.raises(ValueError, match="Unknown action: bogus_action"):

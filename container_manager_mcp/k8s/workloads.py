@@ -533,51 +533,6 @@ class WorkloadsMixin(_Base):
             self.log_action("attach_pod", params, error=e)
             raise RuntimeError("Failed to attach to pod") from e
 
-    def cp_pod(
-        self,
-        pod_name: str,
-        namespace: str | None = None,
-        source: str | None = None,
-        destination: str | None = None,
-    ) -> dict:
-        """Copy files to/from a pod, delegating to :meth:`copy_to_pod` /
-        :meth:`copy_from_pod`.
-
-        Direction is inferred from the paths (an absolute pod ``source`` or a
-        non-absolute local ``destination`` means pod-to-local). The real
-        ``kubectl cp`` transfer — and its path-traversal safety — lives in the
-        two delegate methods; this wrapper carries no tar logic of its own.
-        """
-        if not source or not destination:
-            raise ValueError("Both source and destination must be provided")
-        ns = namespace or self.namespace
-        is_pod_to_local = source.startswith("/") or not destination.startswith("/")
-        if is_pod_to_local:
-            return self.copy_from_pod(pod_name, ns, source, destination)
-        return self.copy_to_pod(pod_name, ns, source, destination)
-
-    def list_statefulsets(self, namespace: str | None = None) -> list[dict]:
-        """List StatefulSets in a namespace."""
-        params = {"namespace": namespace}
-        try:
-            ns = namespace or self.namespace
-            statefulsets = self.apps.list_namespaced_stateful_set(ns).items
-            result = [
-                {
-                    "name": sts.metadata.name,
-                    "namespace": sts.metadata.namespace,
-                    "replicas": sts.spec.replicas if sts.spec else 0,
-                    "ready_replicas": sts.status.ready_replicas if sts.status else 0,
-                    "created": self._ts(sts.metadata.creation_timestamp),
-                }
-                for sts in statefulsets
-            ]
-            self.log_action("list_statefulsets", params, {"count": len(result)})
-            return result
-        except _km.ApiException as e:
-            self.log_action("list_statefulsets", params, error=e)
-            raise RuntimeError("Failed to list statefulsets") from e
-
     def scale_statefulset(
         self, name: str, namespace: str | None = None, replicas: int = 1
     ) -> dict:
@@ -594,33 +549,6 @@ class WorkloadsMixin(_Base):
         except _km.ApiException as e:
             self.log_action("scale_statefulset", params, error=e)
             raise RuntimeError("Failed to scale statefulset") from e
-
-    def list_daemonsets(self, namespace: str | None = None) -> list[dict]:
-        """List DaemonSets in a namespace."""
-        params = {"namespace": namespace}
-        try:
-            ns = namespace or self.namespace
-            daemonsets = self.apps.list_namespaced_daemon_set(ns).items
-            result = [
-                {
-                    "name": ds.metadata.name,
-                    "namespace": ds.metadata.namespace,
-                    "desired_number_scheduled": (
-                        ds.status.desired_number_scheduled if ds.status else 0
-                    ),
-                    "current_number_scheduled": (
-                        ds.status.current_number_scheduled if ds.status else 0
-                    ),
-                    "number_ready": ds.status.number_ready if ds.status else 0,
-                    "created": self._ts(ds.metadata.creation_timestamp),
-                }
-                for ds in daemonsets
-            ]
-            self.log_action("list_daemonsets", params, {"count": len(result)})
-            return result
-        except _km.ApiException as e:
-            self.log_action("list_daemonsets", params, error=e)
-            raise RuntimeError("Failed to list daemonsets") from e
 
     # Rollouts follow kubectl's semantics: a restart stamps the POD TEMPLATE
     # (spec.template.metadata.annotations), history and undo read the
@@ -995,31 +923,6 @@ class WorkloadsMixin(_Base):
         except _km.ApiException as e:
             self.log_action("list_cron_jobs", params, error=e)
             raise RuntimeError("Failed to list cron jobs") from e
-
-    def list_replicasets(self, namespace: str | None = None) -> list[dict]:
-        """List ReplicaSets in a namespace."""
-        params = {"namespace": namespace}
-        try:
-            ns = namespace or self.namespace
-            replicasets = self.apps.list_namespaced_replica_set(ns).items
-            result = [
-                {
-                    "name": rs.metadata.name,
-                    "namespace": rs.metadata.namespace,
-                    "replicas": rs.spec.replicas if rs.spec else 0,
-                    "available_replicas": (
-                        rs.status.available_replicas if rs.status else 0
-                    ),
-                    "ready_replicas": rs.status.ready_replicas if rs.status else 0,
-                    "created": self._ts(rs.metadata.creation_timestamp),
-                }
-                for rs in replicasets
-            ]
-            self.log_action("list_replicasets", params, {"count": len(result)})
-            return result
-        except _km.ApiException as e:
-            self.log_action("list_replicasets", params, error=e)
-            raise RuntimeError("Failed to list replicasets") from e
 
     def describe_job(self, name: str, namespace: str) -> dict:
         """Describe a Job."""

@@ -41,7 +41,7 @@ The Kubernetes tool surface is backed by net-new OWL classes in `container_manag
 | `:Pod` | Kubernetes Pod | `cm_k8s_workloads` `list_pods` / `describe_pod`; `cm_ingest_inventory` modality `pods` |
 | `:Deployment` | Kubernetes Deployment | `cm_k8s_workloads` rollout actions; `cm_ingest_inventory` modality `deployments` |
 | `:Namespace` | Kubernetes Namespace | `cm_k8s_config` `list_namespaces`; `cm_ingest_inventory` modality `namespaces` |
-| `:K8sService` | Kubernetes Service | `cm_k8s_networking` `list_k8s_services`; `cm_ingest_inventory` modality `k8s_services` |
+| `:K8sService` | Kubernetes Service | `cm_k8s_networking` `list_native_services`; `cm_ingest_inventory` modality `k8s_services` |
 | `:K8sNode` | Kubernetes Node | `cm_k8s_cluster` `list_nodes` |
 
 Linking properties include `:runsInNamespace` (Pod/Deployment/K8sService → Namespace), `:managedByDeployment`

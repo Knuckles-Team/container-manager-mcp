@@ -40,19 +40,18 @@ VERBOSE_TARGETS: tuple[dict[str, Any], ...] = (
         "client_cls": DockerManager,
         "get_client": lambda: manager_for("docker"),
         "prefix": "docker",
-        # ``docker_service_logs`` wraps ``service_logs`` under another
-        # argument shape; keep both tools addressable.
+        # ``docker_service_ps`` lists the tasks of every service, while the
+        # shared ``service_ps`` lists one service's; keep both addressable.
         "manifest": [
-            {"method": "docker_service_logs", "name": "swarm_service_logs"},
             {"method": "docker_service_ps", "name": "swarm_service_ps"},
-            *_destructive(*_PRUNES, *_SWARM, "docker_swarm_init", "docker_swarm_leave"),
+            *_destructive(*_PRUNES, *_SWARM),
         ],
     },
     {
         "client_cls": PodmanManager,
         "get_client": lambda: create_manager("podman"),
         "prefix": "podman",
-        "manifest": _destructive(*_PRUNES, *_SWARM, "podman_system_prune"),
+        "manifest": _destructive(*_PRUNES, *_SWARM),
     },
     {
         "client_cls": KubernetesManager,

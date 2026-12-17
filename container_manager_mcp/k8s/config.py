@@ -723,33 +723,6 @@ class ConfigMixin(_Base):
             self.log_action("watch_resource", params, error=e)
             raise RuntimeError("Failed to watch resource") from e
 
-    def stream_pod_logs(
-        self, pod_name: str, namespace: str, tail_lines: int = 100
-    ) -> dict:
-        """Stream pod logs."""
-        params = {
-            "pod_name": pod_name,
-            "namespace": namespace,
-            "tail_lines": tail_lines,
-        }
-        try:
-            logs = self.core.read_namespaced_pod_log(
-                pod_name, namespace, tail_lines=tail_lines, follow=False
-            )
-
-            result = {
-                "pod_name": pod_name,
-                "namespace": namespace,
-                "log_lines": tail_lines,
-                "logs": logs,
-                "log_length": len(logs),
-            }
-            self.log_action("stream_pod_logs", params, result)
-            return result
-        except _km.ApiException as e:
-            self.log_action("stream_pod_logs", params, error=e)
-            raise RuntimeError("Failed to stream pod logs") from e
-
     def get_resource_events(
         self, resource_type: str, name: str, namespace: str | None = None
     ) -> list[dict]:

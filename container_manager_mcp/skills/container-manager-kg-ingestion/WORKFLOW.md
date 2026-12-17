@@ -50,7 +50,7 @@ the hub under `[configured-endpoint]` (reusing the shared `:Container`,
 | `pods` | `:Pod` | `cm_k8s_workloads action=list_pods` | `:runsOn` → `:Host`/Node, `:usesImage` → `:ContainerImage` |
 | `deployments` | `:Deployment` | `cm_k8s_workloads` (StatefulSet/DaemonSet/ReplicaSet listers) | `:scheduledOnNode` fan-out via owned Pods |
 | `namespaces` | `:Namespace` | `cm_k8s_config action=list_namespaces` | scoping context for the above |
-| `k8s_services` | `:K8sService` | `cm_k8s_networking action=list_k8s_services` | `:selects` → `:Pod` via selector |
+| `k8s_services` | `:K8sService` | `cm_k8s_networking action=list_native_services` | `:selects` → `:Pod` via selector |
 
 ### Key parameters
 - `modality` — which inventory to sweep (`all` covers everything; swarm modalities are

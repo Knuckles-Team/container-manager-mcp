@@ -1832,19 +1832,6 @@ class DockerManager(ContainerManagerBase):
             raise RuntimeError(result.stderr.strip() or result.stdout.strip())
         return result.stdout
 
-    def docker_swarm_init(
-        self, advertise_addr: str, listen_addr: str | None = None
-    ) -> dict:
-        """Initialize a swarm (real ``swarm.init`` via :meth:`init_swarm`)."""
-        params = {"advertise_addr": advertise_addr, "listen_addr": listen_addr}
-        try:
-            result = self.init_swarm(advertise_addr)
-            self.log_action("docker_swarm_init", params, result)
-            return result
-        except Exception as e:
-            self.log_action("docker_swarm_init", params, error=e)
-            raise RuntimeError("Failed to initialize swarm") from e
-
     def docker_swarm_join(
         self, remote_addr: str, token: str, worker: bool = True
     ) -> dict:
@@ -1860,78 +1847,6 @@ class DockerManager(ContainerManagerBase):
         except Exception as e:
             self.log_action("docker_swarm_join", params, error=e)
             raise RuntimeError("Failed to join swarm") from e
-
-    def docker_swarm_leave(self, force: bool = False) -> dict:
-        """Leave the swarm (real ``swarm.leave`` via :meth:`leave_swarm`)."""
-        params = {"force": force}
-        try:
-            result = self.leave_swarm(force=force)
-            self.log_action("docker_swarm_leave", params, result)
-            return result
-        except Exception as e:
-            self.log_action("docker_swarm_leave", params, error=e)
-            raise RuntimeError("Failed to leave swarm") from e
-
-    @staticmethod
-    def _ports_list_to_map(ports: list | None) -> dict[str, str] | None:
-        """Translate ``["8080:80", ...]`` into ``{"80/tcp": "8080"}``."""
-        if not ports:
-            return None
-        mapping: dict[str, str] = {}
-        for spec in ports:
-            text = str(spec)
-            if ":" in text:
-                host_port, container_port = text.split(":", 1)
-            else:
-                host_port = container_port = text
-            key = container_port if "/" in container_port else f"{container_port}/tcp"
-            mapping[key] = host_port
-        return mapping
-
-    def docker_service_create(
-        self,
-        service_name: str,
-        image: str,
-        replicas: int = 1,
-        ports: list | None = None,
-    ) -> dict:
-        """Create a service (real ``services.create`` via :meth:`create_service`)."""
-        params = {
-            "service_name": service_name,
-            "image": image,
-            "replicas": replicas,
-            "ports": ports,
-        }
-        try:
-            result = self.create_service(
-                service_name,
-                image,
-                replicas=replicas,
-                ports=self._ports_list_to_map(ports),
-            )
-            self.log_action("docker_service_create", params, result)
-            return result
-        except Exception as e:
-            self.log_action("docker_service_create", params, error=e)
-            raise RuntimeError("Failed to create service") from e
-
-    def docker_service_list(self) -> list[dict]:
-        """List services (real ``services.list`` via :meth:`list_services`)."""
-        return self.list_services()
-
-    def docker_service_update(
-        self, service_name: str, image: str | None = None, replicas: int | None = None
-    ) -> dict:
-        """Update a service in place (real update via :meth:`update_service`)."""
-        return self.update_service(service_name, image=image, replicas=replicas)
-
-    def docker_service_rm(self, service_name: str) -> dict:
-        """Remove a service (real ``service.remove`` via :meth:`remove_service`)."""
-        return self.remove_service(service_name)
-
-    def docker_service_logs(self, service_name: str, tail_lines: int = 100) -> dict:
-        """Fetch service logs (real ``service.logs`` via :meth:`service_logs`)."""
-        return self.service_logs(service_name, tail=tail_lines)
 
     def docker_service_ps(self) -> list[dict]:
         """List every task across all services (real ``service.tasks()``)."""
@@ -2102,19 +2017,6 @@ class DockerManager(ContainerManagerBase):
         except Exception as e:
             self.log_action("docker_secret_list", params, error=e)
             raise RuntimeError("Failed to list secrets") from e
-
-    def docker_node_ls(self) -> list[dict]:
-        """List swarm nodes (real ``nodes.list`` via :meth:`list_nodes`)."""
-        return self.list_nodes()
-
-    def docker_node_update(self, node_id: str, availability: str) -> dict:
-        """Update a node's availability (real update via :meth:`update_node`)."""
-        return self.update_node(node_id, availability=availability)
-
-    def docker_node_inspect(self, node_id: str) -> dict:
-        """Inspect a swarm node (real ``nodes.get`` via :meth:`inspect_node`)."""
-        return self.inspect_node(node_id)
-
 
 def _build_podman_run_kwargs(
     detach: bool,
@@ -3166,50 +3068,6 @@ class PodmanManager(ContainerManagerBase):
             self.log_action("podman_pod_rm", params, error=e)
             raise RuntimeError("Failed to remove pod") from e
 
-    def podman_network_create(
-        self, network_name: str, driver: str = "bridge", subnet: str | None = None
-    ) -> dict:
-        """Create a network (real ``networks.create``)."""
-        params = {"network_name": network_name, "driver": driver, "subnet": subnet}
-        try:
-            kwargs: dict[str, Any] = {"driver": driver}
-            if subnet:
-                kwargs["subnet"] = subnet
-            network = self.client.networks.create(network_name, **kwargs)
-            attrs = getattr(network, "attrs", {}) or {}
-            result = {
-                "network_name": network_name,
-                "id": attrs.get("Id") or getattr(network, "id", None),
-                "driver": driver,
-                "subnet": subnet,
-                "status": "created",
-            }
-            self.log_action("podman_network_create", params, result)
-            return result
-        except Exception as e:
-            self.log_action("podman_network_create", params, error=e)
-            raise RuntimeError("Failed to create network") from e
-
-    def podman_network_list(self) -> list[dict]:
-        """List networks (real ``networks.list``)."""
-        params: dict[str, Any] = {}
-        try:
-            result = []
-            for net in self.client.networks.list():
-                attrs = getattr(net, "attrs", {}) or {}
-                result.append(
-                    {
-                        "name": attrs.get("Name") or getattr(net, "name", "unknown"),
-                        "id": attrs.get("Id") or getattr(net, "id", "unknown"),
-                        "driver": attrs.get("Driver", "unknown"),
-                    }
-                )
-            self.log_action("podman_network_list", params, {"count": len(result)})
-            return result
-        except Exception as e:
-            self.log_action("podman_network_list", params, error=e)
-            raise RuntimeError("Failed to list networks") from e
-
     def podman_network_inspect(self, network_name: str) -> dict:
         """Inspect a network (real ``networks.get(...).attrs``)."""
         params = {"network_name": network_name}
@@ -3224,44 +3082,6 @@ class PodmanManager(ContainerManagerBase):
             self.log_action("podman_network_inspect", params, error=e)
             raise RuntimeError("Failed to inspect network") from e
 
-    def podman_volume_create(self, volume_name: str, driver: str = "local") -> dict:
-        """Create a volume (real ``volumes.create``)."""
-        params = {"volume_name": volume_name, "driver": driver}
-        try:
-            volume = self.client.volumes.create(name=volume_name, driver=driver)
-            attrs = getattr(volume, "attrs", {}) or {}
-            result = {
-                "volume_name": volume_name,
-                "driver": attrs.get("Driver", driver),
-                "mountpoint": attrs.get("Mountpoint"),
-                "status": "created",
-            }
-            self.log_action("podman_volume_create", params, result)
-            return result
-        except Exception as e:
-            self.log_action("podman_volume_create", params, error=e)
-            raise RuntimeError("Failed to create volume") from e
-
-    def podman_volume_list(self) -> list[dict]:
-        """List volumes (real ``volumes.list``)."""
-        params: dict[str, Any] = {}
-        try:
-            result = []
-            for v in self.client.volumes.list():
-                attrs = getattr(v, "attrs", {}) or {}
-                result.append(
-                    {
-                        "name": attrs.get("Name") or getattr(v, "name", "unknown"),
-                        "driver": attrs.get("Driver", "unknown"),
-                        "mountpoint": attrs.get("Mountpoint", "unknown"),
-                    }
-                )
-            self.log_action("podman_volume_list", params, {"count": len(result)})
-            return result
-        except Exception as e:
-            self.log_action("podman_volume_list", params, error=e)
-            raise RuntimeError("Failed to list volumes") from e
-
     def podman_volume_inspect(self, volume_name: str) -> dict:
         """Inspect a volume (real ``volumes.get(...).attrs``)."""
         params = {"volume_name": volume_name}
@@ -3275,18 +3095,6 @@ class PodmanManager(ContainerManagerBase):
         except Exception as e:
             self.log_action("podman_volume_inspect", params, error=e)
             raise RuntimeError("Failed to inspect volume") from e
-
-    def podman_system_prune(self) -> dict:
-        """Prune unused resources via ``podman system prune -f``."""
-        params: dict[str, Any] = {}
-        try:
-            output = self._podman_cli(["system", "prune", "-f"], "podman_system_prune")
-            result = {"status": "pruned", "output": output.strip()}
-            self.log_action("podman_system_prune", params, result)
-            return result
-        except Exception as e:
-            self.log_action("podman_system_prune", params, error=e)
-            raise RuntimeError("Failed to prune system") from e
 
     def podman_health_check(self, container_id: str, config: dict) -> dict:
         """Run a container's healthcheck via ``podman healthcheck run``."""

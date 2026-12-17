@@ -456,8 +456,8 @@ class TestCreateManagerMultiContextDelegation:
         manager = create_manager("docker")
 
         assert not isinstance(manager, MultiContextManager)
-        manager.docker_service_list.return_value = []
-        assert manager.docker_service_list() == []
+        manager.list_services.return_value = []
+        assert manager.list_services() == []
 
 
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R024")

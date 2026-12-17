@@ -1,6 +1,6 @@
 """Unit tests for the real ``kubectl cp`` pod-copy implementation.
 
-Proves copy_to_pod / copy_from_pod / cp_pod invoke ``kubectl cp`` with the right
+Proves copy_to_pod / copy_from_pod invoke ``kubectl cp`` with the right
 source/destination ordering and raise on failure — without a live cluster.
 ``subprocess.run`` is mocked.
 """
@@ -82,22 +82,6 @@ def test_copy_passes_context_when_present():
     ) as run:
         stub.copy_from_pod("mypod", "ns1", "/a", "/b")
     assert run.call_args[0][0][-2:] == ["--context", "prod"]
-
-
-def test_cp_pod_delegates_pod_to_local():
-    stub = _Stub()
-    with mock.patch.object(stub, "copy_from_pod", return_value={"ok": 1}) as cf:
-        out = stub.cp_pod("mypod", "ns1", "/abs/pod/path", "relative/local")
-    cf.assert_called_once_with("mypod", "ns1", "/abs/pod/path", "relative/local")
-    assert out == {"ok": 1}
-
-
-def test_cp_pod_delegates_local_to_pod():
-    stub = _Stub()
-    with mock.patch.object(stub, "copy_to_pod", return_value={"ok": 2}) as ct:
-        out = stub.cp_pod("mypod", "ns1", "relative/local", "/abs/pod/path")
-    ct.assert_called_once_with("mypod", "ns1", "relative/local", "/abs/pod/path")
-    assert out == {"ok": 2}
 
 
 def test_kubectl_cp_failure_raises():

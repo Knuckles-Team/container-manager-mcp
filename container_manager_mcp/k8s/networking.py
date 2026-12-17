@@ -13,35 +13,6 @@ else:
 
 
 class NetworkingMixin(_Base):
-    def list_ingress(self, namespace: str | None = None) -> list[dict]:
-        """List Ingress resources in a namespace."""
-        params = {"namespace": namespace}
-        try:
-            # Use the networking.k8s.io API group for Ingress
-            networking_api = self.networking
-            ns = namespace or self.namespace
-            ingress_list = networking_api.list_namespaced_ingress(ns).items
-            result = [
-                {
-                    "name": ing.metadata.name,
-                    "namespace": ing.metadata.namespace,
-                    "hosts": [
-                        rule.host for rule in (ing.spec.rules or []) if rule.host
-                    ],
-                    "created": self._ts(ing.metadata.creation_timestamp),
-                }
-                for ing in ingress_list
-            ]
-            self.log_action("list_ingress", params, {"count": len(result)})
-            return result
-        except ImportError as e:
-            # Networking API not available, return empty
-            self.log_action("list_ingress", params, error=e)
-            return []
-        except _km.ApiException as e:
-            self.log_action("list_ingress", params, error=e)
-            raise RuntimeError("Failed to list ingress") from e
-
     def create_ingress(
         self, name: str, namespace: str | None = None, spec: dict | None = None
     ) -> dict:

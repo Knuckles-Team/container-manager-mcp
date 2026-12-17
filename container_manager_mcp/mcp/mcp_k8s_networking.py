@@ -23,8 +23,8 @@ _UNHANDLED = object()  # sentinel: this action doesn't belong to this dispatch g
 async def _dispatch_ingress_action(
     action, manager, ns, ingress_name, ingress_spec, namespace
 ):
-    if action == "list_ingress":
-        return await run_blocking(manager.list_ingress, namespace=namespace)
+    if action == "list_ingresses":
+        return await run_blocking(manager.list_ingresses, namespace=namespace)
     elif action == "create_ingress":
         if not ingress_name:
             return "Error: 'ingress_name' is required for create_ingress"
@@ -179,15 +179,15 @@ async def _dispatch_native_service_action(
     service_spec,
     service_type,
 ):
-    if action == "list_k8s_services":
+    if action == "list_native_services":
         return await run_blocking(manager.list_native_services, namespace=namespace)
-    elif action == "get_k8s_service":
+    elif action == "get_native_service":
         if not name:
-            return "Error: 'name' is required for get_k8s_service"
+            return "Error: 'name' is required for get_native_service"
         return await run_blocking(manager.get_native_service, name, namespace)
-    elif action == "create_k8s_service":
+    elif action == "create_native_service":
         if not name:
-            return "Error: 'name' is required for create_k8s_service"
+            return "Error: 'name' is required for create_native_service"
         return await run_blocking(
             manager.create_native_service,
             name=name,
@@ -197,15 +197,15 @@ async def _dispatch_native_service_action(
             selector=service_selector,
             type=service_type,
         )
-    elif action == "delete_k8s_service":
+    elif action == "delete_native_service":
         if not name:
-            return "Error: 'name' is required for delete_k8s_service"
+            return "Error: 'name' is required for delete_native_service"
         return await run_blocking(manager.delete_native_service, name, namespace)
     return _UNHANDLED
 
 
 _ACTION_GROUPS: dict[str, str] = {
-    "list_ingress": "ingress",
+    "list_ingresses": "ingress",
     "create_ingress": "ingress",
     "delete_ingress": "ingress",
     "list_ingress_classes": "ingress_class",
@@ -223,10 +223,10 @@ _ACTION_GROUPS: dict[str, str] = {
     "check_dns_resolution": "dns",
     "list_dns_endpoints": "dns",
     "test_dns_connectivity": "dns",
-    "list_k8s_services": "native_service",
-    "get_k8s_service": "native_service",
-    "create_k8s_service": "native_service",
-    "delete_k8s_service": "native_service",
+    "list_native_services": "native_service",
+    "get_native_service": "native_service",
+    "create_native_service": "native_service",
+    "delete_native_service": "native_service",
 }
 
 _GROUP_FUNCS: dict[str, Callable[..., Coroutine[Any, Any, Any]]] = {
@@ -289,7 +289,7 @@ def register_k8snetworking_tools(mcp: FastMCP):
     async def cm_k8s_networking(
         action: Literal[
             # Ingress
-            "list_ingress",
+            "list_ingresses",
             "create_ingress",
             "delete_ingress",
             # Ingress classes
@@ -312,10 +312,10 @@ def register_k8snetworking_tools(mcp: FastMCP):
             "list_dns_endpoints",
             "test_dns_connectivity",
             # Native (core/v1) Services
-            "list_k8s_services",
-            "get_k8s_service",
-            "create_k8s_service",
-            "delete_k8s_service",
+            "list_native_services",
+            "get_native_service",
+            "create_native_service",
+            "delete_native_service",
         ] = Field(
             description="Networking action to perform (ingress, ingress classes, network policies, endpoints, DNS, native services)."
         ),
@@ -355,16 +355,16 @@ def register_k8snetworking_tools(mcp: FastMCP):
             default=None, description="Target for DNS connectivity test"
         ),
         service_spec: dict | None = Field(
-            default=None, description="Full spec dict for create_k8s_service"
+            default=None, description="Full spec dict for create_native_service"
         ),
         service_ports: list | None = Field(
-            default=None, description="Ports list for create_k8s_service"
+            default=None, description="Ports list for create_native_service"
         ),
         service_selector: dict | None = Field(
-            default=None, description="Selector for create_k8s_service"
+            default=None, description="Selector for create_native_service"
         ),
         service_type: str = Field(
-            default="ClusterIP", description="Service type for create_k8s_service"
+            default="ClusterIP", description="Service type for create_native_service"
         ),
         manager_type: str | None = Field(
             default=None,

@@ -37,16 +37,6 @@ def _tool_names() -> set[str]:
     return {tool.name for tool in asyncio.run(mcp.list_tools())}
 
 
-#: Matrix actions of the retired themed tools whose operation was renamed.
-_ALIASES = {
-    "list_k8s_services": "k8s_list_native_services",
-    "get_k8s_service": "k8s_get_native_service",
-    "create_k8s_service": "k8s_create_native_service",
-    "delete_k8s_service": "k8s_delete_native_service",
-    "list_csr": "k8s_list_certificate_signing_requests",
-}
-
-
 def _operation_tool(tool: str, action: str) -> str:
     """The per-operation tool serving a matrix action of a retired themed tool."""
     if tool.startswith("cm_k8s_"):
@@ -57,7 +47,7 @@ def _operation_tool(tool: str, action: str) -> str:
         prefix = "podman"
     if action.startswith(f"{prefix}_"):
         return action
-    return _ALIASES.get(action, f"{prefix}_{action}")
+    return f"{prefix}_{action}"
 
 
 # --- The 10 user-checklist actions that MUST exist (tool -> actions) ----------
@@ -70,7 +60,7 @@ CHECKLIST: dict[str, list[str]] = {
         "patch_resource",
         "annotate_resource",
     ],
-    "cm_k8s_networking": ["list_k8s_services", "list_ingress"],
+    "cm_k8s_networking": ["list_native_services", "list_ingresses"],
     "cm_k8s_rbac": ["list_roles"],
 }
 
@@ -84,12 +74,12 @@ KUBE_MATRIX: dict[str, list[str]] = {
         "describe_pod",
         "exec_pod",
         "port_forward_pod",
-        "list_statefulsets",
+        "list_stateful_sets",
         "create_stateful_set",
         "scale_statefulset",
-        "list_daemonsets",
+        "list_daemon_sets",
         "create_daemon_set",
-        "list_replicasets",
+        "list_replica_sets",
         "list_jobs",
         "create_job",
         "list_cron_jobs",
@@ -114,7 +104,7 @@ KUBE_MATRIX: dict[str, list[str]] = {
         "patch_resource",
     ],
     "cm_k8s_networking": [
-        "list_ingress",
+        "list_ingresses",
         "create_ingress",
         "delete_ingress",
         "list_ingress_classes",
@@ -122,10 +112,10 @@ KUBE_MATRIX: dict[str, list[str]] = {
         "create_networkpolicy",
         "list_endpoints",
         "check_dns_resolution",
-        "list_k8s_services",
-        "get_k8s_service",
-        "create_k8s_service",
-        "delete_k8s_service",
+        "list_native_services",
+        "get_native_service",
+        "create_native_service",
+        "delete_native_service",
     ],
     "cm_k8s_storage": [
         "list_persistent_volumes",
@@ -133,7 +123,7 @@ KUBE_MATRIX: dict[str, list[str]] = {
         "list_persistent_volume_claims",
         "create_persistent_volume_claim",
         "delete_persistent_volume_claim",
-        "expand_pvc",
+        "expand_persistent_volume",
         "list_storage_classes",
         "create_storage_class",
         "list_volume_snapshots",
@@ -165,7 +155,7 @@ KUBE_MATRIX: dict[str, list[str]] = {
         "list_contexts",
         "use_context",
         "get_config",
-        "list_csr",
+        "list_certificate_signing_requests",
         "approve_csr",
         "list_api_resources",
     ],
@@ -189,7 +179,7 @@ KUBE_MATRIX: dict[str, list[str]] = {
         "get_node_metrics",
         "get_cluster_resource_summary",
         "watch_resource",
-        "stream_pod_logs",
+        "read_pod_logs",
         "get_resource_events",
         "debug_pod",
         "debug_node",
@@ -201,13 +191,13 @@ KUBE_MATRIX: dict[str, list[str]] = {
 # secret / node). Enumerated from mcp/mcp_docker_swarm.py.
 DOCKER_MATRIX: dict[str, list[str]] = {
     "cm_docker_swarm": [
-        "docker_swarm_init",
+        "docker_init_swarm",
         "docker_swarm_join",
-        "docker_swarm_leave",
-        "docker_service_create",
-        "docker_service_list",
-        "docker_service_update",
-        "docker_service_rm",
+        "docker_leave_swarm",
+        "docker_create_service",
+        "docker_list_services",
+        "docker_update_service",
+        "docker_remove_service",
         "docker_service_logs",
         "docker_service_ps",
         "docker_stack_deploy",
@@ -217,9 +207,9 @@ DOCKER_MATRIX: dict[str, list[str]] = {
         "docker_config_list",
         "docker_secret_create",
         "docker_secret_list",
-        "docker_node_ls",
-        "docker_node_update",
-        "docker_node_inspect",
+        "docker_list_nodes",
+        "docker_update_node",
+        "docker_inspect_node",
     ],
 }
 
@@ -239,13 +229,13 @@ PODMAN_MATRIX: dict[str, list[str]] = {
         "podman_pod_logs",
         "podman_pod_stop",
         "podman_pod_rm",
-        "podman_network_create",
-        "podman_network_list",
+        "podman_create_network",
+        "podman_list_networks",
         "podman_network_inspect",
-        "podman_volume_create",
-        "podman_volume_list",
+        "podman_create_volume",
+        "podman_list_volumes",
         "podman_volume_inspect",
-        "podman_system_prune",
+        "podman_prune_system",
         "podman_health_check",
     ],
 }

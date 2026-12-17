@@ -110,20 +110,6 @@ def test_delete_persistent_volume_claim_guard(tool_and_manager):
     assert result == "Error: 'pvc_name' is required for delete_persistent_volume_claim"
 
 
-def test_expand_pvc_dispatches(tool_and_manager):
-    tool, manager = tool_and_manager
-    _run(tool, action="expand_pvc", pvc_name="pvc1", namespace="ns1", pvc_size="10Gi")
-    manager.expand_pvc.assert_called_once_with(
-        name="pvc1", namespace="ns1", size="10Gi"
-    )
-
-
-def test_expand_pvc_guard(tool_and_manager):
-    tool, manager = tool_and_manager
-    result = _run(tool, action="expand_pvc", pvc_name=None, pvc_size=None)
-    assert result == "Error: 'pvc_name' and 'pvc_size' are required for expand_pvc"
-
-
 def test_expand_persistent_volume_dispatches(tool_and_manager):
     tool, manager = tool_and_manager
     _run(

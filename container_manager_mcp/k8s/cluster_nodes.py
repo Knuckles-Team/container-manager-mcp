@@ -356,32 +356,6 @@ class ClusterNodesMixin(_Base):
             self.log_action("list_node_conditions", params, error=e)
             raise RuntimeError("Failed to list node conditions") from e
 
-    def api_resources(self) -> list[dict]:
-        """List all API resources available in the cluster."""
-        params: dict[str, Any] = {}
-        try:
-            resources = self.core.get_api_resources()
-            result = [
-                {
-                    "name": res.name,
-                    "namespaced": (
-                        res.namespaced if hasattr(res, "namespaced") else False
-                    ),
-                    "kind": res.kind,
-                    "verbs": res.verbs if hasattr(res, "verbs") else [],
-                    "short_names": (
-                        res.short_names if hasattr(res, "short_names") else []
-                    ),
-                }
-                for res in resources.resources
-                if hasattr(res, "resources")
-            ]
-            self.log_action("api_resources", params, {"count": len(result)})
-            return result
-        except _km.ApiException as e:
-            self.log_action("api_resources", params, error=e)
-            raise RuntimeError("Failed to list API resources") from e
-
     def list_certificate_signing_requests(self) -> list[dict]:
         """List CertificateSigningRequests."""
         params: dict[str, Any] = {}

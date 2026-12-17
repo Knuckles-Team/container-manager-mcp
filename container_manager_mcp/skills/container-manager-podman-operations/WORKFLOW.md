@@ -45,9 +45,9 @@ A reachable Podman engine is required (rootless or rootful).
 | `cm_podman` | Kubernetes interop | `podman_generate_kube_yaml`, `podman_play_kube_yaml` |
 | `cm_podman` | Checkpoint/restore | `podman_checkpoint`, `podman_restore` |
 | `cm_podman` | Pod management | `podman_pod_create`, `podman_pod_list`, `podman_pod_stats`, `podman_pod_top`, `podman_pod_inspect`, `podman_pod_logs`, `podman_pod_stop`, `podman_pod_rm` |
-| `cm_podman` | Network | `podman_network_create`, `podman_network_list`, `podman_network_inspect` |
-| `cm_podman` | Volume | `podman_volume_create`, `podman_volume_list`, `podman_volume_inspect` |
-| `cm_podman` | System | `podman_system_prune`, `podman_health_check` |
+| `cm_podman` | Network | `podman_network_inspect` (create and list: the `podman_create_network` and `podman_list_networks` tools) |
+| `cm_podman` | Volume | `podman_volume_inspect` (create and list: the `podman_create_volume` and `podman_list_volumes` tools) |
+| `cm_podman` | System | `podman_health_check` (prune: the `podman_prune_system` tool) |
 
 ### Key parameters
 - `pod_name` — required for every pod-scoped action (`podman_pod_*`) and for
@@ -59,9 +59,8 @@ A reachable Podman engine is required (rootless or rootful).
   (default `"default"`); Podman itself is not namespace-scoped.
 - `container_id` + `checkpoint_dir` — required for both `podman_checkpoint` and
   `podman_restore`.
-- `network_name` / `driver` (default `"bridge"`) / `subnet` — for
-  `podman_network_create`.
-- `volume_name` / `driver` (default `"local"`) — for `podman_volume_create`.
+- `network_name` — for `podman_network_inspect`; `volume_name` — for
+  `podman_volume_inspect`.
 - `tail_lines` (default `100`) — for `podman_pod_logs`.
 - `config` — a `dict` health-check spec, required with `container_id` for
   `podman_health_check`.
@@ -98,13 +97,13 @@ cm_podman action=podman_checkpoint container_id=<id> checkpoint_dir=[REDACTED_PO
 # ... host maintenance ...
 cm_podman action=podman_restore container_id=<id> checkpoint_dir=[REDACTED_POSIX_LOCAL_PATH]
 ```
-Create an isolated pod network with an explicit subnet:
+Create an isolated pod network:
 ```
-cm_podman action=podman_network_create network_name=web-net driver=bridge subnet=[REDACTED_IPV4]/24
+podman_create_network name=web-net driver=bridge
 ```
 Sustain: prune unused pods/images/volumes on a schedule:
 ```
-cm_podman action=podman_system_prune
+podman_prune_system
 ```
 
 ## Gotchas
@@ -116,7 +115,7 @@ cm_podman action=podman_system_prune
 - `podman_play_kube_yaml` is a **local** Podman-pod replay, not a real cluster
   apply — it doesn't create Kubernetes API objects; use
   `container-manager-kubernetes-operations` for that.
-- `podman_system_prune` is destructive and unbounded — confirm intent before running.
+- `podman_prune_system` is destructive and unbounded — confirm intent before running.
 - `config` for `podman_health_check` is a raw `dict` (not a JSON string, unlike some
   `cm_k8s_config` fields) — pass it as a native object.
 

@@ -59,27 +59,6 @@ def test_pod_rm_calls_sdk():
     pod.remove.assert_called_once()
 
 
-def test_network_create_calls_sdk_with_subnet():
-    m = _mgr()
-    net = mock.MagicMock()
-    net.attrs = {"Id": "netid"}
-    m.client.networks.create.return_value = net
-    out = m.podman_network_create("mynet", "bridge", "10.1.0.0/24")
-    m.client.networks.create.assert_called_once_with(
-        "mynet", driver="bridge", subnet="10.1.0.0/24"
-    )
-    assert out["id"] == "netid"
-
-
-def test_volume_list_calls_sdk():
-    m = _mgr()
-    vol = mock.MagicMock()
-    vol.attrs = {"Name": "v1", "Driver": "local", "Mountpoint": "/x"}
-    m.client.volumes.list.return_value = [vol]
-    out = m.podman_volume_list()
-    assert out[0]["name"] == "v1" and out[0]["mountpoint"] == "/x"
-
-
 def test_pod_stats_shells_out():
     m = _mgr()
     fake = mock.MagicMock(returncode=0, stdout='[{"cpu":"1%"}]', stderr="")
@@ -101,17 +80,6 @@ def test_generate_kube_yaml_shells_out():
         out = m.podman_generate_kube_yaml("mypod")
     assert run.call_args[0][0] == ["podman", "generate", "kube", "mypod"]
     assert out["yaml"].startswith("apiVersion: v1")
-
-
-def test_system_prune_shells_out():
-    m = _mgr()
-    fake = mock.MagicMock(returncode=0, stdout="reclaimed", stderr="")
-    with mock.patch(
-        "container_manager_mcp.container_manager.subprocess.run", return_value=fake
-    ) as run:
-        out = m.podman_system_prune()
-    assert run.call_args[0][0] == ["podman", "system", "prune", "-f"]
-    assert out["status"] == "pruned"
 
 
 def test_health_check_shells_out():
@@ -149,11 +117,11 @@ def test_cli_failure_raises():
         "container_manager_mcp.container_manager.subprocess.run", return_value=fake
     ):
         try:
-            m.podman_system_prune()
+            m.podman_health_check("cid", {})
         except RuntimeError as e:
             # the security-hardening line (3ad52b5) wraps the raw CLI stderr in a
             # generic message and logs the real detail server-side instead.
-            assert "Failed to prune system" in str(e)
+            assert "Failed to run health check" in str(e)
         else:
             raise AssertionError("expected RuntimeError")
 

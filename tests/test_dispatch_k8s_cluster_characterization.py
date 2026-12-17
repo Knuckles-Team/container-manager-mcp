@@ -1145,7 +1145,7 @@ def test_cm_k8s_cluster_list_csr_dispatches_to_list_certificate_signing_requests
     manager.list_certificate_signing_requests.return_value = "SENTINEL_RESULT_list_csr"
     result = asyncio.run(
         tool(
-            action="list_csr",
+            action="list_certificate_signing_requests",
             node_name="node_name_val",
             namespace="namespace_val",
             pod_name="pod_name_val",

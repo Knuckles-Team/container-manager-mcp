@@ -73,7 +73,7 @@
 :Ingress a owl:Class ;
     rdfs:subClassOf core:Route ;
     rdfs:label "Kubernetes Ingress" ;
-    rdfs:comment "A Kubernetes Ingress — HTTP(S) routing rules exposing K8sServices externally (cm_k8s_networking: list_ingress)." .
+    rdfs:comment "A Kubernetes Ingress — HTTP(S) routing rules exposing K8sServices externally (cm_k8s_networking: list_ingresses)." .
 
 # --- links (owl:ObjectProperty) ---
 

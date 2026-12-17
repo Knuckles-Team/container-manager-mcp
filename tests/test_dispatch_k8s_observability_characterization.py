@@ -2,10 +2,9 @@
 register_k8sobservability_tools.cm_k8s_observability (CCN 52), before
 decomposition.
 
-cm_k8s_observability is an 18-branch action dispatcher (Metrics,
+cm_k8s_observability is a 17-branch action dispatcher (Metrics,
 Autoscaler metrics, Watch/stream/events, Debug helpers). For every action:
-which manager.<method> it calls and with exactly which args (including
-stream_pod_logs's `tail_lines or 100` default fallback), each
+which manager.<method> it calls and with exactly which args, each
 required-param guard's exact error string with the manager left uncalled,
 the unknown-action fallback, and manager-exception formatting.
 
@@ -63,7 +62,6 @@ def test_cm_k8s_observability_top_pods_dispatches_to_top_pods():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -84,7 +82,6 @@ def test_cm_k8s_observability_top_nodes_dispatches_to_top_nodes():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -105,7 +102,6 @@ def test_cm_k8s_observability_get_pod_metrics_dispatches_to_get_pod_metrics():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -126,7 +122,6 @@ def test_cm_k8s_observability_get_node_metrics_dispatches_to_get_node_metrics():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -149,7 +144,6 @@ def test_cm_k8s_observability_get_pod_resource_usage_dispatches_to_get_pod_resou
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -189,7 +183,6 @@ def test_cm_k8s_observability_get_cluster_resource_summary_dispatches_to_get_clu
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -212,7 +205,6 @@ def test_cm_k8s_observability_get_autoscaler_metrics_dispatches_to_get_autoscale
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -252,7 +244,6 @@ def test_cm_k8s_observability_set_autoscaler_metrics_dispatches_to_set_autoscale
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -295,7 +286,6 @@ def test_cm_k8s_observability_scale_deployment_autoscaler_dispatches_to_scale_de
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -339,7 +329,6 @@ def test_cm_k8s_observability_get_autoscaler_history_dispatches_to_get_autoscale
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -377,7 +366,6 @@ def test_cm_k8s_observability_watch_resource_dispatches_to_watch_resource():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -404,41 +392,6 @@ def test_cm_k8s_observability_watch_resource_guard_0_returns_error_without_calli
     manager.watch_resource.assert_not_called()
 
 
-def test_cm_k8s_observability_stream_pod_logs_dispatches_to_stream_pod_logs():
-    manager, tool = _make_tool()
-    manager.stream_pod_logs.return_value = "SENTINEL_RESULT_stream_pod_logs"
-    result = asyncio.run(
-        tool(
-            action="stream_pod_logs",
-            name="name_val",
-            namespace="namespace_val",
-            resource_type="resource_type_val",
-            field_selector="field_selector_val",
-            tail_lines=7,
-            metrics=["metrics_item"],
-            min_replicas=7,
-            max_replicas=7,
-            ctx=None,
-        )
-    )
-    assert result == "SENTINEL_RESULT_stream_pod_logs"
-    manager.stream_pod_logs.assert_called_once_with("name_val", "namespace_val", 7)
-
-
-def test_cm_k8s_observability_stream_pod_logs_guard_0_returns_error_without_calling_manager():
-    manager, tool = _make_tool()
-    result = asyncio.run(
-        tool(
-            action="stream_pod_logs",
-            name=None,
-            namespace=None,
-            ctx=None,
-        )
-    )
-    assert result == "Error: 'name' and 'namespace' are required for stream_pod_logs"
-    manager.stream_pod_logs.assert_not_called()
-
-
 def test_cm_k8s_observability_get_resource_events_dispatches_to_get_resource_events():
     manager, tool = _make_tool()
     manager.get_resource_events.return_value = "SENTINEL_RESULT_get_resource_events"
@@ -449,7 +402,6 @@ def test_cm_k8s_observability_get_resource_events_dispatches_to_get_resource_eve
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -489,7 +441,6 @@ def test_cm_k8s_observability_list_field_selector_dispatches_to_list_field_selec
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -529,7 +480,6 @@ def test_cm_k8s_observability_debug_pod_dispatches_to_debug_pod():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -564,7 +514,6 @@ def test_cm_k8s_observability_debug_node_dispatches_to_debug_node():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -598,7 +547,6 @@ def test_cm_k8s_observability_debug_service_dispatches_to_debug_service():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -633,7 +581,6 @@ def test_cm_k8s_observability_debug_deployment_dispatches_to_debug_deployment():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,
@@ -674,7 +621,6 @@ def test_cm_k8s_observability_manager_exception_is_caught_and_formatted():
             namespace="namespace_val",
             resource_type="resource_type_val",
             field_selector="field_selector_val",
-            tail_lines=7,
             metrics=["metrics_item"],
             min_replicas=7,
             max_replicas=7,

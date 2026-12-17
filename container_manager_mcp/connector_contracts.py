@@ -765,19 +765,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="docker_service_list",
-                params=("context",),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="docker_service_logs",
                 params=("service_id", "tail", "context"),
                 result=("result",),
@@ -905,45 +892,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="docker_service_create",
-                params=("service_name", "image", "replicas", "ports", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_service_rm",
-                params=("service_name", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_service_update",
-                params=("service_name", "image", "replicas", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="docker_update_service",
                 params=(
                     "service_id",
@@ -1020,45 +968,6 @@ CONTRACTS = (
             ToolStep(
                 tool="docker_list_nodes",
                 params=("context",),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_node_inspect",
-                params=("node_id", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_node_ls",
-                params=("context",),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_swarm_service_logs",
-                params=("service_name", "tail_lines", "context"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1186,38 +1095,8 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="docker_node_update",
-                params=("node_id", "availability", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="docker_remove_node",
                 params=("node_id", "force", "confirm", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                    Refusal(
-                        "CONFIRMATION_REQUIRED",
-                        "the caller has not confirmed the destructive call",
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_swarm_init",
-                params=("advertise_addr", "listen_addr", "confirm", "context"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1242,23 +1121,6 @@ CONTRACTS = (
                     ),
                     Refusal(
                         "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="docker_swarm_leave",
-                params=("force", "confirm", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                    Refusal(
-                        "CONFIRMATION_REQUIRED",
-                        "the caller has not confirmed the destructive call",
                     ),
                 ),
             ),
@@ -1290,55 +1152,6 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="cm_k8s_cluster_membership",
-                params=(
-                    "node_name",
-                    "namespace",
-                    "pod_name",
-                    "taints",
-                    "taint_key",
-                    "affinity",
-                    "anti_affinity",
-                    "grace_period_seconds",
-                    "context_name",
-                    "new_context_name",
-                    "csr_name",
-                    "reason",
-                    "name",
-                    "output_dir",
-                    "plugin_type",
-                    "test_resource",
-                    "manager_type",
-                    "server",
-                    "token",
-                    "client_cert",
-                    "client_key",
-                    "ca_cert",
-                    "insecure_skip_tls_verify",
-                    "username",
-                    "password",
-                    "oidc_issuer",
-                    "oidc_client_id",
-                    "oidc_client_secret",
-                    "source_file",
-                    "source_yaml",
-                    "capture_current",
-                    "kubeconfig_path",
-                    "overwrite",
-                    "use",
-                    "validate",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="cm_k8s_cluster_list_csr",
                 params=(
                     "node_name",
                     "namespace",
@@ -1561,55 +1374,6 @@ CONTRACTS = (
         task="change-k8s-cluster",
         description="Change k8s cluster and node state: read the current state, apply the change, read it back.",
         steps=(
-            ToolStep(
-                tool="cm_k8s_cluster_list_csr",
-                params=(
-                    "node_name",
-                    "namespace",
-                    "pod_name",
-                    "taints",
-                    "taint_key",
-                    "affinity",
-                    "anti_affinity",
-                    "grace_period_seconds",
-                    "context_name",
-                    "new_context_name",
-                    "csr_name",
-                    "reason",
-                    "name",
-                    "output_dir",
-                    "plugin_type",
-                    "test_resource",
-                    "manager_type",
-                    "server",
-                    "token",
-                    "client_cert",
-                    "client_key",
-                    "ca_cert",
-                    "insecure_skip_tls_verify",
-                    "username",
-                    "password",
-                    "oidc_issuer",
-                    "oidc_client_id",
-                    "oidc_client_secret",
-                    "source_file",
-                    "source_yaml",
-                    "capture_current",
-                    "kubeconfig_path",
-                    "overwrite",
-                    "use",
-                    "validate",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
             ToolStep(
                 tool="k8s_cluster_info_dump",
                 params=("output_dir", "context"),
@@ -2113,19 +1877,6 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_annotate_resource",
                 params=("resource_type", "name", "namespace", "annotations", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="k8s_api_resources",
-                params=("context",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2894,68 +2645,6 @@ CONTRACTS = (
         description="Read k8s networking: services, ingress, DNS and network policy.",
         steps=(
             ToolStep(
-                tool="cm_k8s_networking_get_k8s_service",
-                params=(
-                    "namespace",
-                    "ingress_name",
-                    "ingress_spec",
-                    "netpol_name",
-                    "netpol_spec",
-                    "name",
-                    "spec",
-                    "rules",
-                    "pod_name",
-                    "hostname",
-                    "service_name",
-                    "target",
-                    "service_spec",
-                    "service_ports",
-                    "service_selector",
-                    "service_type",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="cm_k8s_networking_list_k8s_services",
-                params=(
-                    "namespace",
-                    "ingress_name",
-                    "ingress_spec",
-                    "netpol_name",
-                    "netpol_spec",
-                    "name",
-                    "spec",
-                    "rules",
-                    "pod_name",
-                    "hostname",
-                    "service_name",
-                    "target",
-                    "service_spec",
-                    "service_ports",
-                    "service_selector",
-                    "service_type",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="k8s_check_dns_resolution",
                 params=("namespace", "pod_name", "hostname", "context"),
                 result=("result",),
@@ -3022,19 +2711,6 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="k8s_list_endpointslices",
-                params=("namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="k8s_list_ingress",
                 params=("namespace", "context"),
                 result=("result",),
                 refusals=(
@@ -3143,130 +2819,6 @@ CONTRACTS = (
         task="change-k8s-networking",
         description="Change k8s networking: services, ingress, DNS and network policy: read the current state, apply the change, read it back.",
         steps=(
-            ToolStep(
-                tool="cm_k8s_networking_get_k8s_service",
-                params=(
-                    "namespace",
-                    "ingress_name",
-                    "ingress_spec",
-                    "netpol_name",
-                    "netpol_spec",
-                    "name",
-                    "spec",
-                    "rules",
-                    "pod_name",
-                    "hostname",
-                    "service_name",
-                    "target",
-                    "service_spec",
-                    "service_ports",
-                    "service_selector",
-                    "service_type",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="cm_k8s_networking_list_k8s_services",
-                params=(
-                    "namespace",
-                    "ingress_name",
-                    "ingress_spec",
-                    "netpol_name",
-                    "netpol_spec",
-                    "name",
-                    "spec",
-                    "rules",
-                    "pod_name",
-                    "hostname",
-                    "service_name",
-                    "target",
-                    "service_spec",
-                    "service_ports",
-                    "service_selector",
-                    "service_type",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="cm_k8s_networking_create_k8s_service",
-                params=(
-                    "namespace",
-                    "ingress_name",
-                    "ingress_spec",
-                    "netpol_name",
-                    "netpol_spec",
-                    "name",
-                    "spec",
-                    "rules",
-                    "pod_name",
-                    "hostname",
-                    "service_name",
-                    "target",
-                    "service_spec",
-                    "service_ports",
-                    "service_selector",
-                    "service_type",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="cm_k8s_networking_delete_k8s_service",
-                params=(
-                    "namespace",
-                    "ingress_name",
-                    "ingress_spec",
-                    "netpol_name",
-                    "netpol_spec",
-                    "name",
-                    "spec",
-                    "rules",
-                    "pod_name",
-                    "hostname",
-                    "service_name",
-                    "target",
-                    "service_spec",
-                    "service_ports",
-                    "service_selector",
-                    "service_type",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
             ToolStep(
                 tool="k8s_create_ingress",
                 params=("name", "namespace", "spec", "context"),
@@ -3446,7 +2998,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="trace_port_namespace",
+                tool="cm_trace_port_namespace",
                 params=("port", "host", "manager_type"),
                 result=("result",),
                 refusals=(
@@ -3480,19 +3032,6 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_get_resource_events",
                 params=("resource_type", "name", "namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="k8s_get_top_nodes",
-                params=("context",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -4283,19 +3822,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="k8s_expand_pvc",
-                params=("name", "namespace", "size", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="k8s_set_default_storage_class",
                 params=("name", "context"),
                 result=("result",),
@@ -4314,38 +3840,6 @@ CONTRACTS = (
         task="inspect-k8s-workloads",
         description="Read k8s workloads: pods, controllers, jobs, rollouts and autoscaling.",
         steps=(
-            ToolStep(
-                tool="cm_k8s_workloads_describe_replicaset",
-                params=(
-                    "pod_name",
-                    "namespace",
-                    "label_selector",
-                    "exec_command",
-                    "command",
-                    "exec_container",
-                    "local_port",
-                    "remote_port",
-                    "attach_container",
-                    "source",
-                    "destination",
-                    "resource_type",
-                    "resource_name",
-                    "rollout_revision",
-                    "name",
-                    "spec",
-                    "replicas",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
             ToolStep(
                 tool="k8s_list_deployments",
                 params=("namespace", "context"),
@@ -4581,19 +4075,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="k8s_get_top_pods",
-                params=("namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="k8s_list_cron_jobs",
                 params=("namespace", "context"),
                 result=("result",),
@@ -4608,19 +4089,6 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="k8s_list_daemon_sets",
-                params=("namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="k8s_list_daemonsets",
                 params=("namespace", "context"),
                 result=("result",),
                 refusals=(
@@ -4724,19 +4192,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="k8s_list_replicasets",
-                params=("namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="k8s_list_resource_quotas",
                 params=("namespace", "context"),
                 result=("result",),
@@ -4751,19 +4206,6 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="k8s_list_stateful_sets",
-                params=("namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="k8s_list_statefulsets",
                 params=("namespace", "context"),
                 result=("result",),
                 refusals=(
@@ -4823,19 +4265,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="k8s_stream_pod_logs",
-                params=("pod_name", "namespace", "tail_lines", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="k8s_top_pods",
                 params=("namespace", "context"),
                 result=("result",),
@@ -4855,72 +4284,8 @@ CONTRACTS = (
         description="Change k8s workloads: pods, controllers, jobs, rollouts and autoscaling: read the current state, apply the change, read it back.",
         steps=(
             ToolStep(
-                tool="cm_k8s_workloads_describe_replicaset",
-                params=(
-                    "pod_name",
-                    "namespace",
-                    "label_selector",
-                    "exec_command",
-                    "command",
-                    "exec_container",
-                    "local_port",
-                    "remote_port",
-                    "attach_container",
-                    "source",
-                    "destination",
-                    "resource_type",
-                    "resource_name",
-                    "rollout_revision",
-                    "name",
-                    "spec",
-                    "replicas",
-                    "manager_type",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="k8s_list_deployments",
                 params=("namespace", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="cm_k8s_workloads_scale_replicaset",
-                params=(
-                    "pod_name",
-                    "namespace",
-                    "label_selector",
-                    "exec_command",
-                    "command",
-                    "exec_container",
-                    "local_port",
-                    "remote_port",
-                    "attach_container",
-                    "source",
-                    "destination",
-                    "resource_type",
-                    "resource_name",
-                    "rollout_revision",
-                    "name",
-                    "spec",
-                    "replicas",
-                    "manager_type",
-                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -4959,19 +4324,6 @@ CONTRACTS = (
             ),
             ToolStep(
                 tool="k8s_copy_to_pod",
-                params=("pod_name", "namespace", "source", "destination", "context"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="k8s_cp_pod",
                 params=("pod_name", "namespace", "source", "destination", "context"),
                 result=("result",),
                 refusals=(
@@ -5783,34 +5135,8 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="podman_network_list",
-                params=(),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="podman_volume_inspect",
                 params=("volume_name",),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="podman_volume_list",
-                params=(),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -5869,19 +5195,6 @@ CONTRACTS = (
             ToolStep(
                 tool="podman_create_volume",
                 params=("name",),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="podman_network_create",
-                params=("network_name", "driver", "subnet"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -6038,36 +5351,6 @@ CONTRACTS = (
                     Refusal(
                         "CONFIRMATION_REQUIRED",
                         "the caller has not confirmed the destructive call",
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="podman_system_prune",
-                params=("confirm",),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                    Refusal(
-                        "CONFIRMATION_REQUIRED",
-                        "the caller has not confirmed the destructive call",
-                    ),
-                ),
-            ),
-            ToolStep(
-                tool="podman_volume_create",
-                params=("volume_name", "driver"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
                     ),
                 ),
             ),
@@ -6725,7 +6008,6 @@ LINKS = (
             "docker_inspect_service",
             "docker_list_services",
             "docker_secret_list",
-            "docker_service_list",
             "docker_service_logs",
             "docker_service_ps",
         ),
@@ -6750,9 +6032,6 @@ LINKS = (
             "docker_remove_service",
             "docker_scale_service",
             "docker_secret_create",
-            "docker_service_create",
-            "docker_service_rm",
-            "docker_service_update",
             "docker_update_service",
         ),
         prompts=(
@@ -6772,9 +6051,6 @@ LINKS = (
             "cm_swarm_operations_membership",
             "docker_inspect_node",
             "docker_list_nodes",
-            "docker_node_inspect",
-            "docker_node_ls",
-            "docker_swarm_service_logs",
             "docker_swarm_service_ps",
         ),
         prompts=(
@@ -6796,11 +6072,8 @@ LINKS = (
             "cm_swarm_operations_host",
             "docker_init_swarm",
             "docker_leave_swarm",
-            "docker_node_update",
             "docker_remove_node",
-            "docker_swarm_init",
             "docker_swarm_join",
-            "docker_swarm_leave",
             "docker_update_node",
         ),
         prompts=(
@@ -6817,7 +6090,6 @@ LINKS = (
     SurfaceLink(
         task="inspect-k8s-cluster",
         tools=(
-            "cm_k8s_cluster_list_csr",
             "cm_k8s_cluster_membership",
             "k8s_cluster_info_dump",
             "k8s_cluster_topology",
@@ -6848,7 +6120,6 @@ LINKS = (
     SurfaceLink(
         task="change-k8s-cluster",
         tools=(
-            "cm_k8s_cluster_list_csr",
             "k8s_cluster_info_dump",
             "cm_k8s_cluster_save_context",
             "k8s_cordon_node",
@@ -6917,7 +6188,6 @@ LINKS = (
             "k8s_describe_api_resource",
             "k8s_describe_crd",
             "k8s_annotate_resource",
-            "k8s_api_resources",
             "k8s_apply_manifest",
             "k8s_compare_configmap_state",
             "k8s_create_configmap",
@@ -7020,15 +6290,12 @@ LINKS = (
     SurfaceLink(
         task="inspect-k8s-networking",
         tools=(
-            "cm_k8s_networking_get_k8s_service",
-            "cm_k8s_networking_list_k8s_services",
             "k8s_check_dns_resolution",
             "k8s_describe_ingress_class",
             "k8s_get_native_service",
             "k8s_list_dns_endpoints",
             "k8s_list_endpoints",
             "k8s_list_endpointslices",
-            "k8s_list_ingress",
             "k8s_list_ingress_classes",
             "k8s_list_ingresses",
             "k8s_list_native_services",
@@ -7052,10 +6319,6 @@ LINKS = (
     SurfaceLink(
         task="change-k8s-networking",
         tools=(
-            "cm_k8s_networking_get_k8s_service",
-            "cm_k8s_networking_list_k8s_services",
-            "cm_k8s_networking_create_k8s_service",
-            "cm_k8s_networking_delete_k8s_service",
             "k8s_create_ingress",
             "k8s_create_ingress_class",
             "k8s_create_native_service",
@@ -7067,7 +6330,7 @@ LINKS = (
             "k8s_set_default_ingress_class",
             "k8s_update_network_policy_rules",
             "k8s_update_service",
-            "trace_port_namespace",
+            "cm_trace_port_namespace",
         ),
         prompts=(
             "container-manager-mcp-operator",
@@ -7088,7 +6351,6 @@ LINKS = (
         tools=(
             "k8s_get_node_metrics",
             "k8s_get_resource_events",
-            "k8s_get_top_nodes",
             "k8s_list_events",
             "k8s_top_nodes",
         ),
@@ -7228,7 +6490,6 @@ LINKS = (
             "k8s_create_storage_class",
             "k8s_delete_persistent_volume_claim",
             "k8s_expand_persistent_volume",
-            "k8s_expand_pvc",
             "k8s_set_default_storage_class",
         ),
         prompts=(
@@ -7248,7 +6509,6 @@ LINKS = (
     SurfaceLink(
         task="inspect-k8s-workloads",
         tools=(
-            "cm_k8s_workloads_describe_replicaset",
             "k8s_describe_cron_job",
             "k8s_describe_deployment",
             "k8s_describe_horizontal_pod_autoscaler",
@@ -7266,10 +6526,8 @@ LINKS = (
             "k8s_get_pod_metrics",
             "k8s_get_pod_resource_usage",
             "k8s_get_statefulset_update_strategy",
-            "k8s_get_top_pods",
             "k8s_list_cron_jobs",
             "k8s_list_daemon_sets",
-            "k8s_list_daemonsets",
             "k8s_list_deployments",
             "k8s_list_horizontal_pod_autoscalers",
             "k8s_list_jobs",
@@ -7278,14 +6536,11 @@ LINKS = (
             "k8s_list_pods",
             "k8s_list_priority_classes",
             "k8s_list_replica_sets",
-            "k8s_list_replicasets",
             "k8s_list_resource_quotas",
             "k8s_list_stateful_sets",
-            "k8s_list_statefulsets",
             "k8s_read_pod_logs",
             "k8s_rollout_history",
             "k8s_rollout_status",
-            "k8s_stream_pod_logs",
             "k8s_top_pods",
         ),
         prompts=(
@@ -7303,12 +6558,9 @@ LINKS = (
     SurfaceLink(
         task="change-k8s-workloads",
         tools=(
-            "cm_k8s_workloads_describe_replicaset",
-            "cm_k8s_workloads_scale_replicaset",
             "k8s_attach_pod",
             "k8s_copy_from_pod",
             "k8s_copy_to_pod",
-            "k8s_cp_pod",
             "k8s_create_cron_job",
             "k8s_create_daemon_set",
             "k8s_create_horizontal_pod_autoscaler",
@@ -7421,9 +6673,7 @@ LINKS = (
             "podman_list_networks",
             "podman_list_volumes",
             "podman_network_inspect",
-            "podman_network_list",
             "podman_volume_inspect",
-            "podman_volume_list",
         ),
         prompts=(
             "container-manager-mcp-operator",
@@ -7438,7 +6688,6 @@ LINKS = (
             "podman_list_networks",
             "podman_create_network",
             "podman_create_volume",
-            "podman_network_create",
             "podman_prune_containers",
             "podman_prune_images",
             "podman_prune_networks",
@@ -7448,8 +6697,6 @@ LINKS = (
             "podman_remove_image",
             "podman_remove_network",
             "podman_remove_volume",
-            "podman_system_prune",
-            "podman_volume_create",
         ),
         prompts=(
             "container-manager-mcp-operator",

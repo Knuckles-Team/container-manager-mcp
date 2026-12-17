@@ -50,14 +50,6 @@ async def _delete_persistent_volume_claim_action(manager, pvc_name, namespace):
     )
 
 
-async def _expand_pvc_action(manager, pvc_name, namespace, pvc_size):
-    if not pvc_name or not pvc_size:
-        return "Error: 'pvc_name' and 'pvc_size' are required for expand_pvc"
-    return await run_blocking(
-        manager.expand_pvc, name=pvc_name, namespace=namespace, size=pvc_size
-    )
-
-
 async def _expand_persistent_volume_action(manager, name, namespace, size):
     if not name or not namespace or not size:
         return "Error: 'name', 'namespace', and 'size' are required for expand_persistent_volume"
@@ -65,7 +57,7 @@ async def _expand_persistent_volume_action(manager, name, namespace, size):
 
 
 async def _dispatch_pvc_action(
-    action, manager, name, namespace, pvc_name, pvc_size, pvc_spec, size
+    action, manager, name, namespace, pvc_name, pvc_spec, size
 ):
     if action == "list_persistent_volume_claims":
         return await run_blocking(
@@ -79,8 +71,6 @@ async def _dispatch_pvc_action(
         return await _delete_persistent_volume_claim_action(
             manager, pvc_name, namespace
         )
-    if action == "expand_pvc":
-        return await _expand_pvc_action(manager, pvc_name, namespace, pvc_size)
     if action == "expand_persistent_volume":
         return await _expand_persistent_volume_action(manager, name, namespace, size)
     return None
@@ -140,7 +130,6 @@ _ACTION_GROUPS: dict[str, str] = {
     "list_persistent_volume_claims": "pvc",
     "create_persistent_volume_claim": "pvc",
     "delete_persistent_volume_claim": "pvc",
-    "expand_pvc": "pvc",
     "expand_persistent_volume": "pvc",
     "list_storage_classes": "storage_class",
     "create_storage_class": "storage_class",
@@ -163,7 +152,7 @@ _GROUP_FUNCS: dict[str, Callable[..., Coroutine[Any, Any, Any]]] = {
 
 _GROUP_PARAM_NAMES: dict[str, tuple[str, ...]] = {
     "pv": ("name", "spec"),
-    "pvc": ("name", "namespace", "pvc_name", "pvc_size", "pvc_spec", "size"),
+    "pvc": ("name", "namespace", "pvc_name", "pvc_spec", "size"),
     "storage_class": ("name", "parameters", "provisioner"),
     "volume_snapshot": ("name", "namespace", "spec"),
     "csi_driver": ("driver_name", "name"),
@@ -190,7 +179,6 @@ def register_k8sstorage_tools(mcp: FastMCP):
             "list_persistent_volume_claims",
             "create_persistent_volume_claim",
             "delete_persistent_volume_claim",
-            "expand_pvc",
             "expand_persistent_volume",
             # Storage Classes
             "list_storage_classes",
@@ -213,9 +201,6 @@ def register_k8sstorage_tools(mcp: FastMCP):
         pvc_name: str | None = Field(default=None, description="PVC name"),
         pvc_spec: str | None = Field(
             default=None, description="PVC spec as JSON string"
-        ),
-        pvc_size: str | None = Field(
-            default=None, description="New PVC size for expansion"
         ),
         name: str | None = Field(
             default=None,
@@ -258,7 +243,6 @@ def register_k8sstorage_tools(mcp: FastMCP):
                 "parameters": parameters,
                 "provisioner": provisioner,
                 "pvc_name": pvc_name,
-                "pvc_size": pvc_size,
                 "pvc_spec": pvc_spec,
                 "size": size,
                 "spec": spec,

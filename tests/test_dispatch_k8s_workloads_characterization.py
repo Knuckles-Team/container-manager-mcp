@@ -981,10 +981,10 @@ def test_cm_k8s_workloads_get_statefulset_update_strategy_guard_0_returns_error_
 
 def test_cm_k8s_workloads_list_statefulsets_dispatches_to_list_statefulsets():
     manager, tool = _make_tool()
-    manager.list_statefulsets.return_value = "SENTINEL_RESULT_list_statefulsets"
+    manager.list_stateful_sets.return_value = "SENTINEL_RESULT_list_statefulsets"
     result = asyncio.run(
         tool(
-            action="list_statefulsets",
+            action="list_stateful_sets",
             pod_name="pod_name_val",
             namespace="namespace_val",
             label_selector="label_selector_val",
@@ -1006,7 +1006,7 @@ def test_cm_k8s_workloads_list_statefulsets_dispatches_to_list_statefulsets():
         )
     )
     assert result == "SENTINEL_RESULT_list_statefulsets"
-    manager.list_statefulsets.assert_called_once_with(namespace="namespace_val")
+    manager.list_stateful_sets.assert_called_once_with(namespace="namespace_val")
 
 
 def test_cm_k8s_workloads_create_stateful_set_dispatches_to_create_stateful_set():
@@ -1102,10 +1102,10 @@ def test_cm_k8s_workloads_scale_statefulset_guard_0_returns_error_without_callin
 
 def test_cm_k8s_workloads_list_daemonsets_dispatches_to_list_daemonsets():
     manager, tool = _make_tool()
-    manager.list_daemonsets.return_value = "SENTINEL_RESULT_list_daemonsets"
+    manager.list_daemon_sets.return_value = "SENTINEL_RESULT_list_daemonsets"
     result = asyncio.run(
         tool(
-            action="list_daemonsets",
+            action="list_daemon_sets",
             pod_name="pod_name_val",
             namespace="namespace_val",
             label_selector="label_selector_val",
@@ -1127,7 +1127,7 @@ def test_cm_k8s_workloads_list_daemonsets_dispatches_to_list_daemonsets():
         )
     )
     assert result == "SENTINEL_RESULT_list_daemonsets"
-    manager.list_daemonsets.assert_called_once_with(namespace="namespace_val")
+    manager.list_daemon_sets.assert_called_once_with(namespace="namespace_val")
 
 
 def test_cm_k8s_workloads_create_daemon_set_dispatches_to_create_daemon_set():
@@ -1181,7 +1181,7 @@ def test_cm_k8s_workloads_list_replicasets_dispatches_to_list_replica_sets():
     manager.list_replica_sets.return_value = "SENTINEL_RESULT_list_replicasets"
     result = asyncio.run(
         tool(
-            action="list_replicasets",
+            action="list_replica_sets",
             pod_name="pod_name_val",
             namespace="namespace_val",
             label_selector="label_selector_val",
@@ -1211,7 +1211,7 @@ def test_cm_k8s_workloads_describe_replicaset_dispatches_to_describe_replica_set
     manager.describe_replica_set.return_value = "SENTINEL_RESULT_describe_replicaset"
     result = asyncio.run(
         tool(
-            action="describe_replicaset",
+            action="describe_replica_set",
             pod_name="pod_name_val",
             namespace="namespace_val",
             label_selector="label_selector_val",
@@ -1240,12 +1240,12 @@ def test_cm_k8s_workloads_describe_replicaset_guard_0_returns_error_without_call
     manager, tool = _make_tool()
     result = asyncio.run(
         tool(
-            action="describe_replicaset",
+            action="describe_replica_set",
             name=None,
             ctx=None,
         )
     )
-    assert result == "Error: 'name' is required for describe_replicaset"
+    assert result == "Error: 'name' is required for describe_replica_set"
     manager.describe_replica_set.assert_not_called()
 
 
@@ -1254,7 +1254,7 @@ def test_cm_k8s_workloads_scale_replicaset_dispatches_to_scale_replica_set():
     manager.scale_replica_set.return_value = "SENTINEL_RESULT_scale_replicaset"
     result = asyncio.run(
         tool(
-            action="scale_replicaset",
+            action="scale_replica_set",
             pod_name="pod_name_val",
             namespace="namespace_val",
             label_selector="label_selector_val",
@@ -1283,13 +1283,13 @@ def test_cm_k8s_workloads_scale_replicaset_guard_0_returns_error_without_calling
     manager, tool = _make_tool()
     result = asyncio.run(
         tool(
-            action="scale_replicaset",
+            action="scale_replica_set",
             name=None,
             replicas=None,
             ctx=None,
         )
     )
-    assert result == "Error: 'name' and 'replicas' are required for scale_replicaset"
+    assert result == "Error: 'name' and 'replicas' are required for scale_replica_set"
     manager.scale_replica_set.assert_not_called()
 
 

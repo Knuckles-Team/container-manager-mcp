@@ -178,8 +178,8 @@ async def _dispatch_strategy_action(action, manager, ns, name, spec):
 async def _dispatch_statefulset_action(
     action, manager, ns, name, namespace, replicas, spec
 ):
-    if action == "list_statefulsets":
-        return await run_blocking(manager.list_statefulsets, namespace=namespace)
+    if action == "list_stateful_sets":
+        return await run_blocking(manager.list_stateful_sets, namespace=namespace)
     elif action == "create_stateful_set":
         if not name or not spec:
             return "Error: 'name' and 'spec' are required for create_stateful_set"
@@ -197,8 +197,8 @@ async def _dispatch_statefulset_action(
 
 
 async def _dispatch_daemonset_action(action, manager, ns, name, namespace, spec):
-    if action == "list_daemonsets":
-        return await run_blocking(manager.list_daemonsets, namespace=namespace)
+    if action == "list_daemon_sets":
+        return await run_blocking(manager.list_daemon_sets, namespace=namespace)
     elif action == "create_daemon_set":
         if not name or not spec:
             return "Error: 'name' and 'spec' are required for create_daemon_set"
@@ -207,15 +207,15 @@ async def _dispatch_daemonset_action(action, manager, ns, name, namespace, spec)
 
 
 async def _dispatch_replicaset_action(action, manager, ns, name, namespace, replicas):
-    if action == "list_replicasets":
+    if action == "list_replica_sets":
         return await run_blocking(manager.list_replica_sets, namespace=namespace)
-    elif action == "describe_replicaset":
+    elif action == "describe_replica_set":
         if not name:
-            return "Error: 'name' is required for describe_replicaset"
+            return "Error: 'name' is required for describe_replica_set"
         return await run_blocking(manager.describe_replica_set, name, ns)
-    elif action == "scale_replicaset":
+    elif action == "scale_replica_set":
         if not name or replicas is None:
-            return "Error: 'name' and 'replicas' are required for scale_replicaset"
+            return "Error: 'name' and 'replicas' are required for scale_replica_set"
         return await run_blocking(manager.scale_replica_set, name, ns, replicas)
     return _UNHANDLED
 
@@ -276,14 +276,14 @@ _ACTION_GROUPS: dict[str, str] = {
     "get_daemonset_update_strategy": "strategy",
     "set_statefulset_update_strategy": "strategy",
     "get_statefulset_update_strategy": "strategy",
-    "list_statefulsets": "statefulset",
+    "list_stateful_sets": "statefulset",
     "create_stateful_set": "statefulset",
     "scale_statefulset": "statefulset",
-    "list_daemonsets": "daemonset",
+    "list_daemon_sets": "daemonset",
     "create_daemon_set": "daemonset",
-    "list_replicasets": "replicaset",
-    "describe_replicaset": "replicaset",
-    "scale_replicaset": "replicaset",
+    "list_replica_sets": "replicaset",
+    "describe_replica_set": "replicaset",
+    "scale_replica_set": "replicaset",
     "list_jobs": "job",
     "describe_job": "job",
     "create_job": "job",
@@ -396,16 +396,16 @@ def register_k8sworkloads_tools(mcp: FastMCP):
             "set_statefulset_update_strategy",
             "get_statefulset_update_strategy",
             # StatefulSets
-            "list_statefulsets",
+            "list_stateful_sets",
             "create_stateful_set",
             "scale_statefulset",
             # DaemonSets
-            "list_daemonsets",
+            "list_daemon_sets",
             "create_daemon_set",
             # ReplicaSets
-            "list_replicasets",
-            "describe_replicaset",
-            "scale_replicaset",
+            "list_replica_sets",
+            "describe_replica_set",
+            "scale_replica_set",
             # Jobs
             "list_jobs",
             "describe_job",

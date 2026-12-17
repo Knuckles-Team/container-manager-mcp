@@ -69,7 +69,7 @@ Example calls:
 ```
 
 ```json
-{"name": "cm_k8s_networking", "arguments": {"action": "list_k8s_services", "namespace": "default"}}
+{"name": "cm_k8s_networking", "arguments": {"action": "list_native_services", "namespace": "default"}}
 ```
 
 ```json

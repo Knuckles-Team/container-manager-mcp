@@ -125,7 +125,7 @@ async def _dispatch_context_action(action, manager, context_name, new_context_na
 
 
 async def _dispatch_csr_action(action, manager, csr_name, reason):
-    if action == "list_csr":
+    if action == "list_certificate_signing_requests":
         return await run_blocking(manager.list_certificate_signing_requests)
     elif action == "approve_csr":
         if not csr_name:
@@ -222,7 +222,7 @@ _ACTION_GROUPS: dict[str, str] = {
     "get_config": "context",
     "rename_context": "context",
     "validate_kubeconfig": "context",
-    "list_csr": "csr",
+    "list_certificate_signing_requests": "csr",
     "approve_csr": "csr",
     "deny_csr": "csr",
     "list_api_resources": "api_resource",
@@ -315,7 +315,7 @@ def register_k8scluster_tools(mcp: FastMCP):
             "validate_kubeconfig",
             "save_context",
             # Certificate signing requests
-            "list_csr",
+            "list_certificate_signing_requests",
             "approve_csr",
             "deny_csr",
             # API resources
