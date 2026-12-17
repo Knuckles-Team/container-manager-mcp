@@ -9,7 +9,7 @@ description = "Container Manager - manage Docker, Docker Swarm, and Podman conta
 readme = "README.md"
 classifiers = [ "Development Status :: 5 - Production/Stable", "License :: Public Domain", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
 requires-python = ">=3.12, <3.15"
-dependencies = [ "scion-sdk[mcp]>=0.11.0,<0.12", "docker[ssh]>=7.2.0", "tunnel-manager>=3.5.2",]
+dependencies = [ "scion-sdk[mcp]>=0.17.1,<0.18", "docker[ssh]>=7.2.0", "tunnel-manager>=3.6.0",]
 [[project.authors]]
 name = "Repository Maintainers"
 email = "maintainers@knuckles.team"
@@ -21,7 +21,7 @@ text = "MIT"
 podman = [ "podman>=5.8.0",]
 docker = [ "docker[ssh]>=7.2.0",]
 kubernetes = [ "kubernetes>=37.0.3",]
-mcp = [ "scion-sdk[mcp]>=0.11.0,<0.12", "docker[ssh]>=7.2.0", "podman>=5.8.0", "kubernetes>=37.0.3",]
+mcp = [ "scion-sdk[mcp]>=0.17.1,<0.18", "docker[ssh]>=7.2.0", "podman>=5.8.0", "kubernetes>=37.0.3",]
 all = [ "container-manager-mcp[docker,podman,kubernetes,mcp]>=2.3.0",]
 test = [
     "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0", "rdflib>=7.6.0",]

@@ -14,9 +14,10 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
 from container_manager_mcp.kg_ingest import (
+    CONTRACT,
     ingest_containers,
     ingest_deployments,
     ingest_entities,
@@ -34,6 +35,9 @@ from container_manager_mcp.kg_ingest import (
 class _FakeTransport:
     def __init__(self) -> None:
         self.requests: list[Any] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, connector: str, stream: str):
         return SimpleNamespace(
@@ -73,7 +77,7 @@ def _edge_types(request):
 
 
 def _is_type(record, type_name: str) -> bool:
-    return record.mapping_reference.endswith(f"/{type_name}")
+    return record.mapping_reference.endswith(f"#{type_name}")
 
 
 async def test_ingest_entities_writes_nodes_and_edges(ingest):
@@ -175,9 +179,9 @@ async def test_ingest_images_with_source_label_emits_repository_and_builtfrom(in
     request = transport.requests[0]
     repo = _by_id(request)["git:repo:github.com/org/repo"]
     assert _is_type(repo, "Repository")
-    # the SDK's persistence privacy guard unconditionally redacts fields it
-    # recognizes as location fields by name (e.g. "url") before durable storage.
-    assert repo.payload["url"] == "[REDACTED_LOCATION]"
+    # the SDK's persistence privacy guard decides from the record's ontology class:
+    # a Repository's public source URL is the cited source and is kept.
+    assert repo.payload["url"] == "https://github.com/org/repo"
     assert (
         "container:image:f00dcafe",
         "git:repo:github.com/org/repo",

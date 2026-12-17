@@ -8,14 +8,16 @@ knowledge-ingest facade (the generated EG client) owns the transaction and raise
 
 from __future__ import annotations
 
+import hashlib
 import re
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 from scion_sdk.ingest import (
     ChangeSet,
+    ContractSource,
     Entity,
-    IngestBinding,
     IngestError,
     KnowledgeIngest,
     Relationship,
@@ -24,7 +26,15 @@ from scion_sdk.ingest import (
 
 _SOURCE = "container-manager-mcp"
 _DOMAIN = "container"
-_BINDING = IngestBinding(connector="container-manager-mcp", stream=_DOMAIN)
+#: The local declaration the engine must have accepted: the connector's mappings.
+_DECLARATION = Path(__file__).parent / "ontology" / "mappings" / "source.yaml"
+
+#: The contract every binding of this connector runs under; its digest is the SHA-256 of the
+#: shipped mapping declaration, so a changed declaration is refused (``contract_not_accepted``)
+#: until the engine accepts the new one.
+CONTRACT = ContractSource(digest=hashlib.sha256(_DECLARATION.read_bytes()).hexdigest())
+
+_BINDING = CONTRACT.bind(_SOURCE, _DOMAIN)
 
 # OCI image-source labels, in priority order: the standard
 # ``org.opencontainers.image.source`` annotation, falling back to the legacy
