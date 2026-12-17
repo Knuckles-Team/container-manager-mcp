@@ -7,6 +7,11 @@ Governing spec: [spec.md](spec.md).
 | T-001 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py`, `tests/test_ontology_one_schema.py` | The listings include the packaged skills, ontology and prompts. |
 | T-002 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R001` | `tests/test_semantic_core_mappings.py`, `tests/test_ontology_one_schema.py` | The approved connector classes reach their shared core parents and every ontology/shape resource is served with exact packaged bytes. |
 | T-003 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R002` | connector ontology certification | Connector ontology certification passes. |
+| T-004 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `container-manager-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-005 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `container-manager-mcp-platform-observer` has exactly one row and the row names only tools the prompt holds. |
+| T-006 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `container-manager-mcp-platform-reliability` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `kubernetes-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `platform-reliability-engineer` has exactly one row and the row names only tools the prompt holds. |
 
 ## Rows awaiting bound tests
 - `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003`: planned proof `tests/test_access_contracts.py::test_pod_container_image_contracts`. Expected: The ttl parses into four contracts and the three new ones name list_pods, list_containers and list_images with key and class set.. Refusal: A contract missing ac:keyField or ac:classIri, or naming an unregistered operation, fails certification..
