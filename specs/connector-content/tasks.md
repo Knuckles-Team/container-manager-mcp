@@ -10,3 +10,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T004 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004 Serve sandbox_provision from the container runtime.
 - [ ] T005 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005 Serve desktop actions from the gui-sandbox container.
 - [ ] T006 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T007 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R007 Container manager operator agent.
+- [ ] T008 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008 Platform observer agent.
+- [ ] T009 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R009 Platform reliability engineer agent.
+- [ ] T010 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010 Kubernetes cluster operator agent.
+- [ ] T011 [US1] CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011 Platform reliability engineer agent.

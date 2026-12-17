@@ -56,6 +56,11 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 
 1. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R001`: pyproject scion_sdk.connector entry point container-manager-mcp -> container_manager_mcp/__init__.py::connector (L101) -> scion_sdk.connector::build_server, which serves the packaged skill://, ontology:// resources and prompts from container_manager_mcp/skills, ontology and prompts.
 2. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R002`: arbora fleet.call -> connector tools/call -> verbose-tier k8s_list_services (surface.py::VERBOSE_TARGETS, prefix k8s over KubernetesManager) -> container_manager_mcp/k8s/workloads.py::list_services (L22); the contract file is container_manager_mcp/ontology/access_contracts.ttl.
+3. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `container_manager_mcp/prompts/container-manager-mcp-operator.json` served by the SDK from the package.
+4. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `container_manager_mcp/prompts/container-manager-mcp-platform-observer.json` served by the SDK from the package.
+5. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `container_manager_mcp/prompts/container-manager-mcp-platform-reliability.json` served by the SDK from the package.
+6. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `container_manager_mcp/prompts/kubernetes-operator.json` served by the SDK from the package.
+7. `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `container_manager_mcp/prompts/platform-reliability-engineer.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

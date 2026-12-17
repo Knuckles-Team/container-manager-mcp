@@ -41,6 +41,11 @@ The `container-manager-mcp` server serves its packaged skills, prompts and ontol
 - **FR-003**: Add access contracts for pods, containers and images. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003`.
 - **FR-004**: Serve sandbox_provision from the container runtime. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004`.
 - **FR-005**: Serve desktop actions from the gui-sandbox container. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005`.
+- **FR-006**: Container manager operator agent. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R007`.
+- **FR-007**: Platform observer agent. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008`.
+- **FR-008**: Platform reliability engineer agent. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R009`.
+- **FR-009**: Kubernetes cluster operator agent. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010`.
+- **FR-010**: Platform reliability engineer agent. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011`.
 
 ## Success Criteria
 
@@ -49,6 +54,11 @@ The `container-manager-mcp` server serves its packaged skills, prompts and ontol
 - **SC-003**: Add access contracts for pods, containers and images. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003`.
 - **SC-004**: Serve sandbox_provision from the container runtime. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004`.
 - **SC-005**: Serve desktop actions from the gui-sandbox container. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005`.
+- **SC-006**: The prompt `container-manager-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R007`.
+- **SC-007**: The prompt `container-manager-mcp-platform-observer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008`.
+- **SC-008**: The prompt `container-manager-mcp-platform-reliability` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R009`.
+- **SC-009**: The prompt `kubernetes-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010`.
+- **SC-010**: The prompt `platform-reliability-engineer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011`.
 
 ## Assumptions
 
@@ -64,6 +74,11 @@ The `container-manager-mcp` server serves its packaged skills, prompts and ontol
 | FR-003 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R007` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-009 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-010 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 
