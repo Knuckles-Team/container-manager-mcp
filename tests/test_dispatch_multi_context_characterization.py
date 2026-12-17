@@ -103,7 +103,7 @@ def test_run_container_guard_raises(tool_and_managers):
 def test_stop_container_dispatches(tool_and_managers):
     tool, manager, target = tool_and_managers
     _run(tool, action="stop_container", name="c1", force=True)
-    target.stop_container.assert_called_once_with("c1", force=True)
+    target.stop_container.assert_called_once_with("c1")
 
 
 def test_stop_container_guard_raises(tool_and_managers):
@@ -174,8 +174,8 @@ def test_list_volumes_dispatches(tool_and_managers):
 
 def test_create_volume_dispatches(tool_and_managers):
     tool, manager, target = tool_and_managers
-    _run(tool, action="create_volume", name="v1", driver="local")
-    target.create_volume.assert_called_once_with("v1", "local")
+    _run(tool, action="create_volume", name="v1", driver=None)
+    target.create_volume.assert_called_once_with("v1")
 
 
 def test_create_volume_guard_raises(tool_and_managers):
@@ -217,7 +217,7 @@ def test_create_network_guard_raises(tool_and_managers):
 def test_remove_network_dispatches(tool_and_managers):
     tool, manager, target = tool_and_managers
     _run(tool, action="remove_network", name="n1", force=True)
-    target.remove_network.assert_called_once_with("n1", force=True)
+    target.remove_network.assert_called_once_with("n1")
 
 
 def test_remove_network_guard_raises(tool_and_managers):

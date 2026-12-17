@@ -125,11 +125,27 @@ class WorkloadsMixin(_Base):
             self.log_action("inspect_service", params, error=e)
             raise RuntimeError("Failed to inspect service") from e
 
-    def scale_service(self, service_id: str, replicas: int) -> dict:
-        params = {"service_id": service_id, "replicas": replicas}
+    def list_deployments(self, namespace: str | None = None) -> list[dict]:
+        """List the deployments of a namespace, one summary per deployment."""
+        params = {"namespace": namespace}
+        try:
+            deps = self.apps.list_namespaced_deployment(
+                namespace or self.namespace
+            ).items
+            result = [self._deployment_summary(d) for d in deps]
+            self.log_action("list_deployments", params, {"count": len(result)})
+            return result
+        except _km.ApiException as e:
+            self.log_action("list_deployments", params, error=e)
+            raise RuntimeError("Failed to list deployments") from e
+
+    def scale_service(
+        self, service_id: str, replicas: int, namespace: str | None = None
+    ) -> dict:
+        params = {"service_id": service_id, "replicas": replicas, "namespace": namespace}
         try:
             self.apps.patch_namespaced_deployment_scale(
-                service_id, self.namespace, {"spec": {"replicas": replicas}}
+                service_id, namespace or self.namespace, {"spec": {"replicas": replicas}}
             )
             result = {"service": service_id, "replicas": replicas, "scaled": True}
             self.log_action("scale_service", params, result)

@@ -47,7 +47,7 @@ def _dispatch_container_action(
     if action == "stop_container":
         if not name:
             raise ValueError("name is required for stop_container")
-        return target_manager.stop_container(name, force=force)
+        return target_manager.stop_container(name)
     if action == "remove_container":
         if not name:
             raise ValueError("name is required for remove_container")
@@ -77,7 +77,9 @@ def _dispatch_volume_action(action, target_manager, driver, force, name):
     if action == "create_volume":
         if not name:
             raise ValueError("name is required for create_volume")
-        return target_manager.create_volume(name, driver)
+        if driver:
+            raise ValueError("driver is not supported for create_volume")
+        return target_manager.create_volume(name)
     # action == "remove_volume"
     if not name:
         raise ValueError("name is required for remove_volume")
@@ -94,7 +96,7 @@ def _dispatch_network_action(action, target_manager, driver, force, name):
     # action == "remove_network"
     if not name:
         raise ValueError("name is required for remove_network")
-    return target_manager.remove_network(name, force=force)
+    return target_manager.remove_network(name)
 
 
 def _dispatch_service_action(action, target_manager, image, name, ports):
