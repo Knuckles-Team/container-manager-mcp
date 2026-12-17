@@ -49,6 +49,8 @@ FIRST_GENERATION = {
     "podman_volume_create": ("podman_create_volume",),
     "podman_volume_list": ("podman_list_volumes",),
     "podman_system_prune": ("podman_prune_system",),
+    "podman_network_inspect": ("podman_inspect_network",),
+    "podman_volume_inspect": ("podman_inspect_volume",),
     "trace_port_namespace": ("cm_trace_port_namespace",),
 }
 

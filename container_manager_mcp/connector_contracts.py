@@ -5122,7 +5122,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="podman_network_inspect",
+                tool="podman_inspect_network",
                 params=("network_name",),
                 result=("result",),
                 refusals=(
@@ -5135,7 +5135,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="podman_volume_inspect",
+                tool="podman_inspect_volume",
                 params=("volume_name",),
                 result=("result",),
                 refusals=(
@@ -6672,8 +6672,8 @@ LINKS = (
             "podman_list_images",
             "podman_list_networks",
             "podman_list_volumes",
-            "podman_network_inspect",
-            "podman_volume_inspect",
+            "podman_inspect_network",
+            "podman_inspect_volume",
         ),
         prompts=(
             "container-manager-mcp-operator",

@@ -180,7 +180,7 @@
       "podman_list_nodes",
       "podman_list_services",
       "podman_list_volumes",
-      "podman_network_inspect",
+      "podman_inspect_network",
       "podman_pod_inspect",
       "podman_pod_list",
       "podman_pod_logs",
@@ -188,7 +188,7 @@
       "podman_pod_top",
       "podman_service_logs",
       "podman_service_ps",
-      "podman_volume_inspect"
+      "podman_inspect_volume"
     ],
     "skills": [
       "container-manager-config-walkthrough",

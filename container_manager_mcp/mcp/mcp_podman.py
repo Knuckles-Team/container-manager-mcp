@@ -80,14 +80,14 @@ _PODMAN_ACTIONS: dict[
         "pod_name is required for podman_pod_rm",
         lambda v: (v["pod_name"],),
     ),
-    "podman_network_inspect": (
+    "podman_inspect_network": (
         ("network_name",),
-        "network_name is required for podman_network_inspect",
+        "network_name is required for podman_inspect_network",
         lambda v: (v["network_name"],),
     ),
-    "podman_volume_inspect": (
+    "podman_inspect_volume": (
         ("volume_name",),
-        "volume_name is required for podman_volume_inspect",
+        "volume_name is required for podman_inspect_volume",
         lambda v: (v["volume_name"],),
     ),
     "podman_health_check": (
@@ -138,9 +138,9 @@ def register_podman_tools(mcp: FastMCP):
             "podman_pod_stop",
             "podman_pod_rm",
             # Network Management
-            "podman_network_inspect",
+            "podman_inspect_network",
             # Volume Management
-            "podman_volume_inspect",
+            "podman_inspect_volume",
             # System Operations
             "podman_health_check",
         ] = Field(

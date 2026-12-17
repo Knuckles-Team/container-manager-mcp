@@ -200,30 +200,30 @@ def test_podman_pod_rm_guard(tool_and_manager):
 
 def test_podman_network_inspect_dispatches(tool_and_manager):
     tool, manager = tool_and_manager
-    _run(tool, action="podman_network_inspect", network_name="net1")
-    manager.podman_network_inspect.assert_called_once_with("net1")
+    _run(tool, action="podman_inspect_network", network_name="net1")
+    manager.podman_inspect_network.assert_called_once_with("net1")
 
 
 def test_podman_network_inspect_guard(tool_and_manager):
     tool, manager = tool_and_manager
     with pytest.raises(
-        ValueError, match="network_name is required for podman_network_inspect"
+        ValueError, match="network_name is required for podman_inspect_network"
     ):
-        _run(tool, action="podman_network_inspect", network_name=None)
+        _run(tool, action="podman_inspect_network", network_name=None)
 
 
 def test_podman_volume_inspect_dispatches(tool_and_manager):
     tool, manager = tool_and_manager
-    _run(tool, action="podman_volume_inspect", volume_name="vol1")
-    manager.podman_volume_inspect.assert_called_once_with("vol1")
+    _run(tool, action="podman_inspect_volume", volume_name="vol1")
+    manager.podman_inspect_volume.assert_called_once_with("vol1")
 
 
 def test_podman_volume_inspect_guard(tool_and_manager):
     tool, manager = tool_and_manager
     with pytest.raises(
-        ValueError, match="volume_name is required for podman_volume_inspect"
+        ValueError, match="volume_name is required for podman_inspect_volume"
     ):
-        _run(tool, action="podman_volume_inspect", volume_name=None)
+        _run(tool, action="podman_inspect_volume", volume_name=None)
 
 
 def test_podman_health_check_dispatches(tool_and_manager):

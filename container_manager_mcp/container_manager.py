@@ -3068,32 +3068,32 @@ class PodmanManager(ContainerManagerBase):
             self.log_action("podman_pod_rm", params, error=e)
             raise RuntimeError("Failed to remove pod") from e
 
-    def podman_network_inspect(self, network_name: str) -> dict:
+    def podman_inspect_network(self, network_name: str) -> dict:
         """Inspect a network (real ``networks.get(...).attrs``)."""
         params = {"network_name": network_name}
         try:
             net = self.client.networks.get(network_name)
             result = getattr(net, "attrs", {}) or {}
             self.log_action(
-                "podman_network_inspect", params, {"network_name": network_name}
+                "podman_inspect_network", params, {"network_name": network_name}
             )
             return result
         except Exception as e:
-            self.log_action("podman_network_inspect", params, error=e)
+            self.log_action("podman_inspect_network", params, error=e)
             raise RuntimeError("Failed to inspect network") from e
 
-    def podman_volume_inspect(self, volume_name: str) -> dict:
+    def podman_inspect_volume(self, volume_name: str) -> dict:
         """Inspect a volume (real ``volumes.get(...).attrs``)."""
         params = {"volume_name": volume_name}
         try:
             volume = self.client.volumes.get(volume_name)
             result = getattr(volume, "attrs", {}) or {}
             self.log_action(
-                "podman_volume_inspect", params, {"volume_name": volume_name}
+                "podman_inspect_volume", params, {"volume_name": volume_name}
             )
             return result
         except Exception as e:
-            self.log_action("podman_volume_inspect", params, error=e)
+            self.log_action("podman_inspect_volume", params, error=e)
             raise RuntimeError("Failed to inspect volume") from e
 
     def podman_health_check(self, container_id: str, config: dict) -> dict:
