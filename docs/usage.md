@@ -110,6 +110,15 @@ call — configure the pool via `K8S_CONTEXTS` / `DOCKER_CONTEXTS` / `SWARM_CONT
 {"name": "cm_multi_context", "arguments": {"action": "list_pods", "context": "prod-cluster", "namespace": "default"}}
 ```
 
+Pool tuning settings:
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `DEFAULT_K8S_CONTEXT` / `DEFAULT_DOCKER_CONTEXT` / `DEFAULT_SWARM_CONTEXT` | first configured context | Context used when a call names none; must match a key of the matching `*_CONTEXTS` setting. |
+| `MULTI_CONTEXT_MAX_WORKERS` | `8` | Thread-pool size for the parallel fan-out. |
+| `HEALTH_CHECK_TTL_SECONDS` | `30` | How long a per-backend health-check result is cached. |
+| `PODMAN_ENABLED` | `true` | Include the local Podman engine in the pool. |
+
 ## As a Python API
 
 `DockerManager` and `PodmanManager` are typed facades over the respective engines. A

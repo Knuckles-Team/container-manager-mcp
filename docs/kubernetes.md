@@ -63,6 +63,56 @@ It checks kubeconfig presence (`KUBECONFIG` / `~/.kube/config` / in-cluster), ru
 `get_version`/`list_nodes` — pointing the operator at `K8S_CONTEXTS`/`DEFAULT_K8S_CONTEXT` or the
 `kubernetes-mesh-provisioner` skill when a context is unreachable.
 
+## Save a Kubernetes context
+
+`container-manager-save-context` adds a kube context to the kubeconfig that
+container-manager reads (the first entry of `KUBECONFIG`, else `~/.kube/config`), so
+you can use it later through `use_context`, `CONTAINER_MANAGER_KUBECONTEXT` or
+`K8S_CONTEXTS`. The same core function backs the `cm_k8s_cluster_save_context` tool.
+
+The merge never clobbers existing entries. A context-name collision is an error unless
+you pass `--overwrite`. Tokens and key data are kept out of logs and out of the returned
+summary; certificate and key files are embedded as base64 so the saved context is
+portable. There are four ways to supply credentials:
+
+1. **URL and token.** A server URL and a bearer token (a ServiceAccount token or an OIDC id-token).
+2. **URL, client certificate, client key and CA (mTLS).** This is how an RKE2 admin
+   kubeconfig authenticates. Certificates accept file paths or inline PEM or base64.
+3. **URL, username and password, through OIDC.** The Kubernetes API server does not
+   accept plain username and password, so this mode runs an OIDC resource-owner
+   password grant against the issuer and embeds the resulting id-token. It requires
+   `--oidc-issuer` and `--oidc-client-id` and fails with a clear error without them.
+4. **Import a kubeconfig.** Merge an existing file or raw YAML, or capture the cluster
+   you are currently on (the in-cluster service-account token and CA, or the current
+   kubeconfig context with its certificates embedded).
+
+```bash
+# 1. URL + token
+container-manager-save-context --name prod --server https://k8s.example.com:6443 \
+    --token "$TOKEN" --ca-cert ./ca.crt --namespace default --use
+
+# 2. mTLS
+container-manager-save-context --name rke2 --server https://k8s.example.com:6443 \
+    --client-cert ./client.crt --client-key ./client.key --ca-cert ./ca.crt
+
+# 3. username + password through OIDC
+container-manager-save-context --name oidc-dev --server https://k8s.example.com:6443 \
+    --username alice --password "$PW" \
+    --oidc-issuer https://idp.example.com/realms/example --oidc-client-id kubernetes
+
+# 4. import and merge an existing kubeconfig (file, or raw YAML on stdin)
+container-manager-save-context --from-file ./other-kubeconfig
+cat cluster.yaml | container-manager-save-context --from-yaml -
+
+# capture the cluster you are on and save a portable copy under a new name
+container-manager-save-context --name exported --capture-current --use
+```
+
+After saving, the context is loaded and `list_nodes` is called to prove it can reach
+the cluster; the node count or a clear error is returned. Skip that check with
+`--no-validate`. Other flags: `--kubeconfig`, `--insecure-skip-tls-verify`,
+`--oidc-client-secret`, `--oidc-scope`, `--source-context`, `--json`.
+
 ## Multi-context operation
 
 `cm_multi_context` (toggle `MULTICONTEXTTOOL`) lets one call fan out across multiple Docker, Podman, Swarm,
