@@ -229,6 +229,14 @@ async def _accept(message: str, response_type: Any, params: Any, context: Any) -
 
 
 _CALL = {"name": VOLUME}
+#: The owner approval a served destructive call carries; the SDK refuses the call without it.
+_APPROVED = {"arbora/approval_ref": "approval-test"}
+
+
+async def _requires_approval(client: Any, name: str, arguments: dict[str, Any]) -> None:
+    """A destructive call without the owner approval is refused before it reaches the manager."""
+    with pytest.raises(Exception, match="approval_required"):
+        await client.call_tool(name, arguments)
 
 
 async def _destructive_flow(
@@ -238,22 +246,27 @@ async def _destructive_flow(
     if elicits:
         kwargs["elicitation_handler"] = _accept
     async with open_client(**kwargs) as client:
+        await _requires_approval(client, "docker_remove_volume", _CALL)
+        assert not docker.deletes(), "an unapproved call must not reach the manager"
         if elicits:
             done = await client.call_tool(
-                "docker_remove_volume", _CALL, raise_on_error=False
+                "docker_remove_volume", _CALL, raise_on_error=False, meta=_APPROVED
             )
             assert not done.is_error, f"{label}: {done.content}"
             assert docker.deletes(), f"{label}: an accepted elicitation must proceed"
             return
         refused = await client.call_tool(
-            "docker_remove_volume", _CALL, raise_on_error=False
+            "docker_remove_volume", _CALL, raise_on_error=False, meta=_APPROVED
         )
         assert not refused.is_error, f"{label}: {refused.content}"
         assert refused.structured_content["cancelled"] is True
         assert "confirm=true" in refused.structured_content["reason"]
         assert not docker.deletes(), "an unconfirmed call must not reach the manager"
         confirmed = await client.call_tool(
-            "docker_remove_volume", {**_CALL, "confirm": True}, raise_on_error=False
+            "docker_remove_volume",
+            {**_CALL, "confirm": True},
+            raise_on_error=False,
+            meta=_APPROVED,
         )
         assert not confirmed.is_error, f"{label}: {confirmed.content}"
         assert not (confirmed.structured_content or {}).get("cancelled")
@@ -382,8 +395,9 @@ async def test_prune_and_swarm_tools_require_confirmation(
             if name.startswith("k8s_") and name.endswith("_swarm"):
                 continue  # Kubernetes serves no swarm tools
             assert "confirm" in tools[name].inputSchema["properties"], name
+        await _requires_approval(client, "docker_prune_volumes", {})
         refused = await client.call_tool(
-            "docker_prune_volumes", {}, raise_on_error=False
+            "docker_prune_volumes", {}, raise_on_error=False, meta=_APPROVED
         )
         assert refused.structured_content["cancelled"] is True
         assert "confirm=true" in refused.structured_content["reason"]
