@@ -75,5 +75,82 @@ override-dependencies = [
     "fastmcp-slim[client,server]>=4.1.0",
 ]
 
+[tool.pipelines]
+# Tool names the connector no longer serves; each points to its successor or says why it was removed:
+#   cm_k8s_cluster_list_csr -> k8s_list_certificate_signing_requests
+#   cm_k8s_networking_create_k8s_service -> k8s_create_native_service
+#   cm_k8s_networking_delete_k8s_service -> k8s_delete_native_service
+#   cm_k8s_networking_get_k8s_service -> k8s_get_native_service
+#   cm_k8s_networking_list_k8s_services -> k8s_list_native_services
+#   cm_k8s_workloads_describe_replicaset -> k8s_describe_replica_set
+#   cm_k8s_workloads_scale_replicaset -> k8s_scale_replica_set
+#   cm_multi_context_list_deployments -> k8s_list_deployments
+#   cm_swarm_operations_host -> removed: no successor; the tool was invented from a quoted word of an action description, the swarm actions stay served by the docker_* tools and cm_swarm_operations_membership
+#   docker_node_inspect -> docker_inspect_node
+#   docker_node_ls -> docker_list_nodes
+#   docker_node_update -> docker_update_node
+#   docker_service_create -> docker_create_service
+#   docker_service_list -> docker_list_services
+#   docker_service_rm -> docker_remove_service
+#   docker_service_update -> docker_update_service
+#   docker_swarm_init -> docker_init_swarm
+#   docker_swarm_leave -> docker_leave_swarm
+#   docker_swarm_service_logs -> docker_service_logs
+#   k8s_api_resources -> k8s_list_api_resources
+#   k8s_cp_pod -> k8s_copy_to_pod, k8s_copy_from_pod
+#   k8s_expand_pvc -> k8s_expand_persistent_volume
+#   k8s_get_top_nodes -> k8s_top_nodes
+#   k8s_get_top_pods -> k8s_top_pods
+#   k8s_list_daemonsets -> k8s_list_daemon_sets
+#   k8s_list_replicasets -> k8s_list_replica_sets
+#   k8s_list_statefulsets -> k8s_list_stateful_sets
+#   k8s_stream_pod_logs -> k8s_read_pod_logs
+#   podman_network_create -> podman_create_network
+#   podman_network_inspect -> podman_inspect_network
+#   podman_network_list -> podman_list_networks
+#   podman_system_prune -> podman_prune_system
+#   podman_volume_create -> podman_create_volume
+#   podman_volume_inspect -> podman_inspect_volume
+#   podman_volume_list -> podman_list_volumes
+#   trace_port_namespace -> cm_trace_port_namespace
+retired-tools = [
+  "cm_k8s_cluster_list_csr",
+  "cm_k8s_networking_create_k8s_service",
+  "cm_k8s_networking_delete_k8s_service",
+  "cm_k8s_networking_get_k8s_service",
+  "cm_k8s_networking_list_k8s_services",
+  "cm_k8s_workloads_describe_replicaset",
+  "cm_k8s_workloads_scale_replicaset",
+  "cm_multi_context_list_deployments",
+  "cm_swarm_operations_host",
+  "docker_node_inspect",
+  "docker_node_ls",
+  "docker_node_update",
+  "docker_service_create",
+  "docker_service_list",
+  "docker_service_rm",
+  "docker_service_update",
+  "docker_swarm_init",
+  "docker_swarm_leave",
+  "docker_swarm_service_logs",
+  "k8s_api_resources",
+  "k8s_cp_pod",
+  "k8s_expand_pvc",
+  "k8s_get_top_nodes",
+  "k8s_get_top_pods",
+  "k8s_list_daemonsets",
+  "k8s_list_replicasets",
+  "k8s_list_statefulsets",
+  "k8s_stream_pod_logs",
+  "podman_network_create",
+  "podman_network_inspect",
+  "podman_network_list",
+  "podman_system_prune",
+  "podman_volume_create",
+  "podman_volume_inspect",
+  "podman_volume_list",
+  "trace_port_namespace",
+]
+
 [tool.pipelines_hooks.ste]
 exempt = ["specs/*", "specs/**/*"]

@@ -13,7 +13,7 @@ Governing spec: [spec.md](spec.md).
 | T-007 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `kubernetes-operator` has exactly one row and the row names only tools the prompt holds. |
 | T-008 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `platform-reliability-engineer` has exactly one row and the row names only tools the prompt holds. |
 | T-009 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R012` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
-| T-010 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R013` | `tests/test_first_generation_tools_removed.py` | The removed first-generation tools are not served, the surviving names are, and no prompt or contract names a removed tool. |
+| T-010 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R013` | `tests/test_first_generation_tools_removed.py` | The removed first-generation tools are not served, the surviving names are, and no prompt or contract names a removed tool. The previous release's tool names are each served, retired with a declared successor, or declared removed. |
 
 ## Rows awaiting bound tests
 - `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003`: planned proof `tests/test_access_contracts.py::test_pod_container_image_contracts`. Expected: The ttl parses into four contracts and the three new ones name list_pods, list_containers and list_images with key and class set.. Refusal: A contract missing ac:keyField or ac:classIri, or naming an unregistered operation, fails certification..
