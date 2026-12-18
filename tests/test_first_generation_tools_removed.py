@@ -507,6 +507,7 @@ RETIRED = {
     "k8s_get_top_nodes": ('k8s_top_nodes',),
     "k8s_get_top_pods": ('k8s_top_pods',),
     "k8s_list_daemonsets": ('k8s_list_daemon_sets',),
+    "k8s_list_ingress": ('k8s_list_ingresses',),
     "k8s_list_replicasets": ('k8s_list_replica_sets',),
     "k8s_list_statefulsets": ('k8s_list_stateful_sets',),
     "k8s_stream_pod_logs": ('k8s_read_pod_logs',),
@@ -530,7 +531,11 @@ def test_retired_tool_names_point_to_their_successors() -> None:
     retired = declared_retired_tools(repo)
     assert retired == set(RETIRED)
     assert lost_tools(set(PREVIOUS_RELEASE), served, retired) == []
-    assert lost_tools(set(PREVIOUS_RELEASE), served, set()) == sorted(RETIRED)
+    # Strict: the SDK's name-plus-suffix rule treats `k8s_list_ingress` as covered by
+    # `k8s_list_ingress_classes`, so each unserved name is asserted retired explicitly.
+    assert sorted(name for name in PREVIOUS_RELEASE - served if name not in retired) == []
+    assert sorted(PREVIOUS_RELEASE - served) == sorted(RETIRED)
+    assert {"k8s_list_ingress"} <= retired
     assert not retired & served
     successors = {name for names in RETIRED.values() for name in names}
     assert sorted(successors - served) == []

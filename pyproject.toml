@@ -102,6 +102,7 @@ override-dependencies = [
 #   k8s_get_top_nodes -> k8s_top_nodes
 #   k8s_get_top_pods -> k8s_top_pods
 #   k8s_list_daemonsets -> k8s_list_daemon_sets
+#   k8s_list_ingress -> k8s_list_ingresses
 #   k8s_list_replicasets -> k8s_list_replica_sets
 #   k8s_list_statefulsets -> k8s_list_stateful_sets
 #   k8s_stream_pod_logs -> k8s_read_pod_logs
@@ -139,6 +140,7 @@ retired-tools = [
   "k8s_get_top_nodes",
   "k8s_get_top_pods",
   "k8s_list_daemonsets",
+  "k8s_list_ingress",
   "k8s_list_replicasets",
   "k8s_list_statefulsets",
   "k8s_stream_pod_logs",
