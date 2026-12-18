@@ -6893,6 +6893,7 @@ ROLES = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
+    "k8s_rollout_restart": "destructive",
     "cm_doctor_backend": "read",
     "cm_doctor_run": "read",
     "cm_k8s_cluster_membership": "read",
