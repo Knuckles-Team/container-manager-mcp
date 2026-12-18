@@ -28,6 +28,7 @@ from typing import Any
 import httpx
 import pytest
 from fastmcp import Client
+from scion_sdk.testing.approval import installed_approval_verifier
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from fastmcp.server.auth.providers.jwt import RSAKeyPair
 
@@ -159,9 +160,15 @@ def docker() -> Iterator[_FakeDocker]:
     fake.server.shutdown()
 
 
-def _executable() -> str:
-    found = Path(sys.executable).parent / "container-manager-mcp"
-    return str(found) if found.exists() else shutil.which("container-manager-mcp") or ""
+def _command() -> list[str]:
+    """The real server entry point, run under the SDK's approval test launcher."""
+    return [
+        sys.executable,
+        "-m",
+        "scion_sdk.testing.approval_launch",
+        _KEY.hex(),
+        "container_manager_mcp.mcp_server:mcp_server",
+    ]
 
 
 def _server_env(tmp: Path, docker: _FakeDocker) -> dict[str, str]:
@@ -191,7 +198,7 @@ class _HttpServer:
         self.log_path = Path(env["HOME"]).parent / f"server-{port}.log"
         self.log = self.log_path.open("w+", encoding="utf-8", errors="replace")
         self.proc = subprocess.Popen(
-            [_executable(), *argv, "--port", str(port)],
+            [*_command(), *argv, "--port", str(port)],
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=self.log,
@@ -230,7 +237,25 @@ async def _accept(message: str, response_type: Any, params: Any, context: Any) -
 
 _CALL = {"name": VOLUME}
 #: The owner approval a served destructive call carries; the SDK refuses the call without it.
-_APPROVED = {"arbora/approval_ref": "approval-test"}
+_KEY = bytes.fromhex("11" * 32)
+ACTOR = "system"
+JWT_ACTOR = "arbora-service-account-id"
+
+
+def _approved(
+    tool: str, arguments: dict[str, Any], actor: str = ACTOR
+) -> dict[str, str]:
+    """The owner approval for exactly this call, issued by the SDK's test verifier."""
+    with installed_approval_verifier(_KEY) as verifier:
+        return {
+            "arbora/approval_ref": verifier.issue(
+                tool, arguments, caller=actor
+            )
+        }
+
+
+def _actor(label: str) -> str:
+    return JWT_ACTOR if label == "jwt" else ACTOR
 
 
 async def _requires_approval(client: Any, name: str, arguments: dict[str, Any]) -> None:
@@ -250,13 +275,13 @@ async def _destructive_flow(
         assert not docker.deletes(), "an unapproved call must not reach the manager"
         if elicits:
             done = await client.call_tool(
-                "docker_remove_volume", _CALL, raise_on_error=False, meta=_APPROVED
+                "docker_remove_volume", _CALL, raise_on_error=False, meta=_approved("docker_remove_volume", _CALL, _actor(label))
             )
             assert not done.is_error, f"{label}: {done.content}"
             assert docker.deletes(), f"{label}: an accepted elicitation must proceed"
             return
         refused = await client.call_tool(
-            "docker_remove_volume", _CALL, raise_on_error=False, meta=_APPROVED
+            "docker_remove_volume", _CALL, raise_on_error=False, meta=_approved("docker_remove_volume", _CALL, _actor(label))
         )
         assert not refused.is_error, f"{label}: {refused.content}"
         assert refused.structured_content["cancelled"] is True
@@ -266,7 +291,7 @@ async def _destructive_flow(
             "docker_remove_volume",
             {**_CALL, "confirm": True},
             raise_on_error=False,
-            meta=_APPROVED,
+            meta=_approved("docker_remove_volume", {**_CALL, "confirm": True}, _actor(label)),
         )
         assert not confirmed.is_error, f"{label}: {confirmed.content}"
         assert not (confirmed.structured_content or {}).get("cancelled")
@@ -284,7 +309,9 @@ async def test_stdio_no_auth_destructive_call(
 
     def open_client(**kwargs: Any) -> Client[Any]:
         transport = StdioTransport(
-            command=_executable(), args=["--transport", "stdio"], env=env
+            command=_command()[0],
+            args=[*_command()[1:], "--transport", "stdio"],
+            env=env
         )
         return Client(transport, **kwargs)
 
@@ -381,7 +408,7 @@ _PRUNE_AND_SWARM_TOOLS = [
 @pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R007")
 @pytest.mark.asyncio
 async def test_prune_and_swarm_tools_require_confirmation(
-    monkeypatch: pytest.MonkeyPatch, docker: _FakeDocker
+    approval_verifier: Any, monkeypatch: pytest.MonkeyPatch, docker: _FakeDocker
 ) -> None:
     """Prune, swarm init and leave are destructive: each tool takes ``confirm``
     and a client that cannot elicit is refused before the manager is reached."""
@@ -397,7 +424,7 @@ async def test_prune_and_swarm_tools_require_confirmation(
             assert "confirm" in tools[name].inputSchema["properties"], name
         await _requires_approval(client, "docker_prune_volumes", {})
         refused = await client.call_tool(
-            "docker_prune_volumes", {}, raise_on_error=False, meta=_APPROVED
+            "docker_prune_volumes", {}, raise_on_error=False, meta={"arbora/approval_ref": approval_verifier.issue("docker_prune_volumes", {}, caller="system")}
         )
         assert refused.structured_content["cancelled"] is True
         assert "confirm=true" in refused.structured_content["reason"]
