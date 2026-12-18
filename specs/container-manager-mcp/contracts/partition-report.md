@@ -1,6 +1,6 @@
 # Seam: what two stacks on one host share
 
-Provider: container-manager-mcp CONN-CONTAINER-MANAGER-MCP-R028
+Provider: container-manager-mcp CONN-CONTAINER-MANAGER-MCP-R037
 Consumer: arbora ARBORA-DEPLOY-R605.5
 
 ## Wire shape

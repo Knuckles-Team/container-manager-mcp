@@ -60,7 +60,7 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 - **FR-006**: k8s_list_services matches the declared Deployment contract. Rows: `CONN-CONTAINER-MANAGER-MCP-R008`.
 - **FR-007**: Windows portability. Rows: `CONN-CONTAINER-MANAGER-MCP-R006`.
 - **FR-008**: Destructive confirmation fails closed. Rows: `CONN-CONTAINER-MANAGER-MCP-R007`.
-- **FR-009**: A partition report states what two stacks on one host share. Rows: `CONN-CONTAINER-MANAGER-MCP-R028`.
+- **FR-009**: A partition report states what two stacks on one host share. Rows: `CONN-CONTAINER-MANAGER-MCP-R037`.
 
 ## Success Criteria
 
@@ -72,7 +72,7 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 - **SC-006**: K8s_list_services matches the declared Deployment contract. Rows: `CONN-CONTAINER-MANAGER-MCP-R008`.
 - **SC-007**: `tests/test_windows_portability.py` passes, and `.github/workflows/windows-ci.yml` runs the suite on `windows-latest`. Rows: `CONN-CONTAINER-MANAGER-MCP-R006`.
 - **SC-008**: `tests/test_destructive_confirmation_transports.py` proves it over stdio, HTTP without auth and JWT HTTP. Rows: `CONN-CONTAINER-MANAGER-MCP-R007`.
-- **SC-009**: `tests/test_partition_report.py` (planned) reports the shared ports, volumes, networks and names of overlapping stacks and none for disjoint ones. Rows: `CONN-CONTAINER-MANAGER-MCP-R028`.
+- **SC-009**: `tests/test_partition_report.py` (planned) reports the shared ports, volumes, networks and names of overlapping stacks and none for disjoint ones. Rows: `CONN-CONTAINER-MANAGER-MCP-R037`.
 
 ## Assumptions
 
@@ -91,4 +91,4 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 | FR-006 | `CONN-CONTAINER-MANAGER-MCP-R008` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
 | FR-007 | `CONN-CONTAINER-MANAGER-MCP-R006` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
 | FR-008 | `CONN-CONTAINER-MANAGER-MCP-R007` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
-| FR-009 | `CONN-CONTAINER-MANAGER-MCP-R028` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
+| FR-009 | `CONN-CONTAINER-MANAGER-MCP-R037` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |

@@ -110,4 +110,4 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Cross-repo seams
 
 - `CONN-CONTAINER-MANAGER-MCP-R025.1` consumes the observer helper of `SCION-CENTRALIZED-CAPABILITIES-R057.1`. Contract: `contracts/machine-observer.md`.
-- `CONN-CONTAINER-MANAGER-MCP-R028` provides the partition report that `ARBORA-DEPLOY-R605.5` consumes. Contract: `contracts/partition-report.md`.
+- `CONN-CONTAINER-MANAGER-MCP-R037` provides the partition report that `ARBORA-DEPLOY-R605.5` consumes. Contract: `contracts/partition-report.md`.

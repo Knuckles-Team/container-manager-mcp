@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md).
 
 ## Partition report
 
-The method `partition_report` of `cm_system_operations` (`CONN-CONTAINER-MANAGER-MCP-R028`) returns one object `PartitionReport`, schema name `partition-report/v1`, defined in `container_manager_mcp/partition.py` (planned).
+The method `partition_report` of `cm_system_operations` (`CONN-CONTAINER-MANAGER-MCP-R037`) returns one object `PartitionReport`, schema name `partition-report/v1`, defined in `container_manager_mcp/partition.py` (planned).
 
 | Field | Type | Meaning |
 |---|---|---|
