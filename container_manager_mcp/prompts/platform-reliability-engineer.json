@@ -40,7 +40,7 @@
       "writes": ["cluster-api", "services-manifests"]
     },
     "guardrails": {
-      "approval_required": ["deleting any object", "draining a node", "revealing a secret value", "k8s_force_sync_external_secret", "k8s_patch_resource", "k8s_rollout_undo", "k8s_scale_deployment"],
+      "approval_required": ["deleting any object", "draining a node", "revealing a secret value", "k8s_force_sync_external_secret", "k8s_patch_resource", "k8s_rollout_restart", "k8s_rollout_undo", "k8s_scale_deployment"],
       "never": ["delete business data", "leave live-only changes", "print secret values"]
     },
     "outputs": ["health report", "incident summary with cause and fix", "services/ commit reference"]
