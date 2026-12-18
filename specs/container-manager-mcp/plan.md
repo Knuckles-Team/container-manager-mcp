@@ -110,4 +110,4 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Cross-repo seams
 
 - `CONN-CONTAINER-MANAGER-MCP-R025.1` consumes the observer helper of `SCION-CENTRALIZED-CAPABILITIES-R057.1`. Contract: `contracts/machine-observer.md`.
-- `CONN-CONTAINER-MANAGER-MCP-R030` to `-R035` serve the heal and rollback path of the monitoring loop. The caller is the governed action of the alert triage agent in arbora; the approval proof port comes from the connector SDK.
+- `CONN-CONTAINER-MANAGER-MCP-R030` to `-R036` serve the heal and rollback path of the monitoring loop. The caller is the governed action of the alert triage agent in arbora; the approval proof port comes from the connector SDK.

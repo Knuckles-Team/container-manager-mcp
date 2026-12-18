@@ -40,9 +40,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T034 [US1] CONN-CONTAINER-MANAGER-MCP-R025.4 Hot-path proof: the served actions return the schema.
 - [x] T035 [US1] CONN-CONTAINER-MANAGER-MCP-R026 Pull accepts a digest.
 - [ ] T036 [US1] CONN-CONTAINER-MANAGER-MCP-R027 Fire the held re-pin when the trigger release lands: re-lock within the declared ranges (no source change), commit the re-locked `uv.lock`, and add `tests/test_dependency_repin.py::test_lock_records_the_released_versions` (planned); the row refuses the re-pin until medulla 3.3.6 is on PyPI and the matching tunnel-manager release exists.
-- [ ] T037 [US1] CONN-CONTAINER-MANAGER-MCP-R030 Heal restart returns a receipt and keeps the image digest.
-- [ ] T038 [US1] CONN-CONTAINER-MANAGER-MCP-R031 Rollout status returns the verify facts within a wait bound.
-- [ ] T039 [US1] CONN-CONTAINER-MANAGER-MCP-R032 Rollback targets only a recorded revision.
-- [ ] T040 [US1] CONN-CONTAINER-MANAGER-MCP-R033 A heal restart touches one workload and spares data-bearing workloads without approval.
-- [ ] T041 [US1] CONN-CONTAINER-MANAGER-MCP-R034 Each rollout action declares its effect class.
-- [ ] T042 [US1] CONN-CONTAINER-MANAGER-MCP-R035 A retried heal never restarts twice.
+- [ ] T037 [US1] CONN-CONTAINER-MANAGER-MCP-R030 A heal restart returns a receipt and keeps the image digest.
+- [ ] T038 [US1] CONN-CONTAINER-MANAGER-MCP-R031 Rollout status returns the verify facts within a wait bound below the transport limit.
+- [ ] T039 [US1] CONN-CONTAINER-MANAGER-MCP-R032 Rollback targets only a recorded revision and needs an approval proof.
+- [ ] T040 [US1] CONN-CONTAINER-MANAGER-MCP-R033 A heal touches one declared workload and spares data-bearing workloads without approval, with or without a case id.
+- [ ] T041 [US1] CONN-CONTAINER-MANAGER-MCP-R034 Each rollout action declares an effect class from the SDK closed set.
+- [ ] T042 [US1] CONN-CONTAINER-MANAGER-MCP-R035 A retried heal never acts twice, across a connector restart.
+- [ ] T043 [US1] CONN-CONTAINER-MANAGER-MCP-R036 A failed CronJob reruns once, idempotent by key.
