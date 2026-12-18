@@ -24,7 +24,7 @@ kubernetes = [ "kubernetes>=37.0.3",]
 mcp = [ "scion-sdk[mcp]>=0.17.1,<0.18", "docker[ssh]>=7.2.0", "podman>=5.8.0", "kubernetes>=37.0.3",]
 all = [ "container-manager-mcp[docker,podman,kubernetes,mcp]>=2.3.0",]
 test = [
-    "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0", "rdflib>=7.6.0",]
+    "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0", "rdflib>=7.6.0", "kubernetes>=37.0.3",]
 
 [project.scripts]
 container-manager-mcp = "container_manager_mcp.mcp_server:mcp_server"
