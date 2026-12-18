@@ -7,7 +7,7 @@
 - Data store: none; the connector keeps the heal key and receipt digest as a workload annotation written in the same patch (`CONN-CONTAINER-MANAGER-MCP-R035`).
 - Contract: `contracts/heal-provider.md:1` and `contracts/machine-observer.md:1`.
 - Existing row: `CONN-CONTAINER-MANAGER-MCP-R030` to `CONN-CONTAINER-MANAGER-MCP-R036` (digest-guarded restart, status, undo, CronJob rerun, effect classes, idempotency).
-- Cross-repo row: `SCION-CONNECTOR-CONTROL-R944` (approval proof port, on a parked branch of the SDK repository).
+- Cross-repo row: `SCION-CONNECTOR-CONTROL-R944` (approval proof port, lands with release 0.18.0).
 
 ## Assumptions
 

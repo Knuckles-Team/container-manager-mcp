@@ -14,7 +14,7 @@ A destructive call carries an `ApprovalProof` that binds the tool, the digest of
 
 ## Authoritative types
 
-The proof and the verifier port: scion-sdk `SCION-CONNECTOR-CONTROL-R944`, on a parked branch of the SDK repository that lands before these rows ship. The effect table: `CONN-CONTAINER-MANAGER-MCP-R034`.
+The proof and the verifier port: scion-sdk `SCION-CONNECTOR-CONTROL-R944`, which lands with release 0.18.0, before these rows ship. The effect table: `CONN-CONTAINER-MANAGER-MCP-R034`.
 
 ## Test vectors
 
