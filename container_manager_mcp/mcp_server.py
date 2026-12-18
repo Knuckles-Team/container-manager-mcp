@@ -926,7 +926,7 @@ def register_swarm_tools(mcp: FastMCP):
             description=(
                 "Action to perform. Cluster actions ('list_nodes', 'inspect_node', "
                 "'update_node', 'remove_node', '*_service') must target a swarm "
-                "MANAGER (set 'host'). 'membership' is the read-only membership "
+                "MANAGER (set the host argument). 'membership' is the read-only membership "
                 "probe (inventory-probe-membership/v1) for the inventory build. "
                 "'update_node' sets labels/role/availability "
                 "(e.g. add the poweredge=true label or drain a node); 'update_service' "

@@ -51,6 +51,7 @@ The tests run against the production server object. They need no vendor requests
 
 - `CONN-CONTAINER-MANAGER-MCP-R027`: `tests/test_dependency_repin.py::test_lock_records_the_released_versions` (planned; the re-pin change adds the test): the committed lock resolves the released tunnel-manager and records medulla 3.3.6 or later, and `uv lock --upgrade` resolves without source changes.
 - `CONN-CONTAINER-MANAGER-MCP-R028`: `tests/test_multi_context_reaches_real_managers.py` - dispatches through the real Kubernetes manager over a fake API and autospecced Docker and Podman managers.
+- `CONN-CONTAINER-MANAGER-MCP-R029`: `tests/test_swarm_tool_surface.py` - lists the tools of the real server and asserts no tool is served for a quoted word of the description.
 
 ## Failure modes
 
@@ -58,3 +59,4 @@ The tests run against the production server object. They need no vendor requests
 |---|---|---|---|---|---|---|---|---|
 | `CONN-CONTAINER-MANAGER-MCP-R027` | n/a: the re-lock validates the declared ranges before it changes the lock | n/a: the trigger release on PyPI is the dependency; until it lands the row refuses the re-pin | n/a: the re-lock is a single build-time pass; no runtime state | `CONN-CONTAINER-MANAGER-MCP-R027` (a lock that does not resolve is never committed; the pass is all-or-nothing and the suite must stay green) | `CONN-CONTAINER-MANAGER-MCP-R027` (the re-lock is deterministic: same indexes, same result) | n/a: no runtime limit; the re-lock budget is set by the resolver, not the served surface | n/a: the lock is build-time state; upstream auth stays with the existing handling | `CONN-CONTAINER-MANAGER-MCP-R027` (a later release supersedes the trigger: the row re-proves against the next released tunnel-manager) |
 | `CONN-CONTAINER-MANAGER-MCP-R028` | CONN-CONTAINER-MANAGER-MCP-R028 (a volume driver is refused before any call) | n/a: the dispatch holds no external dependency beyond the manager | n/a: each call is independent | n/a: a manager refusal is returned as before | n/a: the actions are as repeatable as the manager calls | n/a: no new limit | n/a: no new access | n/a: restoring the old call arguments restores the prior surface |
+| `CONN-CONTAINER-MANAGER-MCP-R029` | n/a: the change takes no input | n/a: no dependency | n/a: the surface is fixed at startup | n/a: no partial state | n/a: listing is repeatable | n/a: no new limit | n/a: no new access | n/a: restoring the quoted word restores the invented tool |

@@ -1024,43 +1024,6 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="cm_swarm_operations_host",
-                params=(
-                    "service_id",
-                    "node_id",
-                    "labels",
-                    "replace_labels",
-                    "role",
-                    "availability",
-                    "env",
-                    "constraints",
-                    "tail",
-                    "advertise_addr",
-                    "image",
-                    "name",
-                    "ports",
-                    "mounts",
-                    "replicas",
-                    "force",
-                    "host",
-                    "manager_type",
-                    "confirm",
-                ),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "ACCESS_DENIED", "the credential lacks access to the operation"
-                    ),
-                    Refusal(
-                        "INVALID_ARGUMENT", "the upstream system rejects the input"
-                    ),
-                    Refusal(
-                        "CONFIRMATION_REQUIRED",
-                        "the caller has not confirmed the destructive call",
-                    ),
-                ),
-            ),
-            ToolStep(
                 tool="docker_init_swarm",
                 params=("advertise_addr", "confirm", "context"),
                 result=("result",),
@@ -6069,7 +6032,6 @@ LINKS = (
         tools=(
             "docker_inspect_node",
             "docker_list_nodes",
-            "cm_swarm_operations_host",
             "docker_init_swarm",
             "docker_leave_swarm",
             "docker_remove_node",
@@ -6897,7 +6859,6 @@ EFFECTS = {
     "cm_doctor_run": "read",
     "cm_k8s_cluster_membership": "read",
     "cm_k8s_cluster_save_context": "destructive",
-    "cm_swarm_operations_host": "destructive",
     "cm_swarm_operations_membership": "read",
     "docker_compose_down": "destructive",
     "docker_compose_logs": "read",

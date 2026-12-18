@@ -46,11 +46,11 @@ act(
 
 ## Tools by purpose
 
-357 tools; 180 only read and change nothing. The last column names every tool that changes or removes data.
+356 tools; 180 only read and change nothing. The last column names every tool that changes or removes data.
 
 | Purpose | What you can do | Tools that change or remove data |
 |---|---|---|
-| Host checks and inventory | List the hosts you can target, diagnose each Docker, Podman and Kubernetes backend, find which container holds a port, and load the container inventory into the knowledge graph. | `cm_swarm_operations_host` |
+| Host checks and inventory | List the hosts you can target, diagnose each Docker, Podman and Kubernetes backend, find which container holds a port, and load the container inventory into the knowledge graph. | none |
 | Docker containers | Run, inspect, stop, remove and prune containers, read their logs and run a command inside one. | `docker_exec_in_container`, `docker_prune_containers`, `docker_remove_container`, `docker_run_container`, `docker_stop_container` |
 | Docker images, networks and volumes | List, pull, create, remove and prune images, networks and volumes. | `docker_create_network`, `docker_create_volume`, `docker_prune_images`, `docker_prune_networks`, `docker_prune_volumes`, `docker_pull_image`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume` |
 | Docker Compose | Bring a Compose project up or down and read its status and logs. | `docker_compose_down`, `docker_compose_up` |

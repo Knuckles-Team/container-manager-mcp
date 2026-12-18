@@ -29,7 +29,6 @@
       "k8s_describe_replica_set",
       "k8s_scale_replica_set",
       "cm_list_hosts",
-      "cm_swarm_operations_host",
       "cm_swarm_operations_membership",
       "docker_compose_down",
       "docker_compose_logs",
@@ -378,8 +377,7 @@
     "guardrails": {
       "approval_required": [
         "cm_k8s_cluster_save_context",
-        "cm_swarm_operations_host",
-        "docker_compose_down",
+          "docker_compose_down",
         "docker_compose_up",
         "docker_exec_in_container",
         "docker_init_swarm",
