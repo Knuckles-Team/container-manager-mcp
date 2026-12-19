@@ -179,6 +179,7 @@ from container_manager_mcp.container_manager import (
 )
 from container_manager_mcp.k8s.manager import KubernetesManager
 from container_manager_mcp.surface import VERBOSE_TARGETS
+from container_manager_mcp.tool_effects import enforce_tool_effects
 
 __version__ = package_version("container-manager-mcp")
 
@@ -1553,6 +1554,10 @@ def register_misc_tools(mcp: FastMCP):
             default=os.environ.get("CONTAINER_MANAGER_TYPE", None),
             description="Container manager: docker, podman (default: auto-detect)",
         ),
+        confirm: bool = Field(
+            default=False,
+            description="Confirm a destructive action without elicitation.",
+        ),
         ctx: Context | None = None,
     ) -> dict:
         """Natively ingest the container inventory into medulla as typed nodes.
@@ -1573,6 +1578,17 @@ def register_misc_tools(mcp: FastMCP):
             )
 
         manager = create_manager(manager_type, host=host)
+        # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- cm_ingest_inventory writes
+        # knowledge-graph state; the arbiter's name-token rule classes it read
+        # and the arbiter forbids serving a read-class tool destructive, so the
+        # R007 confirm pattern gates it here -- after host resolution, whose
+        # typed identity refusal (row CONN-CONTAINER-MANAGER-MCP-R003) must
+        # reach the client first, and before any inventory is written.
+        refusal = await _confirm_or_refuse(
+            ctx, "ingest container inventory", "cm_ingest_inventory", confirm
+        )
+        if refusal is not None:
+            return refusal
         is_k8s = type(manager).__name__ == "KubernetesManager"
         if modality == "all":
             # Docker/swarm modalities always sweep (services/nodes no-op off-swarm);
@@ -1720,6 +1736,7 @@ def get_mcp_instance() -> tuple[Any, ...]:
 
     register_k8s_resources(mcp)
     advertise_context_argument(registered_tools(mcp))
+    enforce_tool_effects(mcp)
     mcp.add_middleware(CallContextMiddleware())
     for middleware in middlewares:
         mcp.add_middleware(middleware)

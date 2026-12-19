@@ -903,6 +903,7 @@ def test_cm_k8s_networking_create_k8s_service_dispatches_to_create_native_servic
             service_ports=["service_ports_item"],
             service_selector={"service_selector_k": "service_selector_v"},
             service_type="service_type_val",
+            confirm=True,
             ctx=None,
         )
     )
@@ -923,6 +924,7 @@ def test_cm_k8s_networking_create_k8s_service_guard_0_returns_error_without_call
         tool(
             action="create_k8s_service",
             name=None,
+            confirm=True,
             ctx=None,
         )
     )
@@ -952,6 +954,7 @@ def test_cm_k8s_networking_delete_k8s_service_dispatches_to_delete_native_servic
             service_ports=["service_ports_item"],
             service_selector={"service_selector_k": "service_selector_v"},
             service_type="service_type_val",
+            confirm=True,
             ctx=None,
         )
     )
@@ -965,6 +968,7 @@ def test_cm_k8s_networking_delete_k8s_service_guard_0_returns_error_without_call
         tool(
             action="delete_k8s_service",
             name=None,
+            confirm=True,
             ctx=None,
         )
     )

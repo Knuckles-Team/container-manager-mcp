@@ -121,9 +121,17 @@ from container_manager_mcp.surface import (
     wire_call_context,
 )
 
+
+def _enforce_tool_effects(context):
+    """Enforce the declared tool-effect table on the served surface (R028)."""
+    from container_manager_mcp.tool_effects import enforce_tool_effects
+
+    enforce_tool_effects(context.server)
+
+
 connector = Connector(
     tools="container_manager_mcp.mcp_server",
     verbose_targets=VERBOSE_TARGETS,
-    extra_registrations=(wire_call_context,),
+    extra_registrations=(wire_call_context, _enforce_tool_effects),
     instructions="Container Manager MCP Server - Manage Docker and Podman containers, images, volumes, networks, and swarm.",
 )

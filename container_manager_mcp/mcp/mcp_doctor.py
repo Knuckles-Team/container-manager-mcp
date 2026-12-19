@@ -12,6 +12,7 @@ from typing import Literal
 from fastmcp import Context, FastMCP
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import destructive_actions
 
 from container_manager_mcp.doctor import run_doctor
 from container_manager_mcp.mcp_server import ctx_log
@@ -27,6 +28,9 @@ _ACTION_BACKEND = {
 
 
 def register_doctor_tools(mcp: FastMCP):
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- "run" is a write under the
+    # fleet arbiter's name-token rule; the served destructive declaration
+    # flows through the split via this SDK-native declaration.
     @mcp.tool(
         annotations={
             "title": "Container Manager Environment Doctor",
@@ -37,6 +41,7 @@ def register_doctor_tools(mcp: FastMCP):
         },
         tags={"doctor"},
     )
+    @destructive_actions("run")
     async def cm_doctor(
         action: Literal[
             "run",
@@ -70,6 +75,10 @@ def register_doctor_tools(mcp: FastMCP):
                 "For action='run': restrict to one surface — all|docker|podman|kubernetes|inventory "
                 "(default all)."
             ),
+        ),
+        confirm: bool = Field(
+            default=False,
+            description="Confirm a destructive action without elicitation.",
         ),
         ctx: Context | None = None,
     ) -> dict:

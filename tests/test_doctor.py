@@ -203,7 +203,7 @@ def test_cm_doctor_tool_returns_dict(monkeypatch, tmp_path):
     sentinel = {"checks": [], "summary": {"status": "ok", "fail": 0}}
     monkeypatch.setattr(mcp_doctor, "run_doctor", lambda **k: sentinel)
     tool = _capture_tool(mcp_doctor.register_doctor_tools)
-    result = asyncio.run(tool(action="run"))
+    result = asyncio.run(tool(action="run", confirm=True))
     assert result == sentinel
 
 
