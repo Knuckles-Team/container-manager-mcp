@@ -6,6 +6,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import container_manager_mcp.k8s_manager as _km
+from container_manager_mcp.output_views import (
+    KubeconfigValidationView,
+    KubeconfigView,
+)
 from container_manager_mcp.platform_compat import restrict_to_owner, write_private_text
 
 if TYPE_CHECKING:
@@ -166,7 +170,7 @@ class ClusterNodesMixin(_Base):
             self.log_action("use_context", params, error=e)
             raise RuntimeError("Failed to use context") from e
 
-    def get_config(self) -> dict:
+    def get_config(self) -> KubeconfigView:
         """Get kubeconfig information."""
         params: dict[str, Any] = {}
         try:
@@ -180,7 +184,7 @@ class ClusterNodesMixin(_Base):
                 "users": list(users.keys()) if users else [],
             }
             self.log_action("get_config", params, result)
-            return result
+            return KubeconfigView.from_upstream(result)
         except Exception as e:
             self.log_action("get_config", params, error=e)
             raise RuntimeError("Failed to get config") from e
@@ -833,7 +837,7 @@ class ClusterNodesMixin(_Base):
             self.log_action("get_api_server_info", params, error=e)
             raise RuntimeError("Failed to get API server info") from e
 
-    def validate_kubeconfig(self) -> dict:
+    def validate_kubeconfig(self) -> KubeconfigValidationView:
         """Validate kubeconfig."""
         params: dict[str, Any] = {}
         try:
@@ -841,16 +845,14 @@ class ClusterNodesMixin(_Base):
 
             config.load_kube_config()
 
-            result = {
-                "status": "valid",
-                "context": (
-                    config.list_kube_config_contexts()[0]
-                    if config.list_kube_config_contexts()
-                    else None
-                ),
-            }
-            self.log_action("validate_kubeconfig", params, result)
+            current_context = config.list_kube_config_contexts()[1]
+            result = KubeconfigValidationView.from_upstream(
+                status="valid", current_context=current_context, error=None
+            )
+            self.log_action("validate_kubeconfig", params, result.model_dump())
             return result
         except Exception as e:
             self.log_action("validate_kubeconfig", params, error=e)
-            return {"status": "invalid", "error": "Operation failed"}
+            return KubeconfigValidationView.from_upstream(
+                status="invalid", current_context=None, error="Operation failed"
+            )

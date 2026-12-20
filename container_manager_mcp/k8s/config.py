@@ -3,6 +3,25 @@
 from typing import TYPE_CHECKING, Any
 
 import container_manager_mcp.k8s_manager as _km
+from container_manager_mcp.output_views import (
+    AnnotateResourceView,
+    ConfigMapComparisonView,
+    CrdDescriptionView,
+    K8sConfigMapListView,
+    K8sCrdListView,
+    K8sCustomResourceListView,
+    K8sEventListView,
+    K8sFieldSelectorListView,
+    K8sNamespaceListView,
+    K8sResourceEventListView,
+    K8sSecretListView,
+    LabelResourceView,
+    PodLogView,
+    ResourceVersionView,
+    ResourceVersionWaitView,
+    ResourceWatchView,
+    SecretStateHashView,
+)
 
 _DEFAULT_OBJECT_TYPE = "Opaque"
 
@@ -42,7 +61,7 @@ class ConfigMixin(_Base):
         "json": "application/json-patch+json",
     }
 
-    def list_configmaps(self, namespace: str | None = None) -> list[dict]:
+    def list_configmaps(self, namespace: str | None = None) -> K8sConfigMapListView:
         """List all ConfigMaps."""
         params = {"namespace": namespace}
         try:
@@ -58,7 +77,7 @@ class ConfigMixin(_Base):
                 for cm in configmaps
             ]
             self.log_action("list_configmaps", params, {"count": len(result)})
-            return result
+            return K8sConfigMapListView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("list_configmaps", params, error=e)
             raise RuntimeError("Failed to list configmaps") from e
@@ -100,7 +119,7 @@ class ConfigMixin(_Base):
             self.log_action("create_configmap", params, error=e)
             raise RuntimeError("Failed to create configmap") from e
 
-    def list_secrets(self, namespace: str | None = None) -> list[dict]:
+    def list_secrets(self, namespace: str | None = None) -> K8sSecretListView:
         """List all Secrets (metadata only, no data values)."""
         params = {"namespace": namespace}
         try:
@@ -116,7 +135,7 @@ class ConfigMixin(_Base):
                 for secret in secrets
             ]
             self.log_action("list_secrets", params, {"count": len(result)})
-            return result
+            return K8sSecretListView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("list_secrets", params, error=e)
             raise RuntimeError("Failed to list secrets") from e
@@ -153,7 +172,7 @@ class ConfigMixin(_Base):
             self.log_action("create_secret", params, error=e)
             raise RuntimeError("Failed to create secret") from e
 
-    def list_namespaces(self) -> list[dict]:
+    def list_namespaces(self) -> K8sNamespaceListView:
         """List all namespaces."""
         params: dict[str, Any] = {}
         try:
@@ -168,7 +187,7 @@ class ConfigMixin(_Base):
                 for ns in namespaces
             ]
             self.log_action("list_namespaces", params, {"count": len(result)})
-            return result
+            return K8sNamespaceListView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("list_namespaces", params, error=e)
             raise RuntimeError("Failed to list namespaces") from e
@@ -179,7 +198,7 @@ class ConfigMixin(_Base):
         field_selector: str | None = None,
         all_namespaces: bool = False,
         limit: int = 500,
-    ) -> list[dict]:
+    ) -> K8sEventListView:
         """List events newest first, in a namespace or in every namespace."""
         params = {
             "namespace": namespace,
@@ -217,12 +236,12 @@ class ConfigMixin(_Base):
             )
             result = result[: max(1, limit)]
             self.log_action("list_events", params, {"count": len(result)})
-            return result
+            return K8sEventListView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("list_events", params, error=e)
             raise RuntimeError("Failed to list events") from e
 
-    def list_crds(self) -> list[dict]:
+    def list_crds(self) -> K8sCrdListView:
         """List Custom Resource Definitions."""
         params: dict[str, Any] = {}
         try:
@@ -242,22 +261,22 @@ class ConfigMixin(_Base):
                 for crd in crds
             ]
             self.log_action("list_crds", params, {"count": len(result)})
-            return result
+            return K8sCrdListView.from_upstream(result)
         except ImportError:
             raise RuntimeError("API extensions client not available") from None
         except _km.ApiException as e:
             self.log_action("list_crds", params, error=e)
             raise RuntimeError("Failed to list CRDs") from e
 
-    def describe_crd(self, crd_name: str) -> dict:
+    def describe_crd(self, crd_name: str) -> CrdDescriptionView:
         """Get detailed CRD information."""
         params = {"crd_name": crd_name}
         try:
             apiext = self.apiextensions
             crd = apiext.read_custom_resource_definition(crd_name)
             result = crd.to_dict()
-            self.log_action("describe_crd", params, {"name": crd_name})
-            return result
+            self.log_action("describe_crd", params, result)
+            return CrdDescriptionView.from_upstream(result)
         except ImportError:
             raise RuntimeError("API extensions client not available") from None
         except _km.ApiException as e:
@@ -266,7 +285,7 @@ class ConfigMixin(_Base):
 
     def list_custom_resources(
         self, group: str, version: str, plural: str, namespace: str | None = None
-    ) -> list[dict]:
+    ) -> K8sCustomResourceListView:
         """List custom resources for a given CRD."""
         params = {
             "group": group,
@@ -300,7 +319,7 @@ class ConfigMixin(_Base):
                 for item in items
             ]
             self.log_action("list_custom_resources", params, {"count": len(result)})
-            return result
+            return K8sCustomResourceListView.from_upstream(result)
         except ImportError:
             raise RuntimeError("Dynamic client not available") from None
         except Exception as e:
@@ -391,7 +410,7 @@ class ConfigMixin(_Base):
         name: str,
         namespace: str | None = None,
         labels: dict | None = None,
-    ) -> dict:
+    ) -> LabelResourceView:
         """Label a Kubernetes resource (table-driven via patch_resource)."""
         params = {
             "resource_type": resource_type,
@@ -412,7 +431,7 @@ class ConfigMixin(_Base):
             "labels_added": list(labels or {}),
         }
         self.log_action("label_resource", params, result)
-        return result
+        return LabelResourceView.from_upstream(result)
 
     def annotate_resource(
         self,
@@ -420,7 +439,7 @@ class ConfigMixin(_Base):
         name: str,
         namespace: str | None = None,
         annotations: dict | None = None,
-    ) -> dict:
+    ) -> AnnotateResourceView:
         """Annotate a Kubernetes resource (table-driven via patch_resource)."""
         params = {
             "resource_type": resource_type,
@@ -441,7 +460,7 @@ class ConfigMixin(_Base):
             "annotations_added": list(annotations or {}),
         }
         self.log_action("annotate_resource", params, result)
-        return result
+        return AnnotateResourceView.from_upstream(result)
 
     def create_namespace(self, name: str) -> dict:
         """Create a namespace."""
@@ -475,7 +494,7 @@ class ConfigMixin(_Base):
 
     def compare_configmap_state(
         self, name: str, namespace: str, expected_data: dict
-    ) -> dict:
+    ) -> ConfigMapComparisonView:
         """Compare ConfigMap state with expected data."""
         params = {"name": name, "namespace": namespace, "expected_data": expected_data}
         try:
@@ -510,7 +529,7 @@ class ConfigMixin(_Base):
                 "difference_count": len(differences),
             }
             self.log_action("compare_configmap_state", params, result)
-            return result
+            return ConfigMapComparisonView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("compare_configmap_state", params, error=e)
             raise RuntimeError("Failed to compare ConfigMap state") from e
@@ -553,7 +572,7 @@ class ConfigMixin(_Base):
             self.log_action("sync_configmap_from_file", params, error=e)
             raise RuntimeError("Failed to sync ConfigMap from file") from e
 
-    def get_secret_state_hash(self, name: str, namespace: str) -> dict:
+    def get_secret_state_hash(self, name: str, namespace: str) -> SecretStateHashView:
         """Get hash of Secret state for comparison."""
         params = {"name": name, "namespace": namespace}
         try:
@@ -576,14 +595,14 @@ class ConfigMixin(_Base):
                 "resource_version": secret.metadata.resource_version,
             }
             self.log_action("get_secret_state_hash", params, result)
-            return result
+            return SecretStateHashView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("get_secret_state_hash", params, error=e)
             raise RuntimeError("Failed to get Secret state hash") from e
 
     def track_resource_version(
         self, resource_type: str, name: str, namespace: str | None = None
-    ) -> dict:
+    ) -> ResourceVersionView:
         """Track resource version for a resource."""
         params = {"resource_type": resource_type, "name": name, "namespace": namespace}
         try:
@@ -616,7 +635,7 @@ class ConfigMixin(_Base):
                 "uid": resource.metadata.uid,
             }
             self.log_action("track_resource_version", params, result)
-            return result
+            return ResourceVersionView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("track_resource_version", params, error=e)
             raise RuntimeError("Failed to track resource version") from e
@@ -628,7 +647,7 @@ class ConfigMixin(_Base):
         namespace: str,
         target_version: str,
         timeout: int = 60,
-    ) -> dict:
+    ) -> ResourceVersionWaitView:
         """Wait for resource to reach a specific version."""
         params = {
             "resource_type": resource_type,
@@ -645,31 +664,35 @@ class ConfigMixin(_Base):
                 version_info = self.track_resource_version(
                     resource_type, name, namespace
                 )
-                if version_info["resource_version"] == target_version:
-                    return {
-                        "resource_type": resource_type,
-                        "name": name,
-                        "namespace": namespace,
-                        "target_version": target_version,
-                        "current_version": version_info["resource_version"],
-                        "status": "reached",
-                    }
+                if version_info.resource_version == target_version:
+                    return ResourceVersionWaitView.from_upstream(
+                        {
+                            "resource_type": resource_type,
+                            "name": name,
+                            "namespace": namespace,
+                            "target_version": target_version,
+                            "current_version": version_info.resource_version,
+                            "status": "reached",
+                        }
+                    )
                 time.sleep(1)
 
-            return {
-                "resource_type": resource_type,
-                "name": name,
-                "namespace": namespace,
-                "target_version": target_version,
-                "status": "timeout",
-            }
+            return ResourceVersionWaitView.from_upstream(
+                {
+                    "resource_type": resource_type,
+                    "name": name,
+                    "namespace": namespace,
+                    "target_version": target_version,
+                    "status": "timeout",
+                }
+            )
         except Exception as e:
             self.log_action("wait_for_resource_version", params, error=e)
             raise RuntimeError("Failed to wait for resource version") from e
 
     def watch_resource(
         self, resource_type: str, name: str, namespace: str | None = None
-    ) -> dict:
+    ) -> ResourceWatchView:
         """Watch a specific resource for changes."""
         params = {"resource_type": resource_type, "name": name, "namespace": namespace}
         try:
@@ -718,14 +741,14 @@ class ConfigMixin(_Base):
                 "event_count": len(events),
             }
             self.log_action("watch_resource", params, result)
-            return result
+            return ResourceWatchView.from_upstream(result)
         except Exception as e:
             self.log_action("watch_resource", params, error=e)
             raise RuntimeError("Failed to watch resource") from e
 
     def stream_pod_logs(
         self, pod_name: str, namespace: str, tail_lines: int = 100
-    ) -> dict:
+    ) -> PodLogView:
         """Stream pod logs."""
         params = {
             "pod_name": pod_name,
@@ -745,14 +768,14 @@ class ConfigMixin(_Base):
                 "log_length": len(logs),
             }
             self.log_action("stream_pod_logs", params, result)
-            return result
+            return PodLogView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("stream_pod_logs", params, error=e)
             raise RuntimeError("Failed to stream pod logs") from e
 
     def get_resource_events(
         self, resource_type: str, name: str, namespace: str | None = None
-    ) -> list[dict]:
+    ) -> K8sResourceEventListView:
         """Get events for a specific resource."""
         params = {"resource_type": resource_type, "name": name, "namespace": namespace}
         try:
@@ -783,14 +806,14 @@ class ConfigMixin(_Base):
                 "event_count": len(resource_events),
             }
             self.log_action("get_resource_events", params, result)
-            return resource_events
+            return K8sResourceEventListView.from_upstream(resource_events)
         except _km.ApiException as e:
             self.log_action("get_resource_events", params, error=e)
             raise RuntimeError("Failed to get resource events") from e
 
     def list_field_selector(
         self, resource_type: str, field_selector: str, namespace: str | None = None
-    ) -> list[dict]:
+    ) -> K8sFieldSelectorListView:
         """List resources using field selector."""
         params = {
             "resource_type": resource_type,
@@ -817,7 +840,7 @@ class ConfigMixin(_Base):
             ]
 
             self.log_action("list_field_selector", params, {"count": len(result)})
-            return result
+            return K8sFieldSelectorListView.from_upstream(result)
         except _km.ApiException as e:
             self.log_action("list_field_selector", params, error=e)
             raise RuntimeError("Failed to list with field selector") from e

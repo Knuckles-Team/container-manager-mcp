@@ -13,6 +13,7 @@ from typing import Any, Literal
 from fastmcp import Context, FastMCP
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import destructive_actions
 
 from container_manager_mcp.container_manager import create_manager
 from container_manager_mcp.mcp_server import ctx_log
@@ -276,6 +277,9 @@ _GROUP_PARAM_NAMES: dict[str, tuple[str, ...]] = {
 
 
 def register_k8snetworking_tools(mcp: FastMCP):
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- create/delete_k8s_service are
+    # writes under the fleet arbiter's name-token rule; the SDK-native
+    # declaration flows through the split into the served destructiveHint.
     @mcp.tool(
         annotations={
             "title": "Kubernetes Networking Operations",
@@ -286,6 +290,7 @@ def register_k8snetworking_tools(mcp: FastMCP):
         },
         tags={"kubernetes", "networking"},
     )
+    @destructive_actions("create_k8s_service", "delete_k8s_service")
     async def cm_k8s_networking(
         action: Literal[
             # Ingress
@@ -369,6 +374,10 @@ def register_k8snetworking_tools(mcp: FastMCP):
         manager_type: str | None = Field(
             default=None,
             description="Container manager: kubernetes (default: auto-detect)",
+        ),
+        confirm: bool = Field(
+            default=False,
+            description="Confirm a destructive action without elicitation.",
         ),
         ctx: Context | None = None,
     ) -> dict | list | str:

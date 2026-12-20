@@ -1272,6 +1272,7 @@ def test_cm_k8s_workloads_scale_replicaset_dispatches_to_scale_replica_set():
             name="name_val",
             spec={"spec_k": "spec_v"},
             replicas=7,
+            confirm=True,
             ctx=None,
         )
     )
@@ -1286,6 +1287,7 @@ def test_cm_k8s_workloads_scale_replicaset_guard_0_returns_error_without_calling
             action="scale_replicaset",
             name=None,
             replicas=None,
+            confirm=True,
             ctx=None,
         )
     )

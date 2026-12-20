@@ -97,7 +97,9 @@ def test_pods_and_events_list_every_namespace():
     manager.core.list_pod_for_all_namespaces.return_value = NS(items=[])
     manager.core.list_event_for_all_namespaces.return_value = NS(items=[])
     assert manager.list_pods(all_namespaces=True) == []
-    assert manager.list_events(all_namespaces=True) == []
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028.1 -- list_events returns the
+    # closed K8sEventListView wrapper, so the allowlisted shape is .items.
+    assert manager.list_events(all_namespaces=True).items == []
     manager.core.list_pod_for_all_namespaces.assert_called_once()
     manager.core.list_event_for_all_namespaces.assert_called_once()
     manager.core.list_namespaced_pod.assert_not_called()

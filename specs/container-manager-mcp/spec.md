@@ -89,3 +89,28 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 | FR-006 | `CONN-CONTAINER-MANAGER-MCP-R008` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
 | FR-007 | `CONN-CONTAINER-MANAGER-MCP-R006` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
 | FR-008 | `CONN-CONTAINER-MANAGER-MCP-R007` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The container-manager-mcp connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read; the same joins are specified for the content spec in [connector-content/spec.md](../connector-content/spec.md).
+
+### CQ-1 Which served container volume records do the fleet's storage container queries cover?
+
+- Join keys: the served container volume identity to the storage container catalog it rolls up onto.
+- OWL: :ContainerVolume rdfs:subClassOf core:StorageContainer.
+- SHACL: every served container volume resolves to its declared core:StorageContainer parent.
+- UQL: SELECT ?x WHERE { ?x a container:ContainerVolume }.
+
+### CQ-2 Which served container network records do the fleet's resource group queries cover?
+
+- Join keys: the served container network identity to the resource group catalog it rolls up onto.
+- OWL: :ContainerNetwork rdfs:subClassOf core:ResourceGroup.
+- SHACL: every served container network resolves to its declared core:ResourceGroup parent.
+- UQL: SELECT ?x WHERE { ?x a container:ContainerNetwork }.
+
+### CQ-3 Which served swarm node records do the fleet's infrastructure host queries cover?
+
+- Join keys: the served swarm node identity to the infrastructure host catalog it rolls up onto.
+- OWL: :SwarmNode rdfs:subClassOf core:InfrastructureHost.
+- SHACL: every served swarm node resolves to its declared core:InfrastructureHost parent.
+- UQL: SELECT ?x WHERE { ?x a container:SwarmNode }.

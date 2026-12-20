@@ -40,3 +40,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T034 [US1] CONN-CONTAINER-MANAGER-MCP-R025.4 Hot-path proof: the served actions return the schema.
 - [x] T035 [US1] CONN-CONTAINER-MANAGER-MCP-R026 Pull accepts a digest.
 - [ ] T036 [US1] CONN-CONTAINER-MANAGER-MCP-R027 Fire the held re-pin when the trigger release lands: re-lock within the declared ranges (no source change), commit the re-locked `uv.lock`, and add `tests/test_dependency_repin.py::test_lock_records_the_released_versions` (planned); the row refuses the re-pin until medulla 3.3.6 is on PyPI and the matching tunnel-manager release exists.
+- [x] T037 [US1] CONN-CONTAINER-MANAGER-MCP-R028.1 Closed named output models: output_views.py holds the 20 allowlist models (pydantic wrappers and TypedDict item views), the manager methods return them, and tool_effects serves each schema as the tool output_schema.
+- [x] T038 [US1] CONN-CONTAINER-MANAGER-MCP-R028.2 Value-bearing tools are destructive: the tool_effects table declares them and k8s_create_service_account_token / k8s_delete_service_account_token carry their explicit declaration.

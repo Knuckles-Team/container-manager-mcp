@@ -27,6 +27,7 @@ from container_manager_mcp.models import (
     NetworkInfo,
     VolumeInfo,
 )
+from container_manager_mcp.output_views import DockerConfigListView
 from container_manager_mcp.platform_compat import (
     current_uid,
     docker_environment,
@@ -2045,7 +2046,7 @@ class DockerManager(ContainerManagerBase):
             self.log_action("docker_config_create", params, error=e)
             raise RuntimeError("Failed to create config") from e
 
-    def docker_config_list(self) -> list[dict]:
+    def docker_config_list(self) -> DockerConfigListView:
         """List swarm configs (real ``configs.list``)."""
         params: dict[str, Any] = {}
         try:
@@ -2060,7 +2061,7 @@ class DockerManager(ContainerManagerBase):
                     }
                 )
             self.log_action("docker_config_list", params, {"count": len(result)})
-            return result
+            return DockerConfigListView.from_upstream(result)
         except Exception as e:
             self.log_action("docker_config_list", params, error=e)
             raise RuntimeError("Failed to list configs") from e

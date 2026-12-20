@@ -434,11 +434,14 @@ def _probe_kubernetes_context(ctx_value: str | None) -> list[dict]:
 
     try:
         validation = manager.validate_kubeconfig()
-        if (
-            isinstance(validation, dict)
-            and validation.get("status")
-            and validation["status"] != "valid"
-        ):
+        # The manager returns the closed KubeconfigValidationView model; fakes
+        # in tests still return the plain dict, so accept both shapes.
+        reported_status = (
+            validation.get("status")
+            if isinstance(validation, dict)
+            else getattr(validation, "status", None)
+        )
+        if reported_status and reported_status != "valid":
             checks.append(
                 _check(
                     "kubeconfig valid",

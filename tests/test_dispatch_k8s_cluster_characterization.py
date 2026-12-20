@@ -105,6 +105,7 @@ def test_cm_k8s_cluster_save_context_dispatches_to_save_kube_context_without_cre
                 overwrite=False,
                 use=False,
                 validate=True,
+                confirm=True,
                 ctx=None,
             )
         )
@@ -152,6 +153,7 @@ def test_cm_k8s_cluster_save_context_exception_is_caught_and_formatted():
             tool(
                 action="save_context",
                 context_name="ctx1",
+                confirm=True,
                 ctx=None,
             )
         )

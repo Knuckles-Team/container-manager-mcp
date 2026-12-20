@@ -521,8 +521,8 @@ class ObservabilityMixin(_Base):
                 "namespace": namespace,
                 "phase": pod.status.phase if pod.status else None,
                 "conditions": pod.status.conditions if pod.status else [],
-                "events": events,
-                "logs_sample": logs["logs"][:500] if logs else "",
+                "events": events.model_dump(),
+                "logs_sample": logs.logs[:500] if logs else "",
                 "restart_count": (
                     sum(c.restart_count for c in pod.status.container_statuses if c)
                     if pod.status
