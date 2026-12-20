@@ -1,0 +1,4 @@
+CONN-CONTAINER-MANAGER-MCP-R028: SPECIFIED ['tests/test_tool_effects.py:479', 'tests/test_tool_effects.py:480', 'tests/test_tool_effects.py:509', 'tests/test_tool_effects.py:510']
+CONN-CONTAINER-MANAGER-MCP-R028.1: SPECIFIED ['tests/test_tool_effects.py:528', 'tests/test_tool_effects.py:529']
+CONN-CONTAINER-MANAGER-MCP-R028.2: SPECIFIED ['tests/test_tool_effects.py:783', 'tests/test_tool_effects.py:784']
+3 NOT VERIFIED

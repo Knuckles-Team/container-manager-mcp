@@ -1,0 +1,5 @@
+FAIL CONN-CONTAINER-MANAGER-MCP-R028 test_served_surface_matches_the_declared_effect_table: ASSERT is not a verbatim line of the test body
+FAIL CONN-CONTAINER-MANAGER-MCP-R028 test_action_routed_tools_declare_their_destructive_actions: ASSERT is not a verbatim line of the test body
+FAIL CONN-CONTAINER-MANAGER-MCP-R028.1 test_closed_output_models_drop_fields_outside_the_allowlist: ASSERT is not a verbatim line of the test body
+FAIL CONN-CONTAINER-MANAGER-MCP-R028.2 test_value_bearing_tools_are_declared_destructive: ASSERT is not a verbatim line of the test body
+bindings: 4 checked, 4 failed
