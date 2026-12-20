@@ -40,7 +40,9 @@ def _canonical_digest() -> str:
     digest = hashlib.sha256()
     for name in SCENE_FILES:
         data = json.loads((ROOT / "docs/video" / name).read_text(encoding="utf-8"))
-        digest.update(json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+        digest.update(
+            json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        )
     return digest.hexdigest()
 
 
@@ -88,6 +90,9 @@ def test_the_scene_content_digest_matches_the_sources() -> None:
 
 def test_the_readme_links_the_video_by_release_asset_url() -> None:
     text = README.read_text(encoding="utf-8")
-    assert "github.com/Knuckles-Team/container-manager-mcp/releases/download/video-" in text
+    assert (
+        "github.com/Knuckles-Team/container-manager-mcp/releases/download/video-"
+        in text
+    )
     assert "final.mp4" in text
     assert "poster.png" in text
