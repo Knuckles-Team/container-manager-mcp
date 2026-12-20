@@ -1,6 +1,7 @@
 """Enumeration tests for the declared tool-effect mechanism (R028 family).
 
-Row: CONN-CONTAINER-MANAGER-MCP-R028
+Rows: CONN-CONTAINER-MANAGER-MCP-R028, CONN-CONTAINER-MANAGER-MCP-R028.1,
+CONN-CONTAINER-MANAGER-MCP-R028.2.
 
 The effect table below is written out explicitly in this file: an
 independent second source for the served surface. The production table

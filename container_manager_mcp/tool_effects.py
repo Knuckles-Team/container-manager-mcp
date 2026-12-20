@@ -1,6 +1,7 @@
-"""The one declared mechanism for served tool effects (R028).
+"""The one declared mechanism for served tool effects (R028 family).
 
-Row: CONN-CONTAINER-MANAGER-MCP-R028
+Rows: CONN-CONTAINER-MANAGER-MCP-R028, CONN-CONTAINER-MANAGER-MCP-R028.1,
+CONN-CONTAINER-MANAGER-MCP-R028.2.
 
 One explicit tool-name to effect table over ALL served tools, applied at
 import time: every manager method whose served tool is table-destructive
