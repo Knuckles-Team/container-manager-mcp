@@ -21,6 +21,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastmcp import Client
 from mcp.shared.exceptions import MCPError
+from scion_sdk.connector import build_server
 from scion_sdk.mcp.destructive import (
     declared_destructive_actions,
     is_declared_destructive,
@@ -64,6 +65,7 @@ from container_manager_mcp.tool_effects import (
     CLOSED_MODELS,
     EFFECTS,
     enforce_tool_effects,
+    tool_only_schema,
 )
 
 TEST_LOCAL_EFFECTS: dict[str, str] = {
@@ -551,7 +553,7 @@ def test_closed_output_models_drop_fields_outside_the_allowlist():
     served = _served_surface()
     forbidden = ("secret", "token", "password", "credential", "api_key", "passwd")
     for tool_name, schema in CLOSED_MODELS.items():
-        assert served[tool_name].output_schema == schema, tool_name
+        assert served[tool_name].output_schema == tool_only_schema(schema), tool_name
         props = schema.get("properties") or schema.get("$defs")
         assert props, tool_name
         assert schema.get("additionalProperties") is not True, tool_name
@@ -942,3 +944,19 @@ def test_a_described_object_drops_its_applied_manifest():
     assert KubernetesManager._annotations(described) == {"team": "a"}
     described.metadata.annotations = None
     assert KubernetesManager._annotations(described) == {}
+
+
+# spec: CONN-CONTAINER-MANAGER-MCP-R028.1
+def test_every_data_resource_has_an_ontology_class():
+    """A resource without a class would make the connector pack unbuildable."""
+
+    async def read():
+        server = build_server("container_manager_mcp", command_args=[])[1]
+        async with Client(server) as client:
+            return await client.read_resource("connector://resources")
+
+    document = json.loads(asyncio.run(read())[0].text)
+    unmapped = [
+        item["name"] for item in document["descriptors"] if not item["ontology_class"]
+    ]
+    assert unmapped == []

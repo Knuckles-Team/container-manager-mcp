@@ -467,6 +467,28 @@ CLOSED_MODELS: dict[str, dict[str, Any]] = {
 }
 
 
+#: Field names from which the SDK recognises a record.
+_RECORD_KEYS = frozenset({"id", "key", "name", "number", "slug", "uuid"})
+
+
+def tool_only_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """The same schema, not offered to the graph as a data resource.
+
+    The SDK turns every read whose schema describes keyed records into a data
+    resource, and refuses the connector pack when no ontology class matches.
+    A closed reply is for the caller; publishing its records to the graph is a
+    separate decision. ``allOf`` with one member means the same to a client and
+    keeps the read out of that derivation.
+    """
+    properties = {
+        name: {"allOf": [value]}
+        if value.get("type") == "array" or name in _RECORD_KEYS or name.endswith("_id")
+        else value
+        for name, value in schema["properties"].items()
+    }
+    return {**schema, "properties": properties}
+
+
 def _declare_manager_methods() -> None:
     """Declare every manager method whose served tool is table-destructive.
 
@@ -510,7 +532,7 @@ def enforce_tool_effects(mcp: Any) -> None:
         annotations.read_only_hint = not destructive
         annotations.destructive_hint = destructive
         if name in CLOSED_MODELS:
-            tool.output_schema = CLOSED_MODELS[name]
+            tool.output_schema = tool_only_schema(CLOSED_MODELS[name])
         elif (tool.output_schema or {}).get("x-fastmcp-wrap-result"):
             # A union return hint yields one ``result`` field of any shape.
             # That describes nothing, so serve no schema, as the SDK does for
