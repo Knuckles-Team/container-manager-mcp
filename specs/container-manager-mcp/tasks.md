@@ -50,3 +50,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T043 [US1] CONN-CONTAINER-MANAGER-MCP-R038.3 add the leave on top of the honest drain; bind `tests/test_node_join.py::test_a_left_pod_blocks_the_leave_until_a_person_names_it` (planned).
 - [ ] T044 [US1] CONN-CONTAINER-MANAGER-MCP-R038.4 declare the join and leave actions; bind `tests/test_tool_effects.py::test_the_join_and_leave_actions_are_destructive` (planned).
 - [ ] T045 [US1] CONN-CONTAINER-MANAGER-MCP-R038.5 prove the join through the served tool; bind `tests/integration/test_node_join_hot_path.py::test_a_worker_joins_once_and_leaves` (planned).
+- [ ] T047 [US1] CONN-CONTAINER-MANAGER-MCP-R030 A heal restart returns a receipt and keeps the image digest.
+- [ ] T048 [US1] CONN-CONTAINER-MANAGER-MCP-R031 Rollout status returns the verify facts within a wait bound below the transport limit.
+- [ ] T049 [US1] CONN-CONTAINER-MANAGER-MCP-R032 Rollback targets only a recorded revision and needs an approval proof.
+- [ ] T050 [US1] CONN-CONTAINER-MANAGER-MCP-R033 A heal touches one declared workload and spares data-bearing workloads without approval, with or without a case id.
+- [ ] T051 [US1] CONN-CONTAINER-MANAGER-MCP-R034 Each rollout action declares an effect class from the SDK closed set.
+- [ ] T052 [US1] CONN-CONTAINER-MANAGER-MCP-R035 A retried heal never acts twice, across a connector restart.
+- [ ] T053 [US1] CONN-CONTAINER-MANAGER-MCP-R036 A failed CronJob reruns once, idempotent by key.
