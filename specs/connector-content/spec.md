@@ -8,7 +8,7 @@ Owner: container-manager-mcp. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R071`, `S
 
 The `container-manager-mcp` server serves its packaged skills, prompts and ontology to any client, with no wiring of its own.
 
-## Why a new spec
+## Overlap check
 
 The specs of this repository were read; none owns this capability. This spec states it for this connector only.
 
@@ -41,6 +41,7 @@ The `container-manager-mcp` server serves its packaged skills, prompts and ontol
 - **FR-003**: Add access contracts for pods, containers and images. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003`.
 - **FR-004**: Serve sandbox_provision from the container runtime. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004`.
 - **FR-005**: Serve desktop actions from the gui-sandbox container. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005`.
+- **FR-006**: The platform-reliability agent has the condensed cluster tool. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015`.
 
 ## Success Criteria
 
@@ -49,6 +50,7 @@ The `container-manager-mcp` server serves its packaged skills, prompts and ontol
 - **SC-003**: Add access contracts for pods, containers and images. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003`.
 - **SC-004**: Serve sandbox_provision from the container runtime. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004`.
 - **SC-005**: Serve desktop actions from the gui-sandbox container. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005`.
+- **SC-006**: Each tool of the platform-reliability prompt is served. Rows: `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015`.
 
 ## Assumptions
 
@@ -64,6 +66,7 @@ The `container-manager-mcp` server serves its packaged skills, prompts and ontol
 | FR-003 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 

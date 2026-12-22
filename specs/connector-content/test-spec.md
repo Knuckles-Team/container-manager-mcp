@@ -16,9 +16,11 @@ Governing spec: [spec.md](spec.md).
 ## Row test entries
 
 - `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006`: `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical` (planned): the served surface reads byte-identical through the declaration module alone and through the aggregator's reachable modules.
+- `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015`: `tests/test_prompt_tools.py::test_the_reliability_prompt_lists_the_join_tool_and_only_served_tools` (planned): the prompt lists `cm_swarm_operations`, each listed tool is served, and the three actions need an approval.
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006` | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006` (a malformed aggregator re-export refuses at the reader, naming the module and the line). | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006` (the reader follows the aggregator's in-package imports; without the reachable modules it reads nothing rather than a partial surface). | n/a: the audit reads the package offline and holds no shared state. | n/a: the audit reads every reachable module in one run and reports all gaps at once. | n/a: the read is deterministic over the package content. | n/a: the read sets no limit and walks the package only. | n/a: the audit reads the package and holds no credentials. | n/a: the re-export is a module shape inside the package; a rollback restores the single-module declaration file. |
+| `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015` | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015` (a listed tool that is not served fails the test) | n/a: the prompt is packaged data | n/a: the prompt is read only | n/a: the file is packaged whole or not at all | n/a: static data | n/a: no wait | `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015` (each action that changes something needs an approval) | n/a: an additive change of one packaged file |

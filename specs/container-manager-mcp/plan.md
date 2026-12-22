@@ -110,3 +110,4 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Cross-repo seams
 
 - `CONN-CONTAINER-MANAGER-MCP-R025.1` consumes the observer helper of `SCION-CENTRALIZED-CAPABILITIES-R057.1`. Contract: `contracts/machine-observer.md`.
+- `CONN-CONTAINER-MANAGER-MCP-R038.1`, `CONN-CONTAINER-MANAGER-MCP-R038.2` and `CONN-CONTAINER-MANAGER-MCP-R038.3` provide the worker join that a row of arbora that lands next consumes. `CONN-CONTAINER-MANAGER-MCP-R038.1` consumes `CONN-OPENBAO-MCP-DATA-PLATFORM-OPERATIONS-R001.2`. Contract: `contracts/worker-join.md`.

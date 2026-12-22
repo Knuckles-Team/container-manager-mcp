@@ -43,3 +43,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T037 [US1] CONN-CONTAINER-MANAGER-MCP-R028.1 Closed named output models: output_views.py holds the 20 allowlist models (pydantic wrappers and TypedDict item views), the manager methods return them, and tool_effects serves each schema as the tool output_schema.
 - [x] T038 [US1] CONN-CONTAINER-MANAGER-MCP-R028.2 Value-bearing tools are destructive: the tool_effects table declares them and k8s_create_service_account_token / k8s_delete_service_account_token carry their explicit declaration.
 - [x] T039 [US1] CONN-CONTAINER-MANAGER-MCP-R028.3 Drain a node through the eviction API and report every pod that did not leave.
+- [ ] T046 [US1] CONN-CONTAINER-MANAGER-MCP-R037 A partition report states what two stacks on one host share: add the read method `partition_report` to `cm_system_operations`, the `PartitionReport` type in `container_manager_mcp/partition.py` and `tests/test_partition_report.py` (planned).
+- [ ] T040 [US1] CONN-CONTAINER-MANAGER-MCP-R038 Deliver the worker join through its children.
+- [ ] T041 [US1] CONN-CONTAINER-MANAGER-MCP-R038.1 open a worker join; bind `tests/test_node_join.py::test_open_gives_one_worker_join_and_no_token` (planned).
+- [ ] T042 [US1] CONN-CONTAINER-MANAGER-MCP-R038.2 close a worker join; bind `tests/test_node_join.py::test_close_ends_the_credential_for_a_ready_and_a_late_node` (planned).
+- [ ] T043 [US1] CONN-CONTAINER-MANAGER-MCP-R038.3 add the leave on top of the honest drain; bind `tests/test_node_join.py::test_a_left_pod_blocks_the_leave_until_a_person_names_it` (planned).
+- [ ] T044 [US1] CONN-CONTAINER-MANAGER-MCP-R038.4 declare the join and leave actions; bind `tests/test_tool_effects.py::test_the_join_and_leave_actions_are_destructive` (planned).
+- [ ] T045 [US1] CONN-CONTAINER-MANAGER-MCP-R038.5 prove the join through the served tool; bind `tests/integration/test_node_join_hot_path.py::test_a_worker_joins_once_and_leaves` (planned).
