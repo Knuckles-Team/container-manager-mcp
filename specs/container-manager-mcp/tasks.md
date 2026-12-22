@@ -57,3 +57,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T051 [US1] CONN-CONTAINER-MANAGER-MCP-R034 Each rollout action declares an effect class from the SDK closed set.
 - [ ] T052 [US1] CONN-CONTAINER-MANAGER-MCP-R035 A retried heal never acts twice, across a connector restart.
 - [ ] T053 [US1] CONN-CONTAINER-MANAGER-MCP-R036 A failed CronJob reruns once, idempotent by key.
+- [ ] T054 [US1] CONN-CONTAINER-MANAGER-MCP-R039 Remove the invented tool.
+  - Files: `container_manager_mcp/connector_contracts.py`, new: `tests/test_swarm_tool_surface.py`.
+  - Outcome: The test must compare the served tools with the list and find no trace of the wrong name.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/test_swarm_tool_surface.py::test_every_served_swarm_action_is_declared -q`.
