@@ -324,6 +324,22 @@ def test_apply_manifest_server_side_applies_each_document():
         kwargs["field_manager"] == management.FIELD_MANAGER
         and kwargs["force_conflicts"]
     )
+    assert "dry_run" not in kwargs
+    assert [(o["applied"], o["dry_run"]) for o in out] == [(True, False)] * 2
+
+
+# spec: CONN-CONTAINER-MANAGER-MCP-R014
+@pytest.mark.spec("CONN-CONTAINER-MANAGER-MCP-R014")
+def test_a_dry_run_apply_says_nothing_was_applied():
+    manager = _manager()
+    resource = MagicMock(namespaced=True)
+    resource.server_side_apply.return_value = _obj({"metadata": {}})
+    manager._resource = MagicMock(return_value=resource)
+    [out] = manager.apply_manifest(
+        "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: a}\n", dry_run=True
+    )
+    assert resource.server_side_apply.call_args.kwargs["dry_run"] == "All"
+    assert (out["applied"], out["dry_run"]) == (False, True)
 
 
 def _served():
