@@ -240,7 +240,7 @@ class StorageMixin(_Base):
                 "spec": driver.spec,
                 "created": self._ts(driver.metadata.creation_timestamp),
                 "labels": driver.metadata.labels,
-                "annotations": driver.metadata.annotations,
+                "annotations": self._annotations(driver),
             }
             self.log_action("describe_csi_driver", params, result)
             return result

@@ -715,7 +715,7 @@ CONTRACTS = (
             ToolStep(
                 tool="docker_config_list",
                 params=("context",),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -812,7 +812,7 @@ CONTRACTS = (
             ToolStep(
                 tool="docker_config_list",
                 params=("context",),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -1676,6 +1676,8 @@ CONTRACTS = (
                     "node_name",
                     "force",
                     "grace_period_seconds",
+                    "delete_local_data",
+                    "timeout_seconds",
                     "confirm",
                     "context",
                 ),
@@ -1911,7 +1913,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_list_configmaps",
                 params=("namespace", "context"),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -1937,7 +1939,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_list_crds",
                 params=("context",),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -1950,7 +1952,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_list_custom_resources",
                 params=("group", "version", "plural", "namespace", "context"),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -1976,7 +1978,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_list_field_selector",
                 params=("resource_type", "field_selector", "namespace", "context"),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -1989,7 +1991,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_list_namespaces",
                 params=("context",),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -2022,7 +2024,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_list_secrets",
                 params=("namespace", "context"),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -3480,7 +3482,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_get_resource_events",
                 params=("resource_type", "name", "namespace", "context"),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -3512,7 +3514,7 @@ CONTRACTS = (
                     "limit",
                     "context",
                 ),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"
@@ -3557,7 +3559,7 @@ CONTRACTS = (
             ToolStep(
                 tool="k8s_get_resource_events",
                 params=("resource_type", "name", "namespace", "context"),
-                result=("result",),
+                result=("items", "count"),
                 refusals=(
                     Refusal(
                         "ACCESS_DENIED", "the credential lacks access to the operation"

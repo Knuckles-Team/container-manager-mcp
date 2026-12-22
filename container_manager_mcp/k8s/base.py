@@ -23,6 +23,20 @@ else:
 
 
 class _K8sBase(_Base):
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028.1
+    @staticmethod
+    def _annotations(resource: Any) -> dict[str, str]:
+        """An object's annotations without the copy of its whole manifest.
+
+        ``kubectl apply`` stores the applied manifest, environment values
+        included, in one annotation.
+        """
+        return {
+            key: value
+            for key, value in (resource.metadata.annotations or {}).items()
+            if key != "kubectl.kubernetes.io/last-applied-configuration"
+        }
+
     def __init__(
         self,
         context: str | None = None,
@@ -224,28 +238,6 @@ class _K8sBase(_Base):
             "platform": self._node_platform(info),
             "manager": role == "manager",
         }
-
-    def _drain_node(self, node_id: str) -> None:
-        """Evict non-mirror, non-daemonset pods from a cordoned node."""
-        field = f"spec.nodeName={node_id}"
-        pods = self.core.list_pod_for_all_namespaces(field_selector=field).items
-        for pod in pods:
-            owners = pod.metadata.owner_references or []
-            if any(o.kind == "DaemonSet" for o in owners):
-                continue
-            if (pod.metadata.annotations or {}).get("kubernetes.io/config.mirror"):
-                continue
-            eviction = _km.k8s_client.V1Eviction(
-                metadata=_km.k8s_client.V1ObjectMeta(
-                    name=pod.metadata.name, namespace=pod.metadata.namespace
-                )
-            )
-            try:
-                self.core.create_namespaced_pod_eviction(
-                    pod.metadata.name, pod.metadata.namespace, eviction
-                )
-            except _km.ApiException:
-                continue
 
     def _deployment_summary(self, dep) -> dict:
         spec = dep.spec

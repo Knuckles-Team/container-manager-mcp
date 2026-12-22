@@ -90,6 +90,12 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 | FR-007 | `CONN-CONTAINER-MANAGER-MCP-R006` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
 | FR-008 | `CONN-CONTAINER-MANAGER-MCP-R007` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
 
+## Overlap check
+
+- `portainer-agent` works through a Portainer server and its users, stacks and access rules. This connector talks to the Docker, Podman or Kubernetes engine itself and needs no such server.
+- `systems-manager` manages the operating system of a host, not the containers on it.
+- Neither can carry these operations, so this connector stays separate.
+
 ## Cross-connector use cases
 
 The container-manager-mcp connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read; the same joins are specified for the content spec in [connector-content/spec.md](../connector-content/spec.md).

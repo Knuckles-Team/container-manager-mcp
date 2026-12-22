@@ -278,7 +278,7 @@ _GROUP_PARAM_NAMES: dict[str, tuple[str, ...]] = {
 
 def register_k8snetworking_tools(mcp: FastMCP):
     # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- create/delete_k8s_service are
-    # writes under the fleet arbiter's name-token rule; the SDK-native
+    # writes under the effect table; the SDK-native
     # declaration flows through the split into the served destructiveHint.
     @mcp.tool(
         annotations={

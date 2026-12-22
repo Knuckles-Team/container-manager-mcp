@@ -11,9 +11,10 @@ from typing import Any, Literal
 from fastmcp import Context, FastMCP
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import destructive_actions
 
 from container_manager_mcp.container_manager import create_manager
-from container_manager_mcp.mcp_server import _confirm_or_refuse, ctx_log
+from container_manager_mcp.mcp_server import ctx_log
 
 _UNHANDLED = object()  # sentinel: this action doesn't belong to this dispatch group
 
@@ -371,6 +372,8 @@ def register_k8sworkloads_tools(mcp: FastMCP):
         },
         tags={"kubernetes", "workloads"},
     )
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028
+    @destructive_actions("scale_replicaset")
     async def cm_k8s_workloads(
         action: Literal[
             # Pods
@@ -483,17 +486,6 @@ def register_k8sworkloads_tools(mcp: FastMCP):
         ctx: Context | None = None,
     ) -> dict | list | str:
         """Manage Kubernetes workloads (pods, rollouts, strategies, statefulsets, daemonsets, replicasets, jobs, cronjobs)."""
-        # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- scale_replicaset is a
-        # semantic write the fleet arbiter's name-token rule classes as read,
-        # and the arbiter forbids serving a read-class tool destructive; the
-        # R007 confirm pattern gates it at runtime while the served effect
-        # follows the arbiter's table.
-        if action == "scale_replicaset":
-            refusal = await _confirm_or_refuse(
-                ctx, "scale replicasets", "scale_replicaset", confirm
-            )
-            if refusal is not None:
-                return refusal
         manager = create_manager(manager_type or "kubernetes")
         if ctx:
             ctx_log(ctx, logging.INFO, f"Executing cm_k8s_workloads: {action}")

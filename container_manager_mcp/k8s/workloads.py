@@ -1018,7 +1018,7 @@ class WorkloadsMixin(_Base):
                 "status": job.status,
                 "created": self._ts(job.metadata.creation_timestamp),
                 "labels": job.metadata.labels,
-                "annotations": job.metadata.annotations,
+                "annotations": self._annotations(job),
             }
             self.log_action("describe_job", params, result)
             return result
@@ -1080,7 +1080,7 @@ class WorkloadsMixin(_Base):
                 "status": cron_job.status,
                 "created": self._ts(cron_job.metadata.creation_timestamp),
                 "labels": cron_job.metadata.labels,
-                "annotations": cron_job.metadata.annotations,
+                "annotations": self._annotations(cron_job),
             }
             self.log_action("describe_cron_job", params, result)
             return result
@@ -1165,7 +1165,7 @@ class WorkloadsMixin(_Base):
                 "status": rs.status,
                 "created": self._ts(rs.metadata.creation_timestamp),
                 "labels": rs.metadata.labels,
-                "annotations": rs.metadata.annotations,
+                "annotations": self._annotations(rs),
             }
             self.log_action("describe_replica_set", params, result)
             return result

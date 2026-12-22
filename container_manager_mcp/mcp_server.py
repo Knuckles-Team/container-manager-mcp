@@ -1513,8 +1513,8 @@ def register_misc_tools(mcp: FastMCP):
     @mcp.tool(
         annotations={
             "title": "Ingest Container Inventory into Knowledge Graph",
-            "readOnlyHint": True,
-            "destructiveHint": False,
+            "readOnlyHint": False,
+            "destructiveHint": True,
             "idempotentHint": True,
             "openWorldHint": True,
         },
@@ -1578,12 +1578,9 @@ def register_misc_tools(mcp: FastMCP):
             )
 
         manager = create_manager(manager_type, host=host)
-        # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- cm_ingest_inventory writes
-        # knowledge-graph state; the arbiter's name-token rule classes it read
-        # and the arbiter forbids serving a read-class tool destructive, so the
-        # R007 confirm pattern gates it here -- after host resolution, whose
-        # typed identity refusal (row CONN-CONTAINER-MANAGER-MCP-R003) must
-        # reach the client first, and before any inventory is written.
+        # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- this tool writes to the graph.
+        # It asks after host resolution, whose typed identity refusal (row
+        # CONN-CONTAINER-MANAGER-MCP-R003) must reach the client first.
         refusal = await _confirm_or_refuse(
             ctx, "ingest container inventory", "cm_ingest_inventory", confirm
         )
@@ -1647,7 +1644,7 @@ def register_misc_tools(mcp: FastMCP):
                     ),
                     (
                         "namespaces",
-                        k8s_manager.list_namespaces,
+                        lambda: k8s_manager.list_namespaces().items,
                         kg_ingest.ingest_namespaces,
                         {},
                     ),

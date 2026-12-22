@@ -403,6 +403,8 @@ def test_cm_k8s_cluster_drain_node_dispatches_to_drain_node():
             affinity={"affinity_k": "affinity_v"},
             anti_affinity={"anti_affinity_k": "anti_affinity_v"},
             grace_period_seconds=7,
+            force=True,
+            delete_local_data=True,
             context_name="context_name_val",
             new_context_name="new_context_name_val",
             csr_name="csr_name_val",
@@ -433,7 +435,12 @@ def test_cm_k8s_cluster_drain_node_dispatches_to_drain_node():
         )
     )
     assert result == "SENTINEL_RESULT_drain_node"
-    manager.drain_node.assert_called_once_with("node_name_val", 7)
+    manager.drain_node.assert_called_once_with(
+        "node_name_val",
+        force=True,
+        grace_period_seconds=7,
+        delete_local_data=True,
+    )
 
 
 def test_cm_k8s_cluster_drain_node_guard_0_returns_error_without_calling_manager():
