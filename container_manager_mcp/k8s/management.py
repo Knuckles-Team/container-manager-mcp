@@ -240,6 +240,8 @@ class ManagementMixin(_Base):
 
         Namespaced documents without ``metadata.namespace`` go to ``namespace``.
         Returns one summary per document; object bodies are not echoed.
+        ``dry_run=True`` asks the API server to check the documents and store
+        nothing: each summary then answers ``applied: false``.
         """
         results = []
         for doc in _load_documents(manifest_yaml):
@@ -265,7 +267,8 @@ class ManagementMixin(_Base):
                     "namespace": metadata.get("namespace"),
                     "resource_version": applied_meta.get("resourceVersion"),
                     "dry_run": dry_run,
-                    "applied": True,
+                    # Row: CONN-CONTAINER-MANAGER-MCP-R014
+                    "applied": not dry_run,
                 }
             )
         self.log_action("apply_manifest", {"documents": len(results)}, results)
