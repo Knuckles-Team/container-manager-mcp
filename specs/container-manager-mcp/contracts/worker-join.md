@@ -1,8 +1,11 @@
 # Seam: a worker joins a cluster
 
 Provider: container-manager-mcp CONN-CONTAINER-MANAGER-MCP-R038.1
+Consumer: arbora ARBORA-DEPLOY-R612.3
 Provider: container-manager-mcp CONN-CONTAINER-MANAGER-MCP-R038.2
+Consumer: arbora ARBORA-DEPLOY-R612.3
 Provider: container-manager-mcp CONN-CONTAINER-MANAGER-MCP-R038.3
+Consumer: arbora ARBORA-DEPLOY-R612.3
 Provider: openbao-mcp CONN-OPENBAO-MCP-DATA-PLATFORM-OPERATIONS-R001.2
 Consumer: container-manager-mcp CONN-CONTAINER-MANAGER-MCP-R038.1
 
