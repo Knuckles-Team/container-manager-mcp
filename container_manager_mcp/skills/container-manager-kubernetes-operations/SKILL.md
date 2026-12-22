@@ -109,6 +109,10 @@ k8s_diff_manifest manifest_yaml=<yaml>      # drift=false everywhere
   their last-applied annotation; values need `reveal=true` on an explicit request.
 - `k8s_delete_resource`, `k8s_delete_namespace`, `k8s_drain_node` and the prunes need
   `confirm=true`.
+- `k8s_drain_node` evicts, so disruption budgets hold. `status` is `drained` only when
+  no pod that should leave is left; else read `remaining`, `skipped` and `failed`. The
+  node stays cordoned. `force=true` covers pods without a controller, and
+  `delete_local_data=true` covers pods with `emptyDir` data. Ask the user for each one.
 - `k8s_list_services` returns Deployments (the cross-backend workload shape);
   `k8s_list_native_services` returns core/v1 Services.
 - A rollout restart stamps `kubectl.kubernetes.io/restartedAt` on the pod template; it is

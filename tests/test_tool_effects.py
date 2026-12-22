@@ -834,6 +834,9 @@ def test_value_bearing_tools_are_declared_destructive():
     [
         ("docker_exec_in_container", {"container_id": "c", "command": ["id"]}),
         ("docker_stack_rm", {"stack_name": "s"}),
+        ("docker_leave_swarm", {}),
+        ("docker_swarm_leave", {}),
+        ("podman_leave_swarm", {}),
         ("docker_inspect_container", {"container_id": "c"}),
         ("k8s_exec_in_container", {"container_id": "p", "command": ["id"]}),
         ("k8s_drain_node", {"node_name": "n"}),

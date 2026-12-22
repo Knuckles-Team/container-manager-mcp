@@ -1676,6 +1676,8 @@ CONTRACTS = (
                     "node_name",
                     "force",
                     "grace_period_seconds",
+                    "delete_local_data",
+                    "timeout_seconds",
                     "confirm",
                     "context",
                 ),

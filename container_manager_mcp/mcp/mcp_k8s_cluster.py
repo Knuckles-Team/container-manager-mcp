@@ -43,13 +43,24 @@ async def _dispatch_node_basic_action(action, manager, node_name):
 
 
 async def _dispatch_node_taint_drain_action(
-    action, manager, grace_period_seconds, node_name, taint_key, taints
+    action,
+    manager,
+    delete_local_data,
+    force,
+    grace_period_seconds,
+    node_name,
+    taint_key,
+    taints,
 ):
     if action == "drain_node":
         if not node_name:
             return "Error: 'node_name' is required for drain_node"
         return await run_blocking(
-            manager.drain_node, node_name, grace_period_seconds or 120
+            manager.drain_node,
+            node_name,
+            force=force,
+            grace_period_seconds=grace_period_seconds,
+            delete_local_data=delete_local_data,
         )
     elif action == "taint_node":
         if not node_name or not taints:
@@ -252,6 +263,8 @@ _GROUP_PARAM_NAMES: dict[str, tuple[str, ...]] = {
     "node_basic": ("node_name",),
     "membership": (),
     "node_taint_drain": (
+        "delete_local_data",
+        "force",
         "grace_period_seconds",
         "node_name",
         "taint_key",
@@ -356,7 +369,17 @@ def register_k8scluster_tools(mcp: FastMCP):
             description="Anti-affinity configuration for set_pod_anti_affinity",
         ),
         grace_period_seconds: int | None = Field(
-            default=None, description="Grace period for drain (default: 120)"
+            default=None,
+            ge=0,
+            description="drain_node: seconds each pod gets to stop (default: the pod's own)",
+        ),
+        force: bool = Field(
+            default=False,
+            description="drain_node: also evict pods that no controller manages; they do not come back",
+        ),
+        delete_local_data: bool = Field(
+            default=False,
+            description="drain_node: also evict pods with emptyDir volumes; their data is lost",
         ),
         context_name: str | None = Field(default=None, description="Context name"),
         new_context_name: str | None = Field(
@@ -528,6 +551,8 @@ def register_k8scluster_tools(mcp: FastMCP):
                 "anti_affinity": anti_affinity,
                 "context_name": context_name,
                 "csr_name": csr_name,
+                "delete_local_data": delete_local_data,
+                "force": force,
                 "grace_period_seconds": grace_period_seconds,
                 "name": name,
                 "namespace": namespace,

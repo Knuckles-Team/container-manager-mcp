@@ -2,6 +2,7 @@
 
 import json
 import tempfile
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -18,6 +19,156 @@ if TYPE_CHECKING:
     from container_manager_mcp.k8s.base import _K8sBase as _Base
 else:
     _Base = object
+
+
+#: Seconds between two looks at the pods that still have to leave.
+_DRAIN_POLL_SECONDS = 5
+
+
+def _api_reason(error: Any) -> str:
+    """The status line of an API error, without its body."""
+    return f"API error {error.status} {error.reason or ''}".strip()
+
+
+class _Drain:
+    """One drain of one cordoned node.
+
+    Row: CONN-CONTAINER-MANAGER-MCP-R028.3
+    """
+
+    def __init__(
+        self,
+        core: Any,
+        node_name: str,
+        force: bool,
+        grace_period_seconds: int | None,
+        delete_local_data: bool,
+    ) -> None:
+        self.core = core
+        self.node_name = node_name
+        self.force = force
+        self.grace_period_seconds = grace_period_seconds
+        self.delete_local_data = delete_local_data
+        self.accepted: dict[str, dict] = {}
+        self.evicted: list[dict] = []
+        self.failed: dict[str, dict] = {}
+        self.staying: list[dict] = []
+        self.blocked: list[dict] = []
+        self.remaining: list[dict] | None = None
+
+    @staticmethod
+    def _name(pod: Any) -> dict:
+        return {"name": pod.metadata.name, "namespace": pod.metadata.namespace}
+
+    @staticmethod
+    def _stays(pod: Any) -> str | None:
+        """Why a drain leaves this pod on the node by design, or None."""
+        if (pod.metadata.annotations or {}).get("kubernetes.io/config.mirror"):
+            return "mirror pod"
+        owners = pod.metadata.owner_references or []
+        if any(owner.kind == "DaemonSet" for owner in owners):
+            return "managed by a DaemonSet"
+        return None
+
+    def _blocked(self, pod: Any) -> str | None:
+        """Why this pod should leave but needs a further permission, or None."""
+        if pod.status.phase in ("Succeeded", "Failed"):
+            return None
+        owners = pod.metadata.owner_references or []
+        if not self.force and not any(owner.controller for owner in owners):
+            return "no controller manages it; force is required"
+        if not self.delete_local_data and any(
+            volume.empty_dir is not None for volume in pod.spec.volumes or []
+        ):
+            return "it has emptyDir data; delete_local_data is required"
+        return None
+
+    def _evict(self, pod: Any) -> None:
+        """Ask for one eviction and record the answer."""
+        uid, name = pod.metadata.uid, self._name(pod)
+        client = _km.k8s_client
+        eviction = client.V1Eviction(
+            metadata=client.V1ObjectMeta(**name),
+            delete_options=client.V1DeleteOptions(
+                grace_period_seconds=self.grace_period_seconds
+            ),
+        )
+        try:
+            self.core.create_namespaced_pod_eviction(
+                name["name"], name["namespace"], eviction
+            )
+        except _km.ApiException as e:
+            if e.status == 404:
+                self.accepted[uid] = name
+            elif e.status == 429:
+                self.failed[uid] = {**name, "reason": "blocked by a disruption budget"}
+            else:
+                self.failed[uid] = {**name, "reason": _api_reason(e)}
+            return
+        self.failed.pop(uid, None)
+        self.accepted[uid] = name
+
+    def _look(self) -> list[Any]:
+        """Read the node again; return the pods that can be asked to leave."""
+        pods = self.core.list_pod_for_all_namespaces(
+            field_selector=f"spec.nodeName={self.node_name}"
+        ).items
+        present = {pod.metadata.uid for pod in pods}
+        for uid in [uid for uid in self.accepted if uid not in present]:
+            self.evicted.append(self.accepted.pop(uid))
+        for uid in [uid for uid in self.failed if uid not in present]:
+            del self.failed[uid]
+        self.staying, self.blocked, self.remaining = [], [], []
+        ready = []
+        for pod in pods:
+            name = self._name(pod)
+            if reason := self._stays(pod):
+                self.staying.append({**name, "reason": reason})
+                continue
+            self.remaining.append(name)
+            if reason := self._blocked(pod):
+                self.blocked.append({**name, "reason": reason})
+            else:
+                ready.append(pod)
+        return ready
+
+    def run(self, deadline: float) -> None:
+        """Evict until nothing more can leave or the deadline has passed."""
+        while ready := self._look():
+            refused = set()
+            for pod in ready:
+                uid = pod.metadata.uid
+                if uid in self.accepted:
+                    continue
+                self._evict(pod)
+                if uid in self.failed and "budget" not in self.failed[uid]["reason"]:
+                    refused.add(uid)
+            if len(refused) == len(ready) or time.monotonic() >= deadline:
+                return
+            time.sleep(_DRAIN_POLL_SECONDS)
+
+    def result(self, error: Any = None) -> dict:
+        """The outcome, with every pod that did not leave and why."""
+        leaving = [
+            {**name, "reason": "evicted, but still terminating"}
+            for name in self.accepted.values()
+        ]
+        status = "incomplete" if self.remaining else "drained"
+        result = {
+            "node": self.node_name,
+            "status": "failed" if error is not None else status,
+            "unschedulable": True,
+            "evicted_pods": len(self.evicted),
+            "evicted": self.evicted,
+            "skipped": self.staying + self.blocked,
+            "failed": [*self.failed.values(), *leaving],
+            "remaining": self.remaining,
+        }
+        if error is not None:
+            result["error"] = f"{_api_reason(error)}; the node stays cordoned"
+        elif self.remaining:
+            result["note"] = "Pods are left on the node; the node stays cordoned"
+        return result
 
 
 class ClusterNodesMixin(_Base):
@@ -71,7 +222,8 @@ class ClusterNodesMixin(_Base):
         """Update a node's labels, cordon state, or control-plane role label.
 
         ``availability``: ``active`` uncordons; ``pause``/``drain`` cordon
-        (``drain`` also evicts non-mirror pods). ``role`` toggles the
+        (``drain`` also runs ``drain_node``, whose answer is in ``drain``).
+        ``role`` toggles the
         ``node-role.kubernetes.io/control-plane`` label.
         """
         params = {
@@ -102,10 +254,11 @@ class ClusterNodesMixin(_Base):
                 body["spec"] = {"unschedulable": availability in ("pause", "drain")}
             self.core.patch_node(node_id, body)
 
-            if availability == "drain":
-                self._drain_node(node_id)
+            drain = self._drain_cordoned(node_id) if availability == "drain" else None
 
             result = self._node_summary(self.core.read_node(node_id))
+            if drain is not None:
+                result["drain"] = drain
             self.log_action("update_node", params, {"id": node_id})
             return result
         except _km.ApiException as e:
@@ -113,12 +266,19 @@ class ClusterNodesMixin(_Base):
             raise RuntimeError("Failed to update node") from e
 
     def remove_node(self, node_id: str, force: bool = False) -> dict:
+        """Drain a node and remove it from the cluster.
+
+        The node is removed only after a complete drain; otherwise ``removed`` is
+        null and the node stays cordoned. ``force`` removes it in any case, and
+        also evicts pods without a controller and pods with ``emptyDir`` data.
+        """
         params = {"node_id": node_id, "force": force}
         try:
-            self.core.patch_node(node_id, {"spec": {"unschedulable": True}})
-            self._drain_node(node_id)
-            self.core.delete_node(node_id)
-            result = {"removed": node_id}
+            drain = self.drain_node(node_id, force=force, delete_local_data=force)
+            removed = force or drain["status"] == "drained"
+            if removed:
+                self.core.delete_node(node_id)
+            result = {"removed": node_id if removed else None, "drain": drain}
             self.log_action("remove_node", params, result)
             return result
         except _km.ApiException as e:
@@ -218,54 +378,61 @@ class ClusterNodesMixin(_Base):
             raise RuntimeError("Failed to cordon/uncordon node") from e
 
     def drain_node(
-        self, node_name: str, force: bool = False, grace_period_seconds: int = 120
+        self,
+        node_name: str,
+        force: bool = False,
+        grace_period_seconds: int | None = None,
+        delete_local_data: bool = False,
+        timeout_seconds: int = 300,
     ) -> dict:
-        """Safely evict all pods from a node (drain)."""
+        """Cordon a node and evict its pods; disruption budgets are respected.
+
+        DaemonSet pods and mirror pods stay, as in a normal drain. A pod that no
+        controller manages would not come back: it is skipped unless ``force``
+        is true. A pod with an ``emptyDir`` volume would lose its data: it is
+        skipped unless ``delete_local_data`` is true; ``force`` does not cover
+        it. ``grace_period_seconds`` replaces the grace period of each pod; leave
+        it out to keep the pod's own. An eviction that a disruption budget blocks
+        is tried again until ``timeout_seconds`` have passed.
+
+        ``status`` is ``drained`` only when no pod that should leave is left.
+        Otherwise it is ``incomplete`` or, after an API error, ``failed``;
+        ``remaining`` names the pods and the node stays cordoned.
+        """
+        if grace_period_seconds is not None and grace_period_seconds < 0:
+            raise ValueError("grace_period_seconds must be 0 or more")
+        self.cordon_node(node_name, unschedulable=True)
+        return self._drain_cordoned(
+            node_name, force, grace_period_seconds, delete_local_data, timeout_seconds
+        )
+
+    def _drain_cordoned(
+        self,
+        node_name: str,
+        force: bool = False,
+        grace_period_seconds: int | None = None,
+        delete_local_data: bool = False,
+        timeout_seconds: int = 300,
+    ) -> dict:
+        """The drain of a node that is already cordoned."""
         params = {
             "node_name": node_name,
             "force": force,
             "grace_period_seconds": grace_period_seconds,
+            "delete_local_data": delete_local_data,
+            "timeout_seconds": timeout_seconds,
         }
+        drain = _Drain(
+            self.core, node_name, force, grace_period_seconds, delete_local_data
+        )
+        error = None
         try:
-            # First cordon the node
-            self.cordon_node(node_name, unschedulable=True)
-
-            # Get all pods on the node
-            pods = self.core.list_pod_for_all_namespaces(
-                field_selector=f"spec.nodeName={node_name}"
-            ).items
-
-            evicted = []
-            for pod in pods:
-                try:
-                    # Skip DaemonSet pods and pods with local storage
-                    if pod.metadata.owner_references and any(
-                        owner.kind == "DaemonSet"
-                        for owner in pod.metadata.owner_references
-                    ):
-                        continue
-
-                    # Delete the pod
-                    self.core.delete_namespaced_pod(
-                        pod.metadata.name, pod.metadata.namespace
-                    )
-                    evicted.append(
-                        {"name": pod.metadata.name, "namespace": pod.metadata.namespace}
-                    )
-                except _km.ApiException:
-                    pass
-
-            result = {
-                "node": node_name,
-                "evicted_pods": len(evicted),
-                "evicted": evicted,
-                "status": "drained",
-            }
-            self.log_action("drain_node", params, result)
-            return result
+            drain.run(time.monotonic() + timeout_seconds)
         except _km.ApiException as e:
-            self.log_action("drain_node", params, error=e)
-            raise RuntimeError("Failed to drain node") from e
+            error = e
+        result = drain.result(error)
+        self.log_action("drain_node", params, result, error=error)
+        return result
 
     def cluster_info_dump(self, output_dir: str | None = None) -> dict:
         """Dump cluster information for debugging."""
@@ -842,7 +1009,8 @@ class ClusterNodesMixin(_Base):
         try:
             from kubernetes import config
 
-            config.load_kube_config()
+            # Loads and checks the file; the default client of the process stays.
+            config.new_client_from_config()
 
             current_context = config.list_kube_config_contexts()[1]
             result = KubeconfigValidationView.from_upstream(
