@@ -522,7 +522,7 @@ class RbacMixin(_Base):
                 "spec": psp.spec,
                 "created": self._ts(psp.metadata.creation_timestamp),
                 "labels": psp.metadata.labels,
-                "annotations": psp.metadata.annotations,
+                "annotations": self._annotations(psp),
             }
             self.log_action("describe_pod_security_policy", params, result)
             return result

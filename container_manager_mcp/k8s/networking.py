@@ -350,7 +350,7 @@ class NetworkingMixin(_Base):
                 "spec": ic.spec,
                 "created": self._ts(ic.metadata.creation_timestamp),
                 "labels": ic.metadata.labels,
-                "annotations": ic.metadata.annotations,
+                "annotations": self._annotations(ic),
             }
             self.log_action("describe_ingress_class", params, result)
             return result

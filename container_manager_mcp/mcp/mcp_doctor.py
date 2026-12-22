@@ -29,7 +29,7 @@ _ACTION_BACKEND = {
 
 def register_doctor_tools(mcp: FastMCP):
     # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- "run" is a write under the
-    # fleet arbiter's name-token rule; the served destructive declaration
+    # effect table; the served destructive declaration
     # flows through the split via this SDK-native declaration.
     @mcp.tool(
         annotations={

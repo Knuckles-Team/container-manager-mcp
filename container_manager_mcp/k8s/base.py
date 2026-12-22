@@ -23,6 +23,20 @@ else:
 
 
 class _K8sBase(_Base):
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028.1
+    @staticmethod
+    def _annotations(resource: Any) -> dict[str, str]:
+        """An object's annotations without the copy of its whole manifest.
+
+        ``kubectl apply`` stores the applied manifest, environment values
+        included, in one annotation.
+        """
+        return {
+            key: value
+            for key, value in (resource.metadata.annotations or {}).items()
+            if key != "kubectl.kubernetes.io/last-applied-configuration"
+        }
+
     def __init__(
         self,
         context: str | None = None,

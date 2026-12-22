@@ -67,7 +67,7 @@ SOURCES: tuple[Any, ...] = (
             "doc_type": "k8s-namespace",
             "params_style": "args",
         },
-        records_path="",
+        records_path="items",
         server="container-manager-mcp",
         text_field="status",
         title_field="name",

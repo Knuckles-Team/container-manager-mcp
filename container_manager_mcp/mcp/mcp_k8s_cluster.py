@@ -12,9 +12,10 @@ from typing import Any, Literal
 from fastmcp import Context, FastMCP
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import destructive_actions
 
 from container_manager_mcp.container_manager import create_manager
-from container_manager_mcp.mcp_server import _confirm_or_refuse, ctx_log
+from container_manager_mcp.mcp_server import ctx_log
 
 _UNHANDLED = object()  # sentinel: this action doesn't belong to this dispatch group
 
@@ -291,6 +292,8 @@ def register_k8scluster_tools(mcp: FastMCP):
         },
         tags={"kubernetes", "cluster"},
     )
+    # Row: CONN-CONTAINER-MANAGER-MCP-R028
+    @destructive_actions("save_context")
     async def cm_k8s_cluster(
         action: Literal[
             # Nodes
@@ -483,16 +486,6 @@ def register_k8scluster_tools(mcp: FastMCP):
         # new environment must work even when no cluster is yet reachable (that
         # is precisely what this action bootstraps).
         if action == "save_context":
-            # Row: CONN-CONTAINER-MANAGER-MCP-R028 -- save_context is a
-            # semantic write the fleet arbiter's name-token rule classes as
-            # read, and the arbiter forbids serving a read-class tool
-            # destructive; the R007 confirm pattern gates it at runtime while
-            # the served effect follows the arbiter's table.
-            refusal = await _confirm_or_refuse(
-                ctx, "save kubeconfig context", "save_context", confirm
-            )
-            if refusal is not None:
-                return refusal
             from container_manager_mcp.k8s.kubeconfig_import import save_kube_context
 
             try:

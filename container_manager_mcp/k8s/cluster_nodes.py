@@ -175,13 +175,12 @@ class ClusterNodesMixin(_Base):
         params: dict[str, Any] = {}
         try:
             contexts, current_context = _km.k8s_config.list_kube_config_contexts()
-            clusters = _km.k8s_config.list_kube_config_clusters()
-            users = _km.k8s_config.list_kube_config_users()
+            bodies = [entry.get("context") or {} for entry in contexts]
             result = {
                 "current_context": current_context,
                 "contexts": contexts,
-                "clusters": list(clusters.keys()) if clusters else [],
-                "users": list(users.keys()) if users else [],
+                "clusters": sorted({b["cluster"] for b in bodies if b.get("cluster")}),
+                "users": sorted({b["user"] for b in bodies if b.get("user")}),
             }
             self.log_action("get_config", params, result)
             return KubeconfigView.from_upstream(result)
@@ -762,7 +761,7 @@ class ClusterNodesMixin(_Base):
                 "webhooks": plugin.webhooks if plugin.webhooks else [],
                 "created": self._ts(plugin.metadata.creation_timestamp),
                 "labels": plugin.metadata.labels,
-                "annotations": plugin.metadata.annotations,
+                "annotations": self._annotations(plugin),
             }
             self.log_action("describe_cluster_plugin", params, result)
             return result

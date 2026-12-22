@@ -3,35 +3,20 @@
 Rows: CONN-CONTAINER-MANAGER-MCP-R028, CONN-CONTAINER-MANAGER-MCP-R028.1,
 CONN-CONTAINER-MANAGER-MCP-R028.2.
 
-One explicit tool-name to effect table over ALL served tools, applied at
-import time: every manager method whose served tool is table-destructive
-carries the SDK ``destructive_operation`` declaration, so the declaration
-flows through registration into the served ``destructiveHint``. After
-registration the enforcement pass makes the served surface match the
-table, fail-closed:
+One explicit table gives every served tool its effect. A tool that changes a
+cluster, an engine, a host or the graph is ``destructive``, whatever its name
+says. So is a read that returns a value which can be a secret: a Secret with
+``reveal``, a pod or container with its environment, a manifest, a ConfigMap
+difference, a service-account token. Every other tool is ``read``.
 
-* a served tool outside the table, or a table entry with no served tool,
-  fails the build (no undeclared tool is ever served);
-* a read-class tool (the fleet arbiter's name-token classification) is
-  served ``read_only_hint True`` and never ``destructive_hint True`` --
-  the arbiter forbids the contradictory state, and a read served
-  destructive fails its read-only requirement;
-* a table-destructive tool must be served ``destructive_hint True``; when
-  it is not, the declaration did not flow through registration and the
-  build fails (this is what the flip proof exercises);
-* the closed named models of R028.1 are served as ``output_schema`` on
-  their 20 tools, so a new upstream field cannot leak through a
-  configuration- or credential-capable read.
+At import the table declares the manager methods with the SDK
+``destructive_operation``, so registration serves the hint and the runtime
+confirmation. After registration :func:`enforce_tool_effects` refuses to start
+when a served tool is not in the table or a destructive one is served without
+that confirmation. A tool of a switched-off group is simply not served.
 
-The action-routed writes the arbiter classes as write declare with the
-SDK ``destructive_actions`` at their registrars (cm_doctor: run;
-cm_k8s_networking: create_k8s_service, delete_k8s_service). Semantic
-writes and value-bearing reads the arbiter classes as read (cm_k8s_cluster
-save_context, cm_k8s_workloads scale_replicaset, cm_ingest_inventory,
-k8s_get_config, k8s_get_secret, k8s_stream_pod_logs,
-k8s_compare_configmap_state) cannot be served destructive without the
-contradictory state the arbiter forbids; they gate through the R007
-confirm pattern at runtime while the served effect follows the table.
+The closed models of R028.1 are served as ``output_schema``, so a new upstream
+field cannot leak through a configuration read.
 """
 
 from typing import Any
@@ -72,38 +57,38 @@ EFFECTS: dict[str, str] = {
     "cm_doctor_check_kubernetes": "read",
     "cm_doctor_check_podman": "read",
     "cm_doctor_run": "destructive",
-    "cm_ingest_inventory": "read",
+    "cm_ingest_inventory": "destructive",
     "cm_k8s_cluster_list_csr": "read",
     "cm_k8s_cluster_membership": "read",
-    "cm_k8s_cluster_save_context": "read",
+    "cm_k8s_cluster_save_context": "destructive",
     "cm_k8s_networking_create_k8s_service": "destructive",
     "cm_k8s_networking_delete_k8s_service": "destructive",
     "cm_k8s_networking_get_k8s_service": "read",
     "cm_k8s_networking_list_k8s_services": "read",
     "cm_k8s_workloads_describe_replicaset": "read",
-    "cm_k8s_workloads_scale_replicaset": "read",
+    "cm_k8s_workloads_scale_replicaset": "destructive",
     "cm_list_hosts": "read",
     "cm_multi_context_list_deployments": "read",
     "cm_swarm_operations_host": "read",
     "cm_swarm_operations_membership": "read",
-    "docker_compose_down": "read",
+    "docker_compose_down": "destructive",
     "docker_compose_logs": "read",
     "docker_compose_ps": "read",
-    "docker_compose_up": "read",
+    "docker_compose_up": "destructive",
     "docker_config_create": "destructive",
     "docker_config_list": "read",
     "docker_create_network": "destructive",
     "docker_create_service": "destructive",
     "docker_create_volume": "destructive",
-    "docker_exec_in_container": "read",
+    "docker_exec_in_container": "destructive",
     "docker_get_container_logs": "read",
     "docker_get_info": "read",
     "docker_get_version": "read",
     "docker_init_swarm": "destructive",
-    "docker_inspect_container": "read",
+    "docker_inspect_container": "destructive",
     "docker_inspect_node": "read",
-    "docker_inspect_service": "read",
-    "docker_leave_swarm": "read",
+    "docker_inspect_service": "destructive",
+    "docker_leave_swarm": "destructive",
     "docker_list_containers": "read",
     "docker_list_images": "read",
     "docker_list_networks": "read",
@@ -113,12 +98,12 @@ EFFECTS: dict[str, str] = {
     "docker_node_inspect": "read",
     "docker_node_ls": "read",
     "docker_node_update": "destructive",
-    "docker_prune_containers": "read",
-    "docker_prune_images": "read",
-    "docker_prune_networks": "read",
-    "docker_prune_system": "read",
-    "docker_prune_volumes": "read",
-    "docker_pull_image": "read",
+    "docker_prune_containers": "destructive",
+    "docker_prune_images": "destructive",
+    "docker_prune_networks": "destructive",
+    "docker_prune_system": "destructive",
+    "docker_prune_volumes": "destructive",
+    "docker_pull_image": "destructive",
     "docker_remove_container": "destructive",
     "docker_remove_image": "destructive",
     "docker_remove_network": "destructive",
@@ -126,44 +111,44 @@ EFFECTS: dict[str, str] = {
     "docker_remove_service": "destructive",
     "docker_remove_volume": "destructive",
     "docker_run_container": "destructive",
-    "docker_scale_service": "read",
+    "docker_scale_service": "destructive",
     "docker_secret_create": "destructive",
     "docker_secret_list": "read",
     "docker_service_create": "destructive",
     "docker_service_list": "read",
     "docker_service_logs": "read",
     "docker_service_ps": "read",
-    "docker_service_rm": "read",
+    "docker_service_rm": "destructive",
     "docker_service_update": "destructive",
-    "docker_stack_deploy": "read",
-    "docker_stack_rm": "read",
+    "docker_stack_deploy": "destructive",
+    "docker_stack_rm": "destructive",
     "docker_stack_services": "read",
     "docker_stop_container": "destructive",
     "docker_swarm_init": "destructive",
     "docker_swarm_join": "destructive",
-    "docker_swarm_leave": "read",
+    "docker_swarm_leave": "destructive",
     "docker_swarm_service_logs": "read",
     "docker_swarm_service_ps": "read",
     "docker_update_node": "destructive",
     "docker_update_service": "destructive",
-    "k8s_annotate_resource": "read",
+    "k8s_annotate_resource": "destructive",
     "k8s_api_resources": "read",
-    "k8s_apply_manifest": "read",
+    "k8s_apply_manifest": "destructive",
     "k8s_approve_csr": "destructive",
-    "k8s_attach_pod": "read",
+    "k8s_attach_pod": "destructive",
     "k8s_auth_can_i": "read",
-    "k8s_check_dns_resolution": "read",
-    "k8s_cluster_info_dump": "read",
+    "k8s_check_dns_resolution": "destructive",
+    "k8s_cluster_info_dump": "destructive",
     "k8s_cluster_topology": "read",
-    "k8s_compare_configmap_state": "read",
-    "k8s_compose_down": "read",
+    "k8s_compare_configmap_state": "destructive",
+    "k8s_compose_down": "destructive",
     "k8s_compose_logs": "read",
     "k8s_compose_ps": "read",
-    "k8s_compose_up": "read",
-    "k8s_copy_from_pod": "read",
-    "k8s_copy_to_pod": "read",
-    "k8s_cordon_node": "read",
-    "k8s_cp_pod": "read",
+    "k8s_compose_up": "destructive",
+    "k8s_copy_from_pod": "destructive",
+    "k8s_copy_to_pod": "destructive",
+    "k8s_cordon_node": "destructive",
+    "k8s_cp_pod": "destructive",
     "k8s_create_aggregated_cluster_role": "destructive",
     "k8s_create_cluster_rolebinding": "destructive",
     "k8s_create_configmap": "destructive",
@@ -218,7 +203,7 @@ EFFECTS: dict[str, str] = {
     "k8s_delete_rolebinding": "destructive",
     "k8s_delete_service_account_token": "destructive",
     "k8s_delete_serviceaccount": "destructive",
-    "k8s_deny_csr": "read",
+    "k8s_deny_csr": "destructive",
     "k8s_describe_api_resource": "read",
     "k8s_describe_cluster_plugin": "read",
     "k8s_describe_crd": "read",
@@ -229,20 +214,20 @@ EFFECTS: dict[str, str] = {
     "k8s_describe_ingress_class": "read",
     "k8s_describe_job": "read",
     "k8s_describe_limit_range": "read",
-    "k8s_describe_pod": "read",
+    "k8s_describe_pod": "destructive",
     "k8s_describe_pod_disruption_budget": "read",
     "k8s_describe_pod_security_policy": "read",
     "k8s_describe_priority_class": "read",
     "k8s_describe_replica_set": "destructive",
     "k8s_describe_resource_quota": "read",
     "k8s_diff_manifest": "read",
-    "k8s_drain_node": "read",
+    "k8s_drain_node": "destructive",
     "k8s_evaluate_pod_security": "read",
-    "k8s_exec_in_container": "read",
-    "k8s_exec_pod": "read",
-    "k8s_expand_persistent_volume": "read",
-    "k8s_expand_pvc": "read",
-    "k8s_export_manifest": "read",
+    "k8s_exec_in_container": "destructive",
+    "k8s_exec_pod": "destructive",
+    "k8s_expand_persistent_volume": "destructive",
+    "k8s_expand_pvc": "destructive",
+    "k8s_export_manifest": "destructive",
     "k8s_force_sync_external_secret": "destructive",
     "k8s_get_api_server_info": "read",
     "k8s_get_autoscaler_history": "read",
@@ -260,18 +245,18 @@ EFFECTS: dict[str, str] = {
     "k8s_get_node_metrics": "read",
     "k8s_get_pod_metrics": "read",
     "k8s_get_pod_resource_usage": "read",
-    "k8s_get_resource": "read",
+    "k8s_get_resource": "destructive",
     "k8s_get_resource_events": "read",
-    "k8s_get_secret": "read",
+    "k8s_get_secret": "destructive",
     "k8s_get_secret_state_hash": "read",
     "k8s_get_statefulset_update_strategy": "destructive",
     "k8s_get_storage_class_provisioner": "read",
     "k8s_get_top_nodes": "read",
     "k8s_get_top_pods": "read",
-    "k8s_inspect_container": "read",
+    "k8s_inspect_container": "destructive",
     "k8s_inspect_node": "read",
-    "k8s_inspect_service": "read",
-    "k8s_label_resource": "read",
+    "k8s_inspect_service": "destructive",
+    "k8s_label_resource": "destructive",
     "k8s_list_api_resources": "read",
     "k8s_list_certificate_signing_requests": "read",
     "k8s_list_cluster_plugins": "read",
@@ -320,7 +305,7 @@ EFFECTS: dict[str, str] = {
     "k8s_list_roles": "read",
     "k8s_list_secrets": "read",
     "k8s_list_service_account_mapped_secrets": "read",
-    "k8s_list_service_account_tokens": "read",
+    "k8s_list_service_account_tokens": "destructive",
     "k8s_list_serviceaccounts": "read",
     "k8s_list_services": "read",
     "k8s_list_stateful_sets": "read",
@@ -331,13 +316,13 @@ EFFECTS: dict[str, str] = {
     "k8s_local_subject_access_review": "read",
     "k8s_map_secret_to_service_account": "destructive",
     "k8s_patch_resource": "destructive",
-    "k8s_port_forward_pod": "read",
-    "k8s_prune_containers": "read",
-    "k8s_prune_images": "read",
-    "k8s_prune_networks": "read",
-    "k8s_prune_system": "read",
-    "k8s_prune_volumes": "read",
-    "k8s_pull_image": "read",
+    "k8s_port_forward_pod": "destructive",
+    "k8s_prune_containers": "destructive",
+    "k8s_prune_images": "destructive",
+    "k8s_prune_networks": "destructive",
+    "k8s_prune_system": "destructive",
+    "k8s_prune_volumes": "destructive",
+    "k8s_pull_image": "destructive",
     "k8s_read_pod_logs": "read",
     "k8s_remove_container": "destructive",
     "k8s_remove_image": "destructive",
@@ -347,17 +332,17 @@ EFFECTS: dict[str, str] = {
     "k8s_remove_volume": "destructive",
     "k8s_rename_context": "destructive",
     "k8s_rollout_history": "read",
-    "k8s_rollout_pause": "read",
+    "k8s_rollout_pause": "destructive",
     "k8s_rollout_restart": "destructive",
-    "k8s_rollout_resume": "read",
+    "k8s_rollout_resume": "destructive",
     "k8s_rollout_status": "read",
-    "k8s_rollout_undo": "read",
+    "k8s_rollout_undo": "destructive",
     "k8s_run_container": "destructive",
-    "k8s_scale_deployment": "read",
-    "k8s_scale_deployment_autoscaler": "read",
+    "k8s_scale_deployment": "destructive",
+    "k8s_scale_deployment_autoscaler": "destructive",
     "k8s_scale_replica_set": "destructive",
-    "k8s_scale_service": "read",
-    "k8s_scale_statefulset": "read",
+    "k8s_scale_service": "destructive",
+    "k8s_scale_statefulset": "destructive",
     "k8s_service_logs": "read",
     "k8s_service_ps": "read",
     "k8s_set_autoscaler_metrics": "destructive",
@@ -372,45 +357,45 @@ EFFECTS: dict[str, str] = {
     "k8s_stream_pod_logs": "read",
     "k8s_subject_access_review": "read",
     "k8s_sync_configmap_from_file": "destructive",
-    "k8s_taint_node": "read",
+    "k8s_taint_node": "destructive",
     "k8s_test_cluster_plugin": "read",
-    "k8s_test_dns_connectivity": "read",
+    "k8s_test_dns_connectivity": "destructive",
     "k8s_test_network_policy_connectivity": "read",
     "k8s_top_nodes": "read",
     "k8s_top_pods": "read",
     "k8s_track_resource_version": "read",
-    "k8s_uncordon_node": "read",
+    "k8s_uncordon_node": "destructive",
     "k8s_unmap_secret_from_service_account": "destructive",
-    "k8s_untaint_node": "read",
+    "k8s_untaint_node": "destructive",
     "k8s_update_aggregated_cluster_role": "destructive",
     "k8s_update_horizontal_pod_autoscaler": "destructive",
     "k8s_update_network_policy_rules": "destructive",
     "k8s_update_node": "destructive",
     "k8s_update_resource_quota": "destructive",
     "k8s_update_service": "destructive",
-    "k8s_use_context": "read",
+    "k8s_use_context": "destructive",
     "k8s_validate_kubeconfig": "read",
     "k8s_wait_for_resource_version": "read",
     "k8s_watch_resource": "read",
-    "podman_checkpoint": "read",
-    "podman_compose_down": "read",
+    "podman_checkpoint": "destructive",
+    "podman_compose_down": "destructive",
     "podman_compose_logs": "read",
     "podman_compose_ps": "read",
-    "podman_compose_up": "read",
+    "podman_compose_up": "destructive",
     "podman_create_network": "destructive",
     "podman_create_service": "destructive",
     "podman_create_volume": "destructive",
-    "podman_exec_in_container": "read",
-    "podman_generate_kube_yaml": "read",
+    "podman_exec_in_container": "destructive",
+    "podman_generate_kube_yaml": "destructive",
     "podman_get_container_logs": "read",
     "podman_get_info": "read",
     "podman_get_version": "read",
-    "podman_health_check": "read",
+    "podman_health_check": "destructive",
     "podman_init_swarm": "destructive",
-    "podman_inspect_container": "read",
+    "podman_inspect_container": "destructive",
     "podman_inspect_node": "read",
-    "podman_inspect_service": "read",
-    "podman_leave_swarm": "read",
+    "podman_inspect_service": "destructive",
+    "podman_leave_swarm": "destructive",
     "podman_list_containers": "read",
     "podman_list_images": "read",
     "podman_list_networks": "read",
@@ -420,48 +405,44 @@ EFFECTS: dict[str, str] = {
     "podman_network_create": "destructive",
     "podman_network_inspect": "read",
     "podman_network_list": "read",
-    "podman_play_kube_yaml": "read",
+    "podman_play_kube_yaml": "destructive",
     "podman_pod_create": "destructive",
-    "podman_pod_inspect": "read",
+    "podman_pod_inspect": "destructive",
     "podman_pod_list": "read",
     "podman_pod_logs": "read",
-    "podman_pod_rm": "read",
+    "podman_pod_rm": "destructive",
     "podman_pod_stats": "read",
     "podman_pod_stop": "destructive",
     "podman_pod_top": "read",
-    "podman_prune_containers": "read",
-    "podman_prune_images": "read",
-    "podman_prune_networks": "read",
-    "podman_prune_system": "read",
-    "podman_prune_volumes": "read",
-    "podman_pull_image": "read",
+    "podman_prune_containers": "destructive",
+    "podman_prune_images": "destructive",
+    "podman_prune_networks": "destructive",
+    "podman_prune_system": "destructive",
+    "podman_prune_volumes": "destructive",
+    "podman_pull_image": "destructive",
     "podman_remove_container": "destructive",
     "podman_remove_image": "destructive",
     "podman_remove_network": "destructive",
     "podman_remove_node": "destructive",
     "podman_remove_service": "destructive",
     "podman_remove_volume": "destructive",
-    "podman_restore": "read",
+    "podman_restore": "destructive",
     "podman_run_container": "destructive",
-    "podman_scale_service": "read",
+    "podman_scale_service": "destructive",
     "podman_service_logs": "read",
     "podman_service_ps": "read",
     "podman_stop_container": "destructive",
-    "podman_system_prune": "read",
+    "podman_system_prune": "destructive",
     "podman_update_node": "destructive",
     "podman_update_service": "destructive",
     "podman_volume_create": "destructive",
-    "podman_volume_inspect": "read",
+    "podman_volume_inspect": "destructive",
     "podman_volume_list": "read",
     "trace_port_namespace": "read",
 }
 
-#: The closed named output models (R028.1) served as ``output_schema`` on
-#: the 20 read tools whose name or tags mention sso/oauth/idp/credential/
-#: config/provider. Dict-shaped tools serve the pydantic model; list-shaped
-#: tools serve the named wrapper whose ``items`` field is the TypedDict item
-#: view. Every schema carries top-level ``properties`` (the wire layer
-#: inlines ``$ref``s away, so a bare ``$defs`` schema would not survive).
+#: The closed named output models (R028.1), served as ``output_schema``.
+#: Every schema carries top-level ``properties``; a list model adds ``count``.
 CLOSED_MODELS: dict[str, dict[str, Any]] = {
     "docker_config_list": DockerConfigListView.model_json_schema(),
     "k8s_annotate_resource": AnnotateResourceView.model_json_schema(),
@@ -506,39 +487,35 @@ def _declare_manager_methods() -> None:
 def enforce_tool_effects(mcp: Any) -> None:
     """Make the served surface match the declared effect table, fail-closed."""
     served = registered_tools(mcp)
-    if not served:
-        # A server with no registered tools has nothing to enforce (wiring
-        # tests mock the server factory). Full coverage of the real surface is
-        # guaranteed by the enumeration test and by the effect-check gate,
-        # which refuses a build that serves nothing.
-        return
     undeclared = sorted(set(served) - set(EFFECTS))
-    missing = sorted(set(EFFECTS) - set(served))
-    if undeclared or missing:
+    if undeclared:
         raise RuntimeError(
-            "tool_effects: the served surface and the declared effect table "
-            f"disagree; undeclared served tools: {undeclared}; table entries "
-            f"with no served tool: {missing}"
+            f"tool_effects: served tools with no declared effect: {undeclared}"
         )
-    for name, effect in EFFECTS.items():
-        tool = served[name]
+    for name, tool in served.items():
+        destructive = EFFECTS[name] == "destructive"
         annotations = tool.annotations
         if annotations is None:
             raise RuntimeError(f"tool_effects: {name} is served without annotations")
-        if effect == "destructive":
-            if annotations.destructive_hint is not True:
+        if destructive:
+            if (
+                annotations.destructive_hint is not True
+                or "confirm" not in tool.parameters["properties"]
+            ):
                 raise RuntimeError(
-                    f"tool_effects: {name} is table-destructive but served with "
-                    f"destructive_hint={annotations.destructive_hint}; the "
-                    "declaration did not flow through registration"
+                    f"tool_effects: {name} is destructive but is served without "
+                    "the confirmation; the declaration did not reach it"
                 )
-            annotations.read_only_hint = False
-        else:
-            annotations.read_only_hint = True
-            if annotations.destructive_hint is True:
-                annotations.destructive_hint = False
-            if name in CLOSED_MODELS:
-                tool.output_schema = CLOSED_MODELS[name]
+            destructive_operation(tool.fn)
+        annotations.read_only_hint = not destructive
+        annotations.destructive_hint = destructive
+        if name in CLOSED_MODELS:
+            tool.output_schema = CLOSED_MODELS[name]
+        elif (tool.output_schema or {}).get("x-fastmcp-wrap-result"):
+            # A union return hint yields one ``result`` field of any shape.
+            # That describes nothing, so serve no schema, as the SDK does for
+            # the open dict and list replies of the manager methods.
+            tool.output_schema = None
 
 
 def enforce_registered_surface(context: Any) -> None:

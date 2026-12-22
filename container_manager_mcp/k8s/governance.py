@@ -167,7 +167,7 @@ class GovernanceMixin(_Base):
                 "spec": rq.spec,
                 "created": self._ts(rq.metadata.creation_timestamp),
                 "labels": rq.metadata.labels,
-                "annotations": rq.metadata.annotations,
+                "annotations": self._annotations(rq),
             }
             self.log_action("describe_resource_quota", params, result)
             return result
@@ -241,7 +241,7 @@ class GovernanceMixin(_Base):
                 "spec": lr.spec,
                 "created": self._ts(lr.metadata.creation_timestamp),
                 "labels": lr.metadata.labels,
-                "annotations": lr.metadata.annotations,
+                "annotations": self._annotations(lr),
             }
             self.log_action("describe_limit_range", params, result)
             return result
@@ -296,7 +296,7 @@ class GovernanceMixin(_Base):
                 "description": pc.metadata.annotations.get("description", ""),
                 "created": self._ts(pc.metadata.creation_timestamp),
                 "labels": pc.metadata.labels,
-                "annotations": pc.metadata.annotations,
+                "annotations": self._annotations(pc),
             }
             self.log_action("describe_priority_class", params, result)
             return result
@@ -360,7 +360,7 @@ class GovernanceMixin(_Base):
                 "status": pdb.status,
                 "created": self._ts(pdb.metadata.creation_timestamp),
                 "labels": pdb.metadata.labels,
-                "annotations": pdb.metadata.annotations,
+                "annotations": self._annotations(pdb),
             }
             self.log_action("describe_pod_disruption_budget", params, result)
             return result
@@ -428,7 +428,7 @@ class GovernanceMixin(_Base):
                 "status": hpa.status,
                 "created": self._ts(hpa.metadata.creation_timestamp),
                 "labels": hpa.metadata.labels,
-                "annotations": hpa.metadata.annotations,
+                "annotations": self._annotations(hpa),
             }
             self.log_action("describe_horizontal_pod_autoscaler", params, result)
             return result

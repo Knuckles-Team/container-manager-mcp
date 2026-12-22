@@ -6,8 +6,8 @@ Every model here has FIXED fields and is built by picking an ALLOWLIST from
 the upstream response, so a new upstream field never leaks through a tool
 that returns configuration or credential-capable data. Dict-shaped results
 are named pydantic models whose ``from_upstream`` picks the allowlisted
-keys; list-shaped results are named wrappers carrying an ``items`` list of
-TypedDict item views -- pydantic validates each item against the view and
+keys; list-shaped results are named wrappers carrying their ``count`` and an
+``items`` list of TypedDict item views -- pydantic validates each item against the view and
 drops every field outside it. ``container_manager_mcp/tool_effects.py``
 serves each model's schema as the tool ``output_schema``.
 """
@@ -151,90 +151,108 @@ class K8sConfigMapListView(BaseModel):
     """Closed ConfigMap list (k8s_list_configmaps)."""
 
     items: list[K8sConfigMapView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sConfigMapListView":
-        return K8sConfigMapListView(items=rows or [])
+        rows = rows or []
+        return K8sConfigMapListView(items=rows, count=len(rows))
 
 
 class K8sSecretListView(BaseModel):
     """Closed Secret metadata list (k8s_list_secrets); never data values."""
 
     items: list[K8sSecretView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sSecretListView":
-        return K8sSecretListView(items=rows or [])
+        rows = rows or []
+        return K8sSecretListView(items=rows, count=len(rows))
 
 
 class K8sNamespaceListView(BaseModel):
     """Closed namespace list (k8s_list_namespaces)."""
 
     items: list[K8sNamespaceView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sNamespaceListView":
-        return K8sNamespaceListView(items=rows or [])
+        rows = rows or []
+        return K8sNamespaceListView(items=rows, count=len(rows))
 
 
 class K8sEventListView(BaseModel):
     """Closed event list (k8s_list_events)."""
 
     items: list[K8sEventView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sEventListView":
-        return K8sEventListView(items=rows or [])
+        rows = rows or []
+        return K8sEventListView(items=rows, count=len(rows))
 
 
 class K8sCrdListView(BaseModel):
     """Closed CRD list (k8s_list_crds)."""
 
     items: list[K8sCrdView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sCrdListView":
-        return K8sCrdListView(items=rows or [])
+        rows = rows or []
+        return K8sCrdListView(items=rows, count=len(rows))
 
 
 class K8sCustomResourceListView(BaseModel):
     """Closed custom-resource list (k8s_list_custom_resources)."""
 
     items: list[K8sCustomResourceView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sCustomResourceListView":
-        return K8sCustomResourceListView(items=rows or [])
+        rows = rows or []
+        return K8sCustomResourceListView(items=rows, count=len(rows))
 
 
 class K8sResourceEventListView(BaseModel):
     """Closed event list for one resource (k8s_get_resource_events)."""
 
     items: list[K8sResourceEventView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sResourceEventListView":
-        return K8sResourceEventListView(items=rows or [])
+        rows = rows or []
+        return K8sResourceEventListView(items=rows, count=len(rows))
 
 
 class K8sFieldSelectorListView(BaseModel):
     """Closed field-selector list (k8s_list_field_selector)."""
 
     items: list[K8sFieldSelectorView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "K8sFieldSelectorListView":
-        return K8sFieldSelectorListView(items=rows or [])
+        rows = rows or []
+        return K8sFieldSelectorListView(items=rows, count=len(rows))
 
 
 class DockerConfigListView(BaseModel):
     """Closed swarm-config list (docker_config_list)."""
 
     items: list[DockerConfigView]
+    count: int
 
     @staticmethod
     def from_upstream(rows: Any) -> "DockerConfigListView":
-        return DockerConfigListView(items=rows or [])
+        rows = rows or []
+        return DockerConfigListView(items=rows, count=len(rows))
 
 
 def _context_item(raw: Any) -> KubeconfigContextItem:
