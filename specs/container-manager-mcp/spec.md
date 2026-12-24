@@ -62,6 +62,7 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 - **FR-008**: Destructive confirmation fails closed. Rows: `CONN-CONTAINER-MANAGER-MCP-R007`.
 - **FR-009**: A partition report states what two stacks on one host share. Rows: `CONN-CONTAINER-MANAGER-MCP-R037`.
 - **FR-010**: A worker joins with a credential for one join, and a node leaves only when it is drained. Rows: `CONN-CONTAINER-MANAGER-MCP-R038`, `CONN-CONTAINER-MANAGER-MCP-R038.1`, `CONN-CONTAINER-MANAGER-MCP-R038.2`, `CONN-CONTAINER-MANAGER-MCP-R038.3`, `CONN-CONTAINER-MANAGER-MCP-R038.4`, `CONN-CONTAINER-MANAGER-MCP-R038.5`.
+- **FR-011**: Web routes on the Ingress do the work of a reverse proxy. Rows: `CONN-CONTAINER-MANAGER-MCP-R040`, `CONN-CONTAINER-MANAGER-MCP-R041`, `CONN-CONTAINER-MANAGER-MCP-R042`, `CONN-CONTAINER-MANAGER-MCP-R043`, `CONN-CONTAINER-MANAGER-MCP-R044`, `CONN-CONTAINER-MANAGER-MCP-R045`, `CONN-CONTAINER-MANAGER-MCP-R046`, `CONN-CONTAINER-MANAGER-MCP-R047`, `CONN-CONTAINER-MANAGER-MCP-R048`.
 
 ## Success Criteria
 
@@ -75,6 +76,7 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 - **SC-008**: `tests/test_destructive_confirmation_transports.py` proves it over stdio, HTTP without auth and JWT HTTP. Rows: `CONN-CONTAINER-MANAGER-MCP-R007`.
 - **SC-009**: `tests/test_partition_report.py` (planned) reports the shared ports, volumes, networks and names of overlapping stacks and none for disjoint ones. Rows: `CONN-CONTAINER-MANAGER-MCP-R037`.
 - **SC-010**: 0 join credentials work after a close, and 0 nodes are removed with a left pod that no person named. Rows: `CONN-CONTAINER-MANAGER-MCP-R038.2`, `CONN-CONTAINER-MANAGER-MCP-R038.3`.
+- **SC-011**: `tests/test_web_routes.py` passes: a served name is never published twice, no reply carries a client address or query string, and an import writes nothing. Rows: `CONN-CONTAINER-MANAGER-MCP-R040`, `CONN-CONTAINER-MANAGER-MCP-R041`, `CONN-CONTAINER-MANAGER-MCP-R042`, `CONN-CONTAINER-MANAGER-MCP-R043`, `CONN-CONTAINER-MANAGER-MCP-R044`, `CONN-CONTAINER-MANAGER-MCP-R045`, `CONN-CONTAINER-MANAGER-MCP-R046`, `CONN-CONTAINER-MANAGER-MCP-R047`, `CONN-CONTAINER-MANAGER-MCP-R048`.
 
 ## Assumptions
 
@@ -95,6 +97,7 @@ The generic `docker_*` and `k8s_*` tools must accept an optional `context` argum
 | FR-008 | `CONN-CONTAINER-MANAGER-MCP-R007` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
 | FR-009 | `CONN-CONTAINER-MANAGER-MCP-R037` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 | FR-010 | `CONN-CONTAINER-MANAGER-MCP-R038`, `CONN-CONTAINER-MANAGER-MCP-R038.1`, `CONN-CONTAINER-MANAGER-MCP-R038.2`, `CONN-CONTAINER-MANAGER-MCP-R038.3`, `CONN-CONTAINER-MANAGER-MCP-R038.4`, `CONN-CONTAINER-MANAGER-MCP-R038.5` | [plan.md](plan.md) | T-040 | [test-spec.md](test-spec.md) |
+| FR-011 | `CONN-CONTAINER-MANAGER-MCP-R040`, `CONN-CONTAINER-MANAGER-MCP-R041`, `CONN-CONTAINER-MANAGER-MCP-R042`, `CONN-CONTAINER-MANAGER-MCP-R043`, `CONN-CONTAINER-MANAGER-MCP-R044`, `CONN-CONTAINER-MANAGER-MCP-R045`, `CONN-CONTAINER-MANAGER-MCP-R046`, `CONN-CONTAINER-MANAGER-MCP-R047`, `CONN-CONTAINER-MANAGER-MCP-R048` | [plan.md](plan.md) | T-041 | [test-spec.md](test-spec.md) |
 
 ## Overlap check
 

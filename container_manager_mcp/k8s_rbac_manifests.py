@@ -117,6 +117,16 @@ TOOL_GROUPS: dict[str, list[dict[str, list[str]]]] = {
                 "delete",
             ],
         },
+        {
+            "apiGroups": ["discovery.k8s.io"],
+            "resources": ["endpointslices"],
+            "verbs": ["get", "list", "watch"],
+        },
+        {
+            "apiGroups": ["cert-manager.io"],
+            "resources": ["certificates", "issuers", "clusterissuers"],
+            "verbs": ["get", "list"],
+        },
     ],
     "storage": [
         {

@@ -498,6 +498,7 @@ dependencies = [
 
 [package.optional-dependencies]
 all = [
+    { name = "cryptography" },
     { name = "docker", extra = ["ssh"] },
     { name = "kubernetes" },
     { name = "podman" },
@@ -507,9 +508,11 @@ docker = [
     { name = "docker", extra = ["ssh"] },
 ]
 kubernetes = [
+    { name = "cryptography" },
     { name = "kubernetes" },
 ]
 mcp = [
+    { name = "cryptography" },
     { name = "docker", extra = ["ssh"] },
     { name = "kubernetes" },
     { name = "podman" },
@@ -534,6 +537,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "container-manager-mcp", extras = ["docker", "podman", "kubernetes", "mcp"], marker = "extra == 'all'", specifier = ">=2.3.0" },
+    { name = "cryptography", marker = "extra == 'kubernetes'", specifier = ">=50.0.2" },
+    { name = "cryptography", marker = "extra == 'mcp'", specifier = ">=50.0.2" },
     { name = "docker", extras = ["ssh"], specifier = ">=7.2.0" },
     { name = "docker", extras = ["ssh"], marker = "extra == 'docker'", specifier = ">=7.2.0" },
     { name = "docker", extras = ["ssh"], marker = "extra == 'mcp'", specifier = ">=7.2.0" },

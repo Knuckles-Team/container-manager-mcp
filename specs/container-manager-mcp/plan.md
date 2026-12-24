@@ -80,6 +80,14 @@ test the listed field bindings against a served response from a synthetic
 Kubernetes provider. It is not a recording from a live cluster. This
 implements the connector side of SCION-CONNECTOR-CONTROL-R039.
 
+### Amendment: web routes replace a separate reverse proxy (2026-12-23)
+
+A web route is an Ingress of the ingress-nginx controller. `k8s/web_routes.py` adds the operations to the Kubernetes manager and uses its networking client. No second client exists. Rows: `CONN-CONTAINER-MANAGER-MCP-R040` to `CONN-CONTAINER-MANAGER-MCP-R048`.
+
+- Requests in the controller log carry the backend, not the name. The reply says so and names the routes that share the backend.
+- A conflict check and the create are two calls. Two concurrent publishes of one name can both pass; the list reports the double claim.
+- The raw tools for manifests, patches and annotations keep their behaviour. They can still write a snippet annotation.
+
 ## Phase 2: Task approach
 
 `tasks.md` holds one task line per row, producer first.

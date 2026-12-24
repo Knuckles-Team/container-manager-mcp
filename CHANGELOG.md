@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Web routes on the Kubernetes ingress (ingress-nginx): `k8s_publish_web_route`, `k8s_list_web_routes`, `k8s_get_web_route`, `k8s_update_web_route` (single settings, alias, redirect), `k8s_remove_web_route` (answers with the restore manifest), `k8s_check_web_route`, `k8s_web_route_requests` and `k8s_propose_caddyfile_routes` (writes nothing).
+- A name outside `CONTAINER_MANAGER_INTERNAL_DOMAINS` needs `allow_external=true` and the approval. Raw proxy configuration is not accepted.
+- The `networking` role reads EndpointSlices, Certificates and Issuers.
+
 ### Changed
 - A `k8s_apply_manifest` dry run answers `applied: false` for each document.
 

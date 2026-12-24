@@ -62,3 +62,12 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
   - Outcome: The test must compare the served tools with the list and find no trace of the wrong name.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/test_swarm_tool_surface.py::test_every_served_swarm_action_is_declared -q`.
+- [x] T055 [US1] CONN-CONTAINER-MANAGER-MCP-R040 A web route publishes names to a Service. Bound test: `tests/test_web_routes.py::test_publish_writes_one_ingress_with_the_typed_settings`.
+- [x] T056 [US1] CONN-CONTAINER-MANAGER-MCP-R041 Routes are listed and read in plain words. Bound test: `tests/test_web_routes.py::test_list_gives_plain_routes_readiness_expiry_and_double_claims`.
+- [x] T057 [US1] CONN-CONTAINER-MANAGER-MCP-R042 Single settings of a route change and the others stay. Bound test: `tests/test_web_routes.py::test_update_patches_only_the_named_settings`.
+- [x] T058 [US1] CONN-CONTAINER-MANAGER-MCP-R043 A removed route can be restored. Bound test: `tests/test_web_routes.py::test_remove_answers_with_the_manifest_that_restores_the_route`.
+- [x] T059 [US1] CONN-CONTAINER-MANAGER-MCP-R044 A route takes a further name or redirects. Bound test: `tests/test_web_routes.py::test_alias_adds_a_name_to_rules_and_certificate`.
+- [x] T060 [US1] CONN-CONTAINER-MANAGER-MCP-R045 A served name is checked in one bounded answer. Bound test: `tests/test_web_routes.py::test_the_probe_reads_status_and_certificate_and_follows_nothing`.
+- [x] T061 [US1] CONN-CONTAINER-MANAGER-MCP-R046 Recent requests of a name carry no private data. Bound test: `tests/test_web_routes.py::test_requests_of_a_name_carry_no_private_data`.
+- [x] T062 [US1] CONN-CONTAINER-MANAGER-MCP-R047 A Caddyfile import is a proposal and names every loss. Bound test: `tests/test_web_routes.py::test_a_caddyfile_becomes_a_proposal_and_every_loss_is_named`.
+- [x] T063 [US1] CONN-CONTAINER-MANAGER-MCP-R048 Web routes open no external name and take no raw configuration by default. Bound test: `tests/test_web_routes.py::test_a_name_outside_the_internal_domains_needs_the_parameter`.

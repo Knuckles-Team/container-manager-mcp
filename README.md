@@ -522,6 +522,29 @@ tool sprawl):
 | `cm_k8s_governance` | ResourceQuotas, LimitRanges, PriorityClasses, PodDisruptionBudgets, HorizontalPodAutoscalers (full CRUD) |
 | `cm_k8s_observability` | `top`/metrics, autoscaler metrics, watch/stream/events, and `debug_pod`/`debug_node`/`debug_service`/`debug_deployment` helpers |
 
+### Web routes
+
+These tools do the work of a reverse proxy on top of the ingress-nginx controller.
+
+| Tool | Effect | Use |
+|------|--------|-----|
+| `k8s_publish_web_route` | destructive | Names to a Service and port; TLS from an issuer or a secret, or `plain_http` |
+| `k8s_update_web_route` | destructive | Change single settings, add a further name, redirect |
+| `k8s_remove_web_route` | destructive | Remove a route; the reply holds the restore manifest |
+| `k8s_list_web_routes` | read | Routes, ready endpoints, TLS expiry, names claimed twice |
+| `k8s_get_web_route` | read | One route by name |
+| `k8s_check_web_route` | read | DNS, HTTP status, certificate and readiness; no redirect is followed |
+| `k8s_web_route_requests` | read | Recent requests and errors, without query strings or client addresses |
+| `k8s_propose_caddyfile_routes` | read | Proposed routes for a Caddyfile; writes nothing |
+
+A name that another route serves is refused. A name outside
+`CONTAINER_MANAGER_INTERNAL_DOMAINS` (default `internal,local,localhost,test`)
+needs `allow_external=true` and the approval. `CONTAINER_MANAGER_INGRESS_CLASS`
+(default `nginx`) and `CONTAINER_MANAGER_INGRESS_SELECTOR` name the controller.
+
+Not offered: raw proxy snippets, wildcard names, path prefix stripping, header
+rewriting, authentication, rate limits, static files and TCP or UDP proxying.
+
 Two details worth knowing:
 
 - **`patch_resource`** (on `cm_k8s_config`) is a generic patch action supporting `strategic` / `merge` / `json`

@@ -12,6 +12,7 @@ from container_manager_mcp.k8s.observability import ObservabilityMixin
 from container_manager_mcp.k8s.rbac import RbacMixin
 from container_manager_mcp.k8s.storage import StorageMixin
 from container_manager_mcp.k8s.unsupported import UnsupportedMixin
+from container_manager_mcp.k8s.web_routes import WebRoutesMixin
 from container_manager_mcp.k8s.workloads import WorkloadsMixin
 
 
@@ -20,6 +21,7 @@ class KubernetesManager(
     WorkloadsMixin,
     ConfigMixin,
     NetworkingMixin,
+    WebRoutesMixin,
     StorageMixin,
     RbacMixin,
     ClusterNodesMixin,

@@ -3139,6 +3139,63 @@ CONTRACTS = (
                     ),
                 ),
             ),
+            ToolStep(
+                tool="k8s_check_web_route",
+                params=("hostname", "path", "context"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("ROUTE_NOT_FOUND", "no route serves the name"),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_get_web_route",
+                params=("hostname", "name", "namespace", "context"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("ROUTE_NOT_FOUND", "no route serves the name"),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_list_web_routes",
+                params=("namespace", "hostname", "limit", "context"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("INVALID_VALUE", "the name is not a DNS name"),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_propose_caddyfile_routes",
+                params=("caddyfile", "context"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("CADDYFILE_INVALID", "a block is not closed"),
+                    Refusal("CADDYFILE_TOO_LARGE", "the text is over the limit"),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_web_route_requests",
+                params=("hostname", "since_seconds", "limit", "errors_only", "context"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("ROUTE_NOT_FOUND", "no route serves the name"),
+                    Refusal("INGRESS_LOG_NOT_FOUND", "no ingress controller pod"),
+                ),
+            ),
         ),
     ),
     ToolUseContract(
@@ -3458,6 +3515,94 @@ CONTRACTS = (
                     Refusal(
                         "INVALID_ARGUMENT", "the upstream system rejects the input"
                     ),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_publish_web_route",
+                params=(
+                    "hostnames",
+                    "service",
+                    "port",
+                    "namespace",
+                    "name",
+                    "path",
+                    "tls_issuer",
+                    "tls_issuer_kind",
+                    "tls_secret",
+                    "backend_protocol",
+                    "body_size",
+                    "connect_timeout",
+                    "read_timeout",
+                    "send_timeout",
+                    "buffering",
+                    "request_buffering",
+                    "host_header",
+                    "force_https",
+                    "redirect_to",
+                    "redirect_permanent",
+                    "redirect_keep_path",
+                    "allow_external",
+                    "plain_http",
+                    "context",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("NAME_ALREADY_SERVED", "another route serves a name"),
+                    Refusal("EXTERNAL_NAME", "a name is outside the internal domains"),
+                    Refusal("INVALID_VALUE", "a value could carry proxy configuration"),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_remove_web_route",
+                params=("name", "namespace", "context"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("ROUTE_NOT_FOUND", "no such route"),
+                ),
+            ),
+            ToolStep(
+                tool="k8s_update_web_route",
+                params=(
+                    "name",
+                    "namespace",
+                    "service",
+                    "port",
+                    "path",
+                    "add_hostnames",
+                    "remove_hostnames",
+                    "tls_issuer",
+                    "tls_issuer_kind",
+                    "tls_secret",
+                    "backend_protocol",
+                    "body_size",
+                    "connect_timeout",
+                    "read_timeout",
+                    "send_timeout",
+                    "buffering",
+                    "request_buffering",
+                    "host_header",
+                    "force_https",
+                    "redirect_to",
+                    "redirect_permanent",
+                    "redirect_keep_path",
+                    "unset",
+                    "allow_external",
+                    "context",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal("NAME_ALREADY_SERVED", "another route serves the new name"),
+                    Refusal("ROUTE_NOT_SIMPLE", "the route has several targets"),
+                    Refusal("ROUTE_CHANGED", "the route changed meanwhile"),
                 ),
             ),
         ),
@@ -7068,6 +7213,11 @@ LINKS = (
             "k8s_list_services",
             "k8s_test_dns_connectivity",
             "k8s_test_network_policy_connectivity",
+            "k8s_check_web_route",
+            "k8s_get_web_route",
+            "k8s_list_web_routes",
+            "k8s_propose_caddyfile_routes",
+            "k8s_web_route_requests",
         ),
         prompts=(
             "container-manager-mcp-operator",
@@ -7100,6 +7250,9 @@ LINKS = (
             "k8s_update_network_policy_rules",
             "k8s_update_service",
             "trace_port_namespace",
+            "k8s_publish_web_route",
+            "k8s_remove_web_route",
+            "k8s_update_web_route",
         ),
         prompts=(
             "container-manager-mcp-operator",
