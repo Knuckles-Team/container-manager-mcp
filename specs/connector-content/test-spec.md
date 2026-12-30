@@ -15,7 +15,7 @@ Governing spec: [spec.md](spec.md).
 
 ## Row test entries
 
-- `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006`: `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical` (planned): the served surface reads byte-identical through the declaration module alone and through the aggregator's reachable modules.
+- `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006`: `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical`: the served surface reads byte-identical through the declaration module alone and through the aggregator's reachable modules.
 - `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R015`: `tests/test_prompt_tools.py::test_the_reliability_prompt_lists_the_join_tool_and_only_served_tools` (planned): the prompt lists `cm_swarm_operations`, each listed tool is served, and the three actions need an approval.
 
 ## Failure modes
