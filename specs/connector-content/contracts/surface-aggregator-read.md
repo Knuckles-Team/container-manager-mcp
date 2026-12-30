@@ -24,10 +24,10 @@ the line.
 
 The reading rule: pipelines `PIPE-GATES-R014.17`. The declaration module
 and its bound differential test: container-manager-mcp `CONN-CONTAINER-MANAGER-MCP-CONNECTOR-CONTENT-R006`
-(`tests/test_surface_aggregator.py`, planned).
+(`tests/test_surface_aggregator.py`).
 
 ## Test vectors
 
 `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical`
-(planned): the served surface reads byte-identical through the
+: the served surface reads byte-identical through the
 declaration module alone and through the aggregator's reachable modules.
